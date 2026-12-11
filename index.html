@@ -1348,7 +1348,13 @@ function inPdf(blocks, meta) {
   try { print(); } catch (e) { return false; }
   return true;
 }
+let taiVe = null; // claude.use('downloads') khi chạy trong Claude
+const datTai = d => { taiVe = d; };
 async function luu(blob, ten) {
+  if (taiVe) {
+    try { await taiVe.save({ filename: ten, data: blob }); return 'claude'; }
+    catch (e) { if (e && e.code === 'declined') return 'huy'; if (e && e.code === 'host_unavailable') throw new Error('host'); }
+  }
   const file = new File([blob], ten, { type: blob.type });
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   if (mobile && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1374,7 +1380,7 @@ function mdBlocks(md) {
   }
   return out;
 }
-return { docx, inPdf, luu, tenFile, ngayFile, mdBlocks, toXml, html };
+return { docx, inPdf, luu, datTai, tenFile, ngayFile, mdBlocks, toXml, html };
 })();
 
 </script>
@@ -2108,8 +2114,8 @@ async function xuatFile(kieu, blocks, meta, ten) {
   }
   try {
     const kq = await DX.luu(DX.docx(blocks, meta), DX.tenFile(`${DX.ngayFile()} ${ten}`) + '.docx');
-    if (kq === 'tai') toast('Đã tạo file Word.');
-  } catch (e) { toast('Chưa tạo được file, xin thử lại.'); }
+    if (kq === 'tai' || kq === 'claude') toast('Đã tạo file Word.');
+  } catch (e) { toast(e && e.message === 'host' ? 'Ứng dụng này chưa lưu được file. Hãy mở app trên trình duyệt hoặc máy tính.' : 'Chưa tạo được file, xin thử lại.'); }
 }
 function tagHaoTxt(x) {
   const k = x.k, f = [];
@@ -2247,6 +2253,7 @@ renderRecent(); renderBuild(); viecHint();
 (async () => {
   if (!window.claude || !claude.use) return;
   claude.use('db').then(d => { if (d) { db = d; loadDb(); } }).catch(() => {});
+  claude.use('downloads').then(d => { if (d) DX.datTai(d); }).catch(() => {});
   claude.use('sample').then(s => { if (s) { sample = s; const b = $('#aiBtn'); if (b) { b.hidden = false; $('#aiCopy').hidden = true; $('#aiCopyHint').hidden = true; } } }).catch(() => {});
 })();
 }
