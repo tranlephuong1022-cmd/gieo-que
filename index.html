@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gieo quẻ</title>
+<meta name="claude:search" content="Ứng dụng gieo quẻ Kinh Dịch bằng ba đồng xu trên điện thoại, theo phép Lục Hào. Người dùng nhập tên, năm sinh, câu hỏi, chạm để gieo sáu lần, rồi đọc lời luận dễ hiểu có ngày ứng cụ thể. Giao diện giấy dó, mực đen, ấn đỏ và đồng xu đồng. Có sổ lưu các quẻ đã gieo.">
+<meta name="theme-color" content="#f3ede1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Serif:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: điềm tĩnh, trang nghiêm, nói như người thầy giải thích cho người thường.
+   IDEA: một tờ thẻ xăm giấy dó: chữ mực, dấu son đỏ, ba đồng xu đồng.
+   PICTURE: ba đồng xu lớn ở giữa, quẻ sáu vạch dựng dần bên dưới mỗi lần gieo.
+   COLOUR and TYPE: nền giấy dó, mực nâu đen, son đỏ làm điểm nhấn, đồng thau cho xu; Noto Serif cho tiêu đề, Be Vietnam Pro cho chữ.
+   LAYOUT: một cột hẹp cho điện thoại, các bước nối nhau, nút lớn ở cuối tầm ngón cái. */
+:root{color-scheme:light dark;--bg:light-dark(#f3ede1,#15120e);--card:light-dark(#fbf8f1,#201b15);--ink:light-dark(#231d16,#efe7d8);--mute:light-dark(#6f6457,#a99d8c);--line:light-dark(#ddd2bf,#3a3128);--red:light-dark(#b0281c,#e0574a);--redbg:light-dark(#f6e3dc,#3a1d18);--gold:#b48a45;--gold2:#7e5c25;--ok:light-dark(#2f6b45,#7cc596);--warn:light-dark(#9a6410,#e0a84c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:"Noto Serif",Georgia,serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:28px}h2{font-size:22px;margin-bottom:10px}h3{font-size:17px;margin:18px 0 6px}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top{display:flex;align-items:center;gap:10px;padding:12px 0 8px}
+.seal{width:36px;height:36px;border-radius:6px;background:var(--red);color:#fff;display:grid;place-items:center;font:700 20px "Noto Serif",serif;flex:none}
+.tabs{display:flex;gap:4px;padding-bottom:8px}
+.tabs button{flex:1;min-height:40px;border:0;border-radius:8px;background:transparent;color:var(--mute);font:500 15px inherit;font-family:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+main{padding:16px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.steps{display:flex;gap:6px;margin:0 0 14px}
+.steps span{flex:1;height:4px;border-radius:2px;background:var(--line)}.steps span.on{background:var(--red)}
+.guide{background:var(--redbg);border-radius:10px;padding:10px 12px;font-size:14.5px;margin:0 0 14px}
+.guide b{color:var(--red)}
+label{display:block;font-weight:500;margin:12px 0 6px}
+input,textarea,select{width:100%;font:16px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+textarea{min-height:92px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 13px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px inherit;font-family:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--red);color:#fff;font:600 17px inherit;font-family:inherit;cursor:pointer;margin-top:16px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.err{color:var(--red);font-size:14px;margin-top:8px;min-height:1em}
+/* xu */
+.coins{display:flex;justify-content:center;gap:clamp(10px,4vw,22px);margin:10px 0 6px;perspective:600px}
+.coin{width:clamp(78px,24vw,104px);aspect-ratio:1;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;transform-style:preserve-3d;background:none}
+.coin .f{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#ecd29a,var(--gold) 55%,var(--gold2));box-shadow:inset 0 0 0 4px #8a6a2f,inset 0 0 0 7px #d9b878,0 6px 12px rgba(60,40,10,.3)}
+.coin .f::after{content:"";width:22%;aspect-ratio:1;background:var(--bg);border:3px solid #8a6a2f;border-radius:3px}
+.coin .f i{position:absolute;font:700 clamp(15px,4.4vw,19px) "Noto Serif",serif;color:#5a3e12;font-style:normal}
+.coin .b{transform:rotateY(180deg)}
+.coin .b i{opacity:.0}
+.coin.back{transform:rotateY(180deg)}
+.coin.spinA{animation:spinA .7s ease-out both}.coin.spinB{animation:spinB .7s ease-out both}
+@keyframes spinA{0%{transform:rotateY(0) translateY(0)}45%{transform:translateY(-34px) rotateY(900deg)}100%{transform:translateY(0) rotateY(1440deg)}}
+@keyframes spinB{0%{transform:rotateY(0) translateY(0)}45%{transform:translateY(-34px) rotateY(1000deg)}100%{transform:translateY(0) rotateY(1620deg)}}
+.coinlab{display:flex;justify-content:center;gap:clamp(10px,4vw,22px);font-size:13px;color:var(--mute)}
+.coinlab span{width:clamp(78px,24vw,104px);text-align:center}
+.tally{text-align:center;font-size:15px;min-height:1.6em;margin:6px 0}
+/* quẻ */
+.gua{display:flex;flex-direction:column-reverse;gap:7px;width:150px;margin:8px auto}
+.gua.sm{width:96px;gap:5px}
+.ln{display:flex;align-items:center;gap:8px;height:14px}
+.sm .ln{height:9px}
+.ln .bar{flex:1;display:flex;gap:16%;height:100%}
+.ln .bar i{flex:1;background:var(--ink);border-radius:2px}
+.ln.mv .bar i{background:var(--red)}
+.ln .n{width:16px;font-size:12px;color:var(--mute);text-align:right}
+.ln .m{width:14px;font-size:13px;color:var(--red);font-weight:700}
+.sm .ln .n,.sm .ln .m{display:none}
+.ln.blank .bar i{background:transparent;border:1px dashed var(--line)}
+.manual{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.manual button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px inherit;font-family:inherit;cursor:pointer;line-height:1.3}
+/* kết quả */
+.verdict{border-radius:14px;padding:18px;margin-bottom:14px;color:#fff}
+.verdict small{display:block;opacity:.85;font-size:14px}
+.verdict strong{display:block;font:700 30px/1.1 "Noto Serif",serif;margin:4px 0 8px}
+.v-cat{background:#2f6b45}.v-kha{background:#4e6b2f}.v-binh{background:#7a6a3a}.v-tro{background:#9a5a12}.v-hung{background:#8e2318}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:start;gap:6px;text-align:center}
+.pair .arrow{padding-top:40px;color:var(--mute);font-size:20px}
+.pair h3{margin:6px 0 2px;font-size:16px}
+.pair p{margin:0;font-size:13.5px;color:var(--mute)}
+.why{list-style:none;padding:0;margin:8px 0}
+.why li{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.why li:last-child{border:0}
+.why b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;margin-top:2px}
+.why .p{background:var(--ok)}.why .n{background:var(--red)}.why .z{background:var(--mute)}
+.dates{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.dates span{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:14.5px;white-space:nowrap}
+.quote{border-left:3px solid var(--red);padding:2px 0 2px 12px;margin:8px 0}
+.quote .han{font-family:"Noto Serif",serif;color:var(--mute);font-size:15px}
+.alert{background:var(--redbg);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+.tbl th,.tbl td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl th{font-weight:600;color:var(--mute);font-size:12.5px}
+.ai{white-space:pre-wrap;font-size:15.5px}
+.ai h4{font:700 16px "Noto Serif",serif;margin:12px 0 4px}
+.meta{font-size:14px;color:var(--mute)}
+.log{list-style:none;padding:0;margin:0}
+.log li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.log .q{font-weight:600;margin:2px 0}
+.badge{display:inline-block;font-size:12.5px;border-radius:6px;padding:1px 8px;color:#fff;vertical-align:1px}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+ol.howto{padding-left:20px}ol.howto li{margin-bottom:10px}
+@media(prefers-reduced-motion:reduce){.coin.spinA,.coin.spinB{animation:none}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div class="seal">卦</div><div><h1>Gieo quẻ</h1></div></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="gieo" aria-selected="true">Gieo quẻ</button>
+    <button role="tab" data-tab="so" aria-selected="false">Sổ quẻ</button>
+    <button role="tab" data-tab="hd" aria-selected="false">Hướng dẫn</button>
+  </div>
+</div></header>
+<main class="wrap">
+<section id="v-gieo">
+  <div class="steps" id="steps"><span class="on"></span><span></span><span></span><span></span></div>
+
+  <div id="s1" class="card">
+    <h2>Bước 1. Người hỏi là ai?</h2>
+    <p class="guide"><b>Vì sao cần:</b> quẻ được ghi theo người hỏi để sau này đối chiếu. Giới tính giúp chọn đúng hào khi hỏi chuyện vợ chồng, người yêu. Ai hỏi thì chính người đó gieo là tốt nhất.</p>
+    <label for="ten">Họ tên</label>
+    <input id="ten" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn An">
+    <div class="row">
+      <div><label for="nam">Năm sinh (dương lịch)</label><input id="nam" inputmode="numeric" maxlength="4" placeholder="1985"></div>
+      <div><label>Giới tính</label><div class="chips" id="gt"><button class="chip" data-v="nam" aria-pressed="false">Nam</button><button class="chip" data-v="nu" aria-pressed="false">Nữ</button></div></div>
+    </div>
+    <p class="hint" id="tuoiTxt"></p>
+    <div id="recent"></div>
+    <div class="err" id="e1"></div>
+    <button class="btn" id="b1">Tiếp tục</button>
+  </div>
+
+  <div id="s2" class="card" hidden>
+    <h2>Bước 2. Hỏi việc gì?</h2>
+    <p class="guide"><b>Cách đặt câu hỏi:</b> mỗi quẻ chỉ hỏi một việc, nói rõ và cụ thể, có khung thời gian nếu được. Ví dụ: "Ký hợp đồng thuê mặt bằng với anh B trong tháng này có thuận không?" Tránh hỏi gộp hai việc, tránh hỏi lại cùng một việc trong ngày.</p>
+    <label for="cauhoi">Câu hỏi</label>
+    <textarea id="cauhoi" placeholder="Viết câu hỏi ở đây"></textarea>
+    <label>Việc này thuộc loại nào?</label>
+    <div class="chips" id="viec"></div>
+    <p class="hint" id="viecHint">Loại việc quyết định hào nào đại diện cho điều bạn hỏi. Không chắc thì chọn "Việc chung của tôi".</p>
+    <label for="tg">Thời điểm hỏi (giờ Việt Nam)</label>
+    <input id="tg" type="datetime-local">
+    <p class="hint" id="ccTxt"></p>
+    <div class="err" id="e2"></div>
+    <div class="btns"><button class="btn ghost" id="back2">Quay lại</button><button class="btn" id="b2">Đến bước gieo</button></div>
+  </div>
+
+  <div id="s3" class="card" hidden>
+    <h2>Bước 3. Gieo sáu lần</h2>
+    <p class="guide" id="g3"><b>Tĩnh tâm</b> vài hơi thở, nghĩ rõ câu hỏi. Rồi chạm vào ba đồng xu. Mỗi lần gieo cho một hào, đi từ hào 1 (dưới cùng) lên hào 6. Máy dùng số ngẫu nhiên an toàn của điện thoại, không theo giờ hay theo câu chữ.</p>
+    <div class="coins" id="coins"></div>
+    <div class="coinlab"><span>xu 1</span><span>xu 2</span><span>xu 3</span></div>
+    <div class="tally" id="tally" aria-live="polite">Chạm vào đồng xu để gieo hào 1</div>
+    <div class="gua" id="guaBuild"></div>
+    <button class="btn" id="toss">Gieo hào 1</button>
+    <div class="btns"><button class="btn ghost" id="undo" disabled>Gieo lại hào vừa rồi</button><button class="btn ghost" id="manualT">Tôi gieo xu thật</button></div>
+    <div id="manualBox" hidden>
+      <p class="hint">Gieo ba đồng xu thật, đếm số đồng ra mặt <b>chữ</b> (mặt có chữ tính 2, mặt trơn tính 3), rồi bấm ô tương ứng cho hào đang gieo.</p>
+      <div class="manual">
+        <button data-v="8">2 chữ, 1 trơn<br><small>thiếu dương ⚊</small></button>
+        <button data-v="7">1 chữ, 2 trơn<br><small>thiếu âm ⚋</small></button>
+        <button data-v="9">0 chữ (3 trơn)<br><small>lão dương, động ○</small></button>
+        <button data-v="6">3 chữ<br><small>lão âm, động ×</small></button>
+      </div>
+    </div>
+    <button class="btn ghost" id="back3">Quay lại sửa câu hỏi</button>
+  </div>
+
+  <div id="s4" hidden></div>
+</section>
+
+<section id="v-so" hidden>
+  <h2>Sổ quẻ</h2>
+  <p class="meta" id="soMeta">Các quẻ đã gieo, chỉ lưu trên chính điện thoại này. Chạm vào một quẻ để xem lại và ghi kết quả thực tế.</p>
+  <input id="soTim" placeholder="Tìm theo tên hoặc câu hỏi" style="margin:8px 0 12px">
+  <ul class="log" id="soList"></ul>
+</section>
+
+<section id="v-hd" hidden>
+  <div class="card">
+    <h2>Cách dùng</h2>
+    <ol class="howto">
+      <li><b>Nhập người hỏi:</b> họ tên, năm sinh, giới tính. Lần sau chỉ cần chạm vào tên đã lưu.</li>
+      <li><b>Viết câu hỏi và chọn loại việc.</b> Một quẻ một việc. Loại việc giúp máy chọn hào đại diện (gọi là "dụng thần"): hỏi tiền thì xem hào Tài, hỏi giấy tờ thì xem hào Phụ Mẫu, hỏi cho bản thân thì xem hào Thế.</li>
+      <li><b>Gieo sáu lần.</b> Mỗi lần ba đồng xu. Ba mặt trơn là hào dương động (○), ba mặt chữ là hào âm động (×). Hào động là chỗ việc đang chuyển, sinh ra quẻ biến (kết cục).</li>
+      <li><b>Đọc kết quả từ trên xuống:</b> kết luận, rồi lý do, rồi ngày có thể ứng, rồi lời Kinh Dịch. Bảng Lục Hào đầy đủ để ở cuối cho người xem kỹ.</li>
+      <li><b>Muốn lời giải dài hơn</b> thì bấm "Chép quẻ để nhờ AI luận" rồi dán vào ứng dụng AI bạn dùng.</li>
+      <li><b>Ghi kết quả thực tế</b> trong Sổ quẻ khi việc đã rõ, để biết quẻ ứng đến đâu.</li>
+    </ol>
+    <h3>Vài lời dặn</h3>
+    <p>Không hỏi lại cùng một việc khi chưa có gì đổi khác; quẻ đầu là quẻ chính. Không gieo khi đang nóng giận, say hay vội. Quẻ chỉ ra xu hướng và thời điểm, còn việc làm vẫn do mình quyết. Chuyện sức khỏe, pháp lý, tiền lớn vẫn cần hỏi người chuyên môn.</p>
+    <h3>Căn cứ</h3>
+    <p class="meta">Phép gieo ba đồng xu theo Hỏa Châu Lâm. An quẻ (nạp giáp, thế ứng, lục thân, lục thần, tuần không, phục thần) và cách xét dụng thần theo Tăng San Bốc Dịch và Hoàng Kim Sách. Ngày tháng tính theo âm lịch Việt Nam (UTC+7), tháng theo tiết khí; sau 23 giờ tính sang ngày hôm sau. Lời quẻ, lời hào là bản dịch tham khảo. Phần "kết luận" của máy là cách cân sinh khắc theo quy tắc, nên đọc cùng lời luận chi tiết.</p>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const QD = [{"s":1,"u":"䷀","h":"乾","t":"Bát Thuần Càn","n":"Mạnh mẽ, trời, sáng tạo không ngừng","b":"111111","ho":1,"td":"Càn: đầu cả, hanh thông, lợi, chính bền.","th":"乾：元亨。利貞。","tg":"Trời vận hành mạnh mẽ; người quân tử noi theo mà tự cường không nghỉ.","hd":["Sơ Cửu: Rồng còn ẩn dưới nước, chưa nên dùng (chưa nên hành động).","Cửu Nhị: Rồng hiện ở ruộng, lợi gặp bậc đại nhân.","Cửu Tam: Người quân tử suốt ngày hăng hái, tối vẫn còn lo răn; có nguy nhưng không lỗi.","Cửu Tứ: Hoặc nhảy vọt, hoặc còn ở vực; không lỗi.","Cửu Ngũ: Rồng bay trên trời, lợi gặp bậc đại nhân.","Thượng Cửu: Rồng lên quá cao, có hối hận."],"hh":["初九：潛龍勿用。","九二：見龍在田，利見大人。","九三：君子終日乾乾，夕惕若；厲，无咎。","九四：或躍在淵，无咎。","九五：飛龍在天，利見大人。","上九：亢龍，有悔。"],"dg":"Dụng Cửu: Thấy bầy rồng không con nào đứng đầu, tốt.","y":"Sức mạnh đang đầy, thời thế cho phép chủ động làm việc lớn. Nhưng mạnh quá dễ thành cứng, lên quá cao dễ hối.","k":"Cứ tiến, bền bỉ từng ngày; đừng ôm hết vào mình và đừng đẩy đến cực điểm."},{"s":2,"u":"䷁","h":"坤","t":"Bát Thuần Khôn","n":"Thuận, đất, bao dung nuôi dưỡng","b":"000000","ho":2,"td":"Khôn: đầu cả, hanh thông, lợi về sự chính bền của ngựa cái. Quân tử có việc đi, đi trước thì lạc, theo sau thì được chủ. Lợi phía tây nam được bạn, phía đông bắc mất bạn. Yên giữ chính thì tốt.","th":"坤：元亨。利牝馬之貞。君子有攸往，先迷後得主。利西南得朋，東北喪朋。安貞，吉。","tg":"Thế đất là Khôn; người quân tử lấy đức dày mà chở muôn vật.","hd":["Sơ Lục: Giẫm sương thì biết băng cứng sắp đến (thấy mầm biết hậu quả).","Lục Nhị: Thẳng, vuông, lớn; không tập luyện mà không gì không lợi.","Lục Tam: Ngậm giữ vẻ đẹp, có thể giữ chính. Nếu theo việc vua, không tự nhận thành công nhưng có kết quả.","Lục Tứ: Thắt miệng túi; không lỗi, không khen (kín đáo giữ mình).","Lục Ngũ: Xiêm vàng, rất tốt.","Thượng Lục: Rồng đánh nhau ngoài đồng, máu chảy đen vàng."],"hh":["初六：履霜，堅冰至。","六二：直方大，不習无不利。","六三：含章，可貞。或從王事，无成有終。","六四：括囊，无咎无譽。","六五：黃裳，元吉。","上六：龍戰于野，其血玄黃。"],"dg":"Dụng Lục: Lợi ở sự chính bền lâu dài.","y":"Thời của người đi sau, của sự nhẫn nại và nâng đỡ. Việc thành nhờ thuận theo, nhờ người dẫn đường, không nhờ tranh trước.","k":"Làm phần việc của mình cho chắc, theo người có hướng rõ; tránh tự đứng ra cầm cờ lúc này."},{"s":3,"u":"䷂","h":"屯","t":"Thủy Lôi Truân","n":"Gian nan lúc khởi đầu, mầm non đội đất","b":"100010","ho":23,"td":"Truân: rất hanh thông, lợi giữ chính. Chớ vội đi đâu; lợi dựng chư hầu (lập người giúp, gây dựng nền móng).","th":"屯：元亨，利貞。勿用有攸往，利建侯。","tg":"Mây và sấm là Truân; người quân tử noi theo mà sắp xếp kinh luân việc lớn.","hd":["Sơ Cửu: Quanh quẩn chưa tiến, lợi ở yên giữ chính, lợi dựng chư hầu.","Lục Nhị: Khó khăn trù trừ, cưỡi ngựa mà dùng dằng; không phải giặc mà là cầu hôn. Con gái giữ trinh chưa hứa gả, mười năm mới hứa.","Lục Tam: Đuổi hươu mà không có người dẫn đường, chỉ lạc vào rừng; quân tử biết cơ thì nên bỏ, cứ đi thì đáng tiếc.","Lục Tứ: Cưỡi ngựa dùng dằng, đi cầu hôn; đi thì tốt, không gì không lợi.","Cửu Ngũ: Ân trạch bị ứ đọng; việc nhỏ giữ chính thì tốt, việc lớn cố giữ thì xấu.","Thượng Lục: Cưỡi ngựa dùng dằng, khóc ra máu ròng ròng."],"hh":["初九：磐桓，利居貞，利建侯。","六二：屯如邅如，乘馬班如，匪寇婚媾，女子貞不字，十年乃字。","六三：即鹿无虞，惟入于林中，君子幾不如舍，往吝。","六四：乘馬班如，求婚媾，往，吉无不利。","九五：屯其膏；小貞吉，大貞凶。","上六：乘馬班如，泣血漣如。"],"dg":"","y":"Khởi đầu vất vả, rối như mầm cây đội đất. Việc có tương lai nhưng giai đoạn đầu nhiều vướng víu.","k":"Đừng nóng vội đi xa; tìm người giúp, dựng nền móng, gỡ từng mối một."},{"s":4,"u":"䷃","h":"蒙","t":"Sơn Thủy Mông","n":"Mờ tối, non dại, cần được khai sáng","b":"010001","ho":24,"td":"Mông: hanh thông. Không phải ta cầu trẻ thơ, mà trẻ thơ cầu ta. Bói lần đầu thì bảo, hỏi lại hai ba lần là nhờn, nhờn thì không bảo. Lợi giữ chính.","th":"蒙：亨。匪我求童蒙，童蒙求我。初筮告，再三瀆，瀆則不告。利貞。","tg":"Dưới núi có suối chảy ra là Mông; người quân tử quả quyết trong hành động để nuôi đức.","hd":["Sơ Lục: Mở mang cho kẻ mông muội, lợi dùng hình phạt để răn, cởi bỏ gông cùm; cứ thế mà đi thì đáng tiếc.","Cửu Nhị: Bao dung kẻ mông muội thì tốt; cưới vợ tốt; con gánh vác được nhà.","Lục Tam: Đừng lấy người con gái thấy kẻ lắm vàng thì không giữ được mình; không lợi gì.","Lục Tứ: Mông muội bị bế tắc, đáng tiếc.","Lục Ngũ: Trẻ thơ hồn nhiên (chịu học), tốt.","Thượng Cửu: Đánh vào kẻ mông muội; không lợi làm giặc, lợi chống giặc."],"hh":["初六：發蒙，利用刑人，用說桎梏，以往吝。","九二：包蒙吉，納婦吉，子克家。","六三：勿用取女，見金夫，不有躬，无攸利。","六四：困蒙，吝。","六五：童蒙，吉。","上九：擊蒙，不利為寇，利禦寇。"],"dg":"","y":"Tình hình còn mù mờ, mình (hoặc bên kia) chưa đủ hiểu biết về việc này. Hỏi đi hỏi lại không làm rõ hơn.","k":"Học hỏi, hỏi người thạo việc một lần cho kỹ; chưa rõ thì chưa quyết."},{"s":5,"u":"䷄","h":"需","t":"Thủy Thiên Nhu","n":"Chờ đợi, nuôi dưỡng chờ thời","b":"111010","ho":38,"td":"Nhu: có lòng tin thì sáng sủa hanh thông; giữ chính thì tốt, lợi vượt sông lớn.","th":"需：有孚，光亨。貞吉，利涉大川。","tg":"Mây lên trên trời là Nhu; người quân tử ăn uống yến vui (nuôi sức chờ thời).","hd":["Sơ Cửu: Chờ ở ngoài đồng xa, lợi giữ sự bền bỉ, không lỗi.","Cửu Nhị: Chờ ở bãi cát, hơi có lời ra tiếng vào, cuối cùng tốt.","Cửu Tam: Chờ ở bùn lầy, tự rước giặc đến.","Lục Tứ: Chờ ở chỗ máu, rồi ra khỏi hang.","Cửu Ngũ: Chờ trong rượu thịt (đủ đầy), giữ chính thì tốt.","Thượng Lục: Vào hang, có ba người khách không mời mà đến; kính trọng họ thì cuối cùng tốt."],"hh":["初九：需于郊，利用恆，无咎。","九二：需于沙，小有言，終吉。","九三：需于泥，致寇至。","六四：需于血，出自穴。","九五：需于酒食，貞吉。","上六：入于穴，有不速之客三人來，敬之終吉。"],"dg":"","y":"Chưa đến lúc: mây đã kéo nhưng mưa chưa rơi. Việc có triển vọng nếu biết chờ đúng thời.","k":"Kiên nhẫn chờ, giữ sức, chuẩn bị đủ; đừng liều vượt khi thời chưa tới."},{"s":6,"u":"䷅","h":"訟","t":"Thiên Thủy Tụng","n":"Tranh tụng, kiện cáo","b":"010111","ho":37,"td":"Tụng: có lòng tin mà bị bế tắc, nên răn sợ; giữa chừng dừng thì tốt, theo đến cùng thì xấu. Lợi gặp đại nhân, không lợi vượt sông lớn.","th":"訟：有孚，窒，惕，中吉，終凶。利見大人，不利涉大川。","tg":"Trời và nước đi ngược nhau là Tụng; người quân tử làm việc thì mưu tính từ lúc đầu.","hd":["Sơ Lục: Không theo đuổi mãi việc tranh chấp, hơi có lời qua tiếng lại, cuối cùng tốt.","Cửu Nhị: Kiện không thắng, rút về trốn tránh; ấp nhỏ ba trăm nhà không bị vạ.","Lục Tam: Hưởng nếp đức cũ, giữ chính thì nguy nhưng cuối cùng tốt; nếu theo việc vua thì đừng nhận thành công.","Cửu Tứ: Kiện không thắng, quay về theo lẽ phải, thay đổi thái độ, yên giữ chính thì tốt.","Cửu Ngũ: Xử kiện (công minh), rất tốt.","Thượng Cửu: Dù được ban đai lớn, trong một buổi sáng bị lột ba lần."],"hh":["初六：不永所事，小有言，終吉。","九二：不克訟，歸而逋，其邑人三百戶无眚。","六三：食舊德，貞厲，終吉。或從王事，无成。","九四：不克訟，復即命渝，安貞吉。","九五：訟，元吉。","上九：或錫之鞶帶，終朝三褫之。"],"dg":"","y":"Có tranh chấp, bất đồng, lý lẽ hai bên đều cứng. Theo kiện đến cùng thì thiệt.","k":"Dừng giữa chừng, tìm người trung gian phân xử; tránh mở việc mới đang có mâu thuẫn."},{"s":7,"u":"䷆","h":"師","t":"Địa Thủy Sư","n":"Quân đội, đám đông, tổ chức lực lượng","b":"010000","ho":24,"td":"Sư: giữ chính, có bậc trưởng lão (người tài đức cầm quân) thì tốt, không lỗi.","th":"師：貞丈人吉，无咎。","tg":"Trong đất có nước là Sư; người quân tử bao dung dân và nuôi chúng.","hd":["Sơ Lục: Quân ra phải có kỷ luật; không tốt (mất kỷ luật) thì xấu.","Cửu Nhị: Ở giữa quân mà đắc trung thì tốt, không lỗi; vua ba lần ban mệnh.","Lục Tam: Quân có khi phải chở xác về, xấu.","Lục Tứ: Quân lui về đóng bên trái (biết lui), không lỗi.","Lục Ngũ: Ruộng có cầm thú (giặc), lợi bắt lấy, không lỗi. Con trưởng cầm quân; nếu để con thứ cầm thì chở xác về, cố giữ thì xấu.","Thượng Lục: Vua có mệnh, phong nước, lập nhà; kẻ tiểu nhân chớ dùng."],"hh":["初六：師出以律，否臧，凶。","九二：在師中吉，无咎；王三錫命。","六三：師或輿尸，凶。","六四：師左次，无咎。","六五：田有禽，利執言，无咎。長子帥師，弟子輿尸，貞凶。","上六：大君有命，開國承家，小人勿用。"],"dg":"","y":"Việc đòi hỏi tổ chức, kỷ luật, có người cầm trịch giỏi. Giống như ra quân: thắng nhờ chỉ huy và quy củ.","k":"Đặt người đáng tin cầm việc, phân vai rõ ràng; làm việc chính đáng thì không lỗi."},{"s":8,"u":"䷇","h":"比","t":"Thủy Địa Tỷ","n":"Gần gũi, liên kết, thân phụ","b":"000010","ho":23,"td":"Tỷ: tốt. Xét kỹ lần đầu xem có đủ đức lớn, lâu dài, chính bền thì không lỗi. Kẻ chưa yên cũng tìm đến; ai đến sau thì xấu.","th":"比：吉。原筮元永貞，无咎。不寧方來，後夫凶。","tg":"Trên đất có nước là Tỷ; các bậc tiên vương dựng muôn nước, thân với chư hầu.","hd":["Sơ Lục: Có lòng thành mà gần gũi, không lỗi. Thành tín đầy như vò đầy, cuối cùng có điều tốt khác đến.","Lục Nhị: Gần gũi từ bên trong, giữ chính thì tốt.","Lục Tam: Gần gũi kẻ không đáng gần.","Lục Tứ: Gần gũi với bên ngoài (bậc trên), giữ chính thì tốt.","Cửu Ngũ: Gần gũi một cách quang minh. Vua đi săn vây ba mặt, để mặc con thú chạy phía trước; người trong ấp không phải răn đe; tốt.","Thượng Lục: Gần gũi mà không có đầu (không có người dẫn dắt/khởi đầu sai), xấu."],"hh":["初六：有孚，比之，无咎。有孚盈缶，終來有它，吉。","六二：比之自內，貞吉。","六三：比之匪人。","六四：外比之，貞吉。","九五：顯比。王用三敺，失前禽，邑人不誡，吉。","上六：比之无首，凶。"],"dg":"","y":"Thời của gắn kết, tìm chỗ dựa và người cùng chí. Ai đến sớm thì được, đến muộn thì lỡ.","k":"Chủ động kết nối với người đáng tin, nhưng chọn kỹ người mình gắn bó."},{"s":9,"u":"䷈","h":"小畜","t":"Phong Thiên Tiểu Súc","n":"Chứa nhỏ, tích lũy nhỏ, kiềm giữ tạm thời","b":"111011","ho":38,"td":"Tiểu Súc: hanh thông. Mây dày mà chưa mưa, từ cõi tây của ta kéo đến.","th":"小畜：亨。密雲不雨，自我西郊。","tg":"Gió đi trên trời là Tiểu Súc; người quân tử trau dồi văn đức.","hd":["Sơ Cửu: Trở về đường của mình, có lỗi gì đâu; tốt.","Cửu Nhị: Dắt nhau trở về, tốt.","Cửu Tam: Xe rời trục, vợ chồng trở mặt nhau.","Lục Tứ: Có lòng thành, máu (thương tổn) đi mất, lo sợ qua đi; không lỗi.","Cửu Ngũ: Có lòng thành gắn bó, giàu cùng với láng giềng.","Thượng Cửu: Đã mưa rồi, đã dừng rồi; đức được chở đầy. Đàn bà cố giữ thì nguy; trăng gần rằm; quân tử tiến lên thì xấu."],"hh":["初九：復自道，何其咎，吉。","九二：牽復，吉。","九三：車說輹，夫妻反目。","六四：有孚，血去惕出，无咎。","九五：有孚攣如，富以其鄰。","上九：既雨既處，尚得載，婦貞厲，月幾望，君子征凶。"],"dg":"","y":"Bị kìm nhẹ, tích được chút ít nhưng chưa đủ thành việc lớn. Mây dày mà chưa mưa.","k":"Tích lũy từng phần nhỏ, mềm mỏng; chưa nên ép kết quả lớn ngay."},{"s":10,"u":"䷉","h":"履","t":"Thiên Trạch Lý","n":"Bước đi, lễ, cẩn trọng khi giẫm chỗ nguy","b":"110111","ho":37,"td":"Giẫm lên đuôi hổ mà hổ không cắn người; hanh thông.","th":"履虎尾，不咥人，亨。","tg":"Trên trời dưới đầm là Lý; người quân tử phân biệt trên dưới, định chí của dân.","hd":["Sơ Cửu: Bước đi mộc mạc, đi thì không lỗi.","Cửu Nhị: Đường đi bằng phẳng, người ở ẩn giữ chính thì tốt.","Lục Tam: Chột mà cố nhìn, què mà cố đi, giẫm đuôi hổ bị cắn, xấu. Kẻ võ biền mà làm việc của vua lớn.","Cửu Tứ: Giẫm đuôi hổ, nơm nớp lo sợ, cuối cùng tốt.","Cửu Ngũ: Bước đi quyết đoán, cố giữ thì nguy.","Thượng Cửu: Xem lại bước đã đi, xét kỹ điềm lành; trọn vẹn quay về thì rất tốt."],"hh":["初九：素履，往无咎。","九二：履道坦坦，幽人貞吉。","六三：眇能視，跛能履，履虎尾，咥人，凶。武人為于大君。","九四：履虎尾，愬愬終吉。","九五：夬履，貞厲。","上九：視履考詳，其旋元吉。"],"dg":"","y":"Đi trên chỗ nguy như giẫm đuôi hổ, nhưng nếu đúng lễ, cẩn trọng thì không bị hại.","k":"Cư xử đúng mực, khiêm tốn với người mạnh hơn; từng bước một, đừng liều."},{"s":11,"u":"䷊","h":"泰","t":"Địa Thiên Thái","n":"Thông suốt, hanh thái, trời đất giao hòa","b":"111000","ho":54,"td":"Thái: cái nhỏ đi, cái lớn đến; tốt, hanh thông.","th":"泰：小往大來，吉亨。","tg":"Trời đất giao nhau là Thái; bậc vua lấy đó mà điều tiết đạo trời đất, giúp đỡ sự thích nghi của trời đất để giúp dân.","hd":["Sơ Cửu: Nhổ cỏ tranh kéo theo cả rễ cùng loại; tiến lên thì tốt.","Cửu Nhị: Bao dung cả chỗ hoang dại, dám lội qua sông, không bỏ sót người xa, không kéo bè phái; hợp với đạo trung.","Cửu Tam: Không có gì bằng mãi mà không nghiêng, không có gì đi mãi mà không trở lại; giữ chính trong gian khó thì không lỗi. Đừng lo, giữ lòng tin thì có phúc lộc.","Lục Tứ: Bay lượn nhẹ nhàng, không giàu mà kéo được láng giềng; không cần răn mà vẫn tin nhau.","Lục Ngũ: Vua Đế Ất gả em gái, nhờ đó có phúc, rất tốt.","Thượng Lục: Thành đổ xuống hào; đừng dùng quân, chỉ ra lệnh trong ấp mình; cố giữ thì đáng tiếc."],"hh":["初九：拔茅茹以其彙，征吉。","九二：包荒。用馮河，不遐遺；朋亡。得尚于中行。","九三：无平不陂，无往不復，艱貞无咎。勿恤其孚，于食有福。","六四：翩翩，不富以其鄰；不戒以孚。","六五：帝乙歸妹，以祉，元吉。","上六：城復于隍，勿用師，自邑告命，貞吝。"],"dg":"","y":"Thông suốt, trên dưới hòa hợp, cái nhỏ đi, cái lớn đến. Thời vận tốt.","k":"Tận dụng lúc thuận để làm việc chính; nhớ rằng thịnh rồi sẽ có lúc chuyển, nên giữ gìn."},{"s":12,"u":"䷋","h":"否","t":"Thiên Địa Bĩ","n":"Bế tắc, trời đất không giao","b":"000111","ho":53,"td":"Bĩ: bế tắc không phải đạo người, không lợi cho quân tử giữ chính; cái lớn đi, cái nhỏ đến.","th":"否之匪人，不利君子貞，大往小來。","tg":"Trời đất không giao nhau là Bĩ; người quân tử thu đức lại mà tránh nạn, không thể lấy bổng lộc làm vinh.","hd":["Sơ Lục: Nhổ cỏ tranh kéo theo cả rễ cùng loại; giữ chính thì tốt, hanh thông.","Lục Nhị: Bao dung mà vâng theo; tiểu nhân thì tốt, đại nhân giữ thế bế tắc mà vẫn hanh thông.","Lục Tam: Ôm sự xấu hổ.","Cửu Tứ: Có mệnh trời, không lỗi; bạn cùng loại nương nhờ phúc.","Cửu Ngũ: Chấm dứt bế tắc, đại nhân tốt. Luôn nhắc: sắp mất rồi, sắp mất rồi, thì vững như buộc vào gốc dâu.","Thượng Cửu: Lật đổ bế tắc; trước bế tắc, sau vui mừng."],"hh":["初六，拔茅茹以其彙，貞吉。亨。","六二，包承，小人吉，大人否。亨。","六三，包羞。","九四，有命，无咎，疇離祉。","九五，休否，大人吉。其亡其亡，繫于包桑。","上九，傾否，先否後喜。"],"dg":"","y":"Bế tắc, hai bên không thông với nhau, cái tốt đi, cái xấu đến. Kẻ tiểu nhân dễ lấn.","k":"Thu mình, giữ đức, chưa mở việc lớn; chờ vận chuyển từ bế sang thông."},{"s":13,"u":"䷌","h":"同人","t":"Thiên Hỏa Đồng Nhân","n":"Cùng người, đoàn kết, hợp tác","b":"101111","ho":44,"td":"Cùng người ở nơi đồng rộng (công khai, vô tư) thì hanh thông; lợi vượt sông lớn, lợi cho quân tử giữ chính.","th":"同人于野，亨。 利涉大川，利君子貞。","tg":"Trời với lửa là Đồng Nhân; người quân tử phân loại các tộc, phân biệt sự vật.","hd":["Sơ Cửu: Cùng người ngay ở cửa, không lỗi.","Lục Nhị: Chỉ cùng người trong họ, đáng tiếc (bè phái hẹp).","Cửu Tam: Phục quân trong bụi rậm, lên gò cao dòm ngó, ba năm không dấy lên được.","Cửu Tứ: Cưỡi lên tường thành mà không đánh được (tự biết lui); tốt.","Cửu Ngũ: Cùng người, trước kêu khóc sau cười; đại quân thắng rồi mới gặp được nhau.","Thượng Cửu: Cùng người ở vùng ngoại ô, không hối."],"hh":["初九：同人于門，無咎。","六二：同人于宗，吝。","九三：伏戎于莽，升其高陵，三歲不興。","九四：乘其庸，弗克攻，吉。","九五：同人，先號啕而後笑。大師克相遇。","上九：同人于郊，無悔。"],"dg":"","y":"Hợp với người, đồng lòng việc chung. Việc làm công khai, vô tư thì thành.","k":"Mở rộng hợp tác minh bạch; tránh kéo bè phái, chỉ thân người nhà."},{"s":14,"u":"䷍","h":"大有","t":"Hỏa Thiên Đại Hữu","n":"Có lớn, sở hữu lớn, thịnh vượng","b":"111101","ho":43,"td":"Đại Hữu: rất hanh thông.","th":"大有：元亨。","tg":"Lửa ở trên trời là Đại Hữu; người quân tử ngăn điều ác, đề cao điều thiện, thuận mệnh tốt của trời.","hd":["Sơ Cửu: Không giao du với điều hại thì không lỗi; biết gian nan thì không lỗi.","Cửu Nhị: Xe lớn để chở, có việc đi, không lỗi.","Cửu Tam: Bậc công hầu dâng lễ lên thiên tử; kẻ tiểu nhân không làm nổi.","Cửu Tứ: Không phô trương sự thịnh của mình, không lỗi.","Lục Ngũ: Lấy lòng thành giao tiếp, lại có uy; tốt.","Thượng Cửu: Trời giúp cho, tốt, không gì không lợi."],"hh":["初九：无交害，匪咎，艱則无咎。","九二：大轝以載，有攸往，无咎。","九三：公用亨于天子，小人弗克。","九四：匪其尫，无咎。","六五：厥孚交如，威如；吉。","上九：自天佑之，吉无不利。"],"dg":"","y":"Có lớn, có trong tay nhiều: của cải, người, cơ hội. Vận đang sáng.","k":"Dùng cái mình có cho việc chính đáng, khiêm nhường giữ của; tránh khoe và phung phí."},{"s":15,"u":"䷎","h":"謙","t":"Địa Sơn Khiêm","n":"Khiêm tốn","b":"001000","ho":40,"td":"Khiêm: hanh thông; người quân tử có kết cục tốt.","th":"謙：亨，君子有終。","tg":"Trong đất có núi là Khiêm; người quân tử bớt chỗ nhiều, bù chỗ ít, cân nhắc sự vật mà ban phát cho công bằng.","hd":["Sơ Lục: Khiêm rồi lại khiêm là người quân tử, dùng đó mà vượt sông lớn, tốt.","Lục Nhị: Khiêm tốn được người khen vang, giữ chính thì tốt.","Cửu Tam: Có công lao mà vẫn khiêm tốn, người quân tử có kết cục tốt.","Lục Tứ: Không gì không lợi, phát huy đức khiêm.","Lục Ngũ: Không giàu mà kéo được láng giềng; lợi dùng để chinh phạt, không gì không lợi.","Thượng Lục: Khiêm tốn được khen vang, lợi dùng để hành quân, dẹp ấp nước của mình."],"hh":["初六：謙謙君子，用涉大川，吉。","六二：鳴謙，貞吉。","九三：勞謙君子，有終吉。","六四：无不利，撝謙。","六五：不富，以其鄰，利用侵伐，无不利。","上六：鳴謙，利用行師，征邑國。"],"dg":"","y":"Khiêm tốn thì được lòng người và có kết cục tốt. Lùi một bước lại được nhiều hơn.","k":"Hạ mình, nhường lợi nhỏ, làm nhiều nói ít; quẻ này hiếm khi xấu."},{"s":16,"u":"䷏","h":"豫","t":"Lôi Địa Dự","n":"Vui vẻ, an lạc, dự phòng","b":"000100","ho":39,"td":"Dự: lợi dựng chư hầu, hành quân.","th":"豫：利建侯行師。","tg":"Sấm ra khỏi đất vang dậy là Dự; các bậc tiên vương làm nhạc, tôn đức, dâng lên Thượng đế để phối với tổ tiên.","hd":["Sơ Lục: Khoe khoang sự vui sướng, xấu.","Lục Nhị: Vững như đá, không đợi hết ngày (thấy cơ là đi ngay); giữ chính thì tốt.","Lục Tam: Ngước nhìn lên mà vui (cầu cạnh), hối; chậm trễ cũng có hối.","Cửu Tứ: Mọi người nhờ mình mà vui, được nhiều; đừng ngờ vực, bạn bè sẽ tụ về như tóc gom vào trâm.","Lục Ngũ: Giữ chính mà có bệnh, lâu dài không chết.","Thượng Lục: Vui chơi mê muội; đã thành mà biết thay đổi thì không lỗi."],"hh":["初六：鳴豫，凶。","六二：介于石，不終日，貞吉。","六三：盱豫，悔。遲有悔。","九四：由豫，大有得。勿疑。朋盍戠。","六五：貞疾，恆不死。","上六：冥豫，成有渝，无咎。"],"dg":"","y":"Vui vẻ, hứng khởi, lòng người theo. Thích hợp khởi động, tập hợp người.","k":"Chuẩn bị trước rồi hãy vui; đừng ham vui mà lơ là phòng bị."},{"s":17,"u":"䷐","h":"隨","t":"Trạch Lôi Tùy","n":"Theo, tùy thuận thời thế","b":"100110","ho":53,"td":"Tùy: rất hanh thông, lợi giữ chính, không lỗi.","th":"隨：元亨。利貞。无咎。","tg":"Trong đầm có sấm là Tùy; người quân tử khi trời tối thì vào nghỉ ngơi.","hd":["Sơ Cửu: Chức vụ (quan điểm) có thay đổi, giữ chính thì tốt; ra khỏi cửa mà giao thiệp thì có công.","Lục Nhị: Ràng buộc với kẻ nhỏ, mất bậc trượng phu.","Lục Tam: Ràng buộc với bậc trượng phu, mất kẻ nhỏ; theo người thì cầu được điều mình muốn, lợi ở yên giữ chính.","Cửu Tứ: Theo mà thu được (lợi về mình), giữ thế thì xấu; có lòng thành, theo đạo, sáng suốt thì có lỗi gì.","Cửu Ngũ: Tin vào điều tốt đẹp, tốt.","Thượng Lục: Buộc giữ lấy, lại theo mà ràng chặt; vua dùng để tế ở núi Tây."],"hh":["初九：官有渝，貞吉。出門交有功。","六二：係小子，失丈夫。","六三：係丈夫，失小子。隨，有求得利，居貞。","九四：隨有獲，貞凶。有孚在道，以明，何咎。","九五：孚于嘉，吉。","上六：拘係之，乃從維之。王用亨于西山。"],"dg":"","y":"Thời của tùy thuận: theo người, theo hoàn cảnh mà được việc. Nghỉ ngơi đúng lúc.","k":"Theo cái đúng, linh hoạt; nhưng phải biết mình theo ai, theo điều gì."},{"s":18,"u":"䷑","h":"蠱","t":"Sơn Phong Cổ","n":"Sự đổ nát cần sửa chữa, chấn chỉnh","b":"011001","ho":54,"td":"Cổ: rất hanh thông, lợi vượt sông lớn. Trước ngày Giáp ba ngày, sau ngày Giáp ba ngày (cân nhắc trước, theo dõi sau).","th":"蠱：元亨。利涉大川。先甲三日，後甲三日。","tg":"Dưới núi có gió là Cổ; người quân tử chấn hưng dân, nuôi đức.","hd":["Sơ Lục: Sửa sai lầm của cha, có con như thế thì cha không lỗi; có nguy nhưng cuối cùng tốt.","Cửu Nhị: Sửa sai lầm của mẹ, không nên quá cứng nhắc.","Cửu Tam: Sửa sai lầm của cha, hơi có hối, không lỗi lớn.","Lục Tứ: Dung túng sai lầm của cha, cứ thế mà đi thì đáng tiếc.","Lục Ngũ: Sửa sai lầm của cha, được khen.","Thượng Cửu: Không phụng sự vương hầu, giữ cao thượng việc của mình."],"hh":["初六：幹父之蠱，有子考，无咎，厲終吉。","九二：幹母之蠱，不可貞。","九三：幹父之蠱，小有悔，无大咎。","六四：裕父之蠱，往見吝。","六五：幹父之蠱，用譽。","上九：不事王侯，高尚其事。"],"dg":"","y":"Có chỗ hư hỏng, tồn đọng từ trước cần sửa. Sửa được thì rất tốt.","k":"Nhìn thẳng vào cái sai cũ, cân nhắc trước sau rồi chấn chỉnh; đừng để mục thêm."},{"s":19,"u":"䷒","h":"臨","t":"Địa Trạch Lâm","n":"Đến gần, giám sát, lớn mạnh dần","b":"110000","ho":24,"td":"Lâm: rất hanh thông, lợi giữ chính. Đến tháng tám thì có điều xấu.","th":"臨：元亨。利貞。至于八月有凶。","tg":"Trên đầm có đất là Lâm; người quân tử dạy dỗ, lo nghĩ không cùng, bao dung giữ dân không bờ bến.","hd":["Sơ Cửu: Cảm hóa mà đến, giữ chính thì tốt.","Cửu Nhị: Cảm hóa mà đến, tốt, không gì không lợi.","Lục Tam: Đến bằng lời ngọt, không lợi gì; đã biết lo thì không lỗi.","Lục Tứ: Đến tận nơi, không lỗi.","Lục Ngũ: Đến bằng trí sáng, là điều nên làm của bậc vua lớn, tốt.","Thượng Lục: Đến bằng lòng đôn hậu, tốt, không lỗi."],"hh":["初九：咸臨，貞吉。","九二：咸臨，吉无不利。","六三：甘臨，无攸利。既憂之，无咎。","六四：至臨，无咎。","六五：知臨，大君之宜，吉。","上六：敦臨，吉无咎。"],"dg":"","y":"Thế đang lên, người và việc tự tìm đến. Nhưng thịnh có hạn, sau một thời gian sẽ chuyển.","k":"Tiến khi đang thuận, quan tâm người dưới; lo trước cho lúc vận đổi."},{"s":20,"u":"䷓","h":"觀","t":"Phong Địa Quán","n":"Quan sát, chiêm ngưỡng, làm gương","b":"000011","ho":23,"td":"Quán: rửa tay sạch mà chưa dâng lễ, lòng thành kính nghiêm trang.","th":"觀：盥而不薦，有孚顒若。","tg":"Gió đi trên đất là Quán; các bậc tiên vương đi xem xét các phương, quan sát dân mà đặt giáo hóa.","hd":["Sơ Lục: Nhìn như trẻ con; tiểu nhân thì không lỗi, quân tử thì đáng tiếc.","Lục Nhị: Nhìn trộm qua khe, lợi cho sự chính của đàn bà.","Lục Tam: Xem xét cuộc sống của mình mà tiến hay lui.","Lục Tứ: Xem vẻ sáng của nước, lợi làm khách của vua.","Cửu Ngũ: Xem xét cuộc sống của mình; quân tử thì không lỗi.","Thượng Cửu: Xem xét cuộc sống của người ấy; quân tử thì không lỗi."],"hh":["初六：童觀，小人无咎，君子吝。","六二：窺觀，利女貞。","六三：觀我生，進退。","六四：觀國之光，利用賓于王。","九五：觀我生，君子无咎。","上九：觀其生，君子无咎。"],"dg":"","y":"Thời để quan sát, nhìn cho rõ và làm gương, chưa phải lúc ra tay.","k":"Xem xét toàn cục, nghĩ kỹ, giữ lòng thành; quyết định sau khi đã thấy rõ."},{"s":21,"u":"䷔","h":"噬嗑","t":"Hỏa Lôi Phệ Hạp","n":"Cắn hợp, cắn đứt vật cản, hình luật","b":"100101","ho":39,"td":"Phệ Hạp: hanh thông, lợi dùng hình ngục (phân xử, chế tài).","th":"噬嗑：亨。利用獄。","tg":"Sấm chớp là Phệ Hạp; các bậc tiên vương làm sáng hình phạt, chỉnh đốn pháp luật.","hd":["Sơ Cửu: Đeo cùm chân mất ngón; không lỗi (răn từ việc nhỏ).","Lục Nhị: Cắn vào thịt mềm ngập cả mũi; không lỗi.","Lục Tam: Cắn thịt khô cũ, gặp độc; hơi đáng tiếc, không lỗi.","Cửu Tứ: Cắn thịt khô còn xương, được mũi tên đồng; lợi giữ chính trong gian khó, tốt.","Lục Ngũ: Cắn thịt khô, được vàng; giữ chính dù nguy, không lỗi.","Thượng Cửu: Đeo gông ngập tai, xấu."],"hh":["初九：屨校滅趾，无咎。","六二：噬膚滅鼻，无咎。","六三：噬昔肉，遇毒；小吝，无咎。","九四：噬乾胏，得金矢，利艱貞，吉。","六五：噬乾肉，得黃金，貞厲，无咎。","上九：何校滅耳，凶。"],"dg":"","y":"Có vật cản ở giữa, phải cắn đứt mới thông. Hợp với việc phân xử, chế tài, làm cho rõ ràng.","k":"Giải quyết dứt điểm điều cản trở, làm cho rõ luật lệ, điều khoản."},{"s":22,"u":"䷕","h":"賁","t":"Sơn Hỏa Bí","n":"Trang sức, văn vẻ, vẻ đẹp bề ngoài","b":"101001","ho":40,"td":"Bí: hanh thông; việc nhỏ thì có lợi khi tiến hành.","th":"賁：亨。小利有攸往。","tg":"Dưới núi có lửa là Bí; người quân tử làm sáng các việc chính sự thường, không dám xử đoán ngục tụng (bằng vẻ ngoài).","hd":["Sơ Cửu: Trang sức ở ngón chân, bỏ xe mà đi bộ.","Lục Nhị: Trang sức bộ râu (theo người trên mà động).","Cửu Tam: Trang sức óng ả thấm nhuần; giữ chính lâu dài thì tốt.","Lục Tứ: Trang sức mà trắng trơn, ngựa trắng như bay; không phải giặc mà là cầu hôn.","Lục Ngũ: Trang sức nơi vườn đồi, bó lụa mỏng ít ỏi; đáng tiếc nhưng cuối cùng tốt.","Thượng Cửu: Trang sức bằng sự mộc mạc trắng trơn, không lỗi."],"hh":["初九：賁其趾，舍車而徒。","六二：賁其須。","九三：賁如濡如，永貞吉。","六四：賁如皤如，白馬翰如，匪寇婚媾。","六五：賁於丘園，束帛戔戔，吝，終吉。","上九：白賁，无咎。"],"dg":"","y":"Đẹp bên ngoài, có văn vẻ, việc nhỏ thì thuận. Nhưng hình thức không thay được thực chất.","k":"Chăm chút hình thức vừa đủ; việc lớn phải dựa trên nội lực thật."},{"s":23,"u":"䷖","h":"剝","t":"Sơn Địa Bác","n":"Bóc lột, suy tàn, sụp đổ dần","b":"000001","ho":2,"td":"Bác: không lợi có việc đi.","th":"剝：不利。有攸往。","tg":"Núi dựa trên đất là Bác; người ở trên làm dày bên dưới để yên chỗ ở.","hd":["Sơ Lục: Bóc giường từ chân, diệt sự chính, xấu.","Lục Nhị: Bóc giường đến thành giường, diệt sự chính, xấu.","Lục Tam: Bóc mà mình (lìa bọn tiểu nhân) thì không lỗi.","Lục Tứ: Bóc giường đến da thịt, xấu.","Lục Ngũ: Xâu cá thành chuỗi, dẫn cung nhân được sủng ái (đưa bầy âm theo về dương); không gì không lợi.","Thượng Cửu: Quả lớn không bị ăn; quân tử được xe (được dân nâng đỡ), tiểu nhân thì bóc mái nhà."],"hh":["初六：剝牀以足，蔑貞凶。","六二：剝牀以辨，蔑貞凶。","六三：剝之，无咎。","六四：剝牀以膚，凶。","六五：貫魚，以宮人寵，无不利。","上九：碩果不食，君子德車，小人剝廬。"],"dg":"","y":"Đang bị bào mòn, cái nền lung lay, tiểu nhân lấn tới. Không phải lúc tiến.","k":"Giữ gốc, im lặng chờ qua; không mở rộng, không đầu tư mới."},{"s":24,"u":"䷗","h":"復","t":"Địa Lôi Phục","n":"Trở lại, phục hồi, khởi đầu chu kỳ mới","b":"100000","ho":2,"td":"Phục: hanh thông. Ra vào không bệnh, bạn đến không lỗi. Trở lại theo đạo của mình, bảy ngày thì trở lại; lợi có việc đi.","th":"復：亨。出入无疾，朋來无咎。反復其道，七日來復，利有攸往。","tg":"Sấm ở trong đất là Phục; các bậc tiên vương ngày đông chí đóng cửa ải, thương nhân không đi lại, vua không đi tuần thú.","hd":["Sơ Cửu: Đi chưa xa đã quay lại, không đến mức hối, rất tốt.","Lục Nhị: Trở lại một cách tốt đẹp, tốt.","Lục Tam: Trở lại nhiều lần (sai rồi sửa mãi), nguy nhưng không lỗi.","Lục Tứ: Đi giữa đám đông mà một mình trở lại (với đạo).","Lục Ngũ: Trở lại một cách đôn hậu, không hối.","Thượng Lục: Lạc lối mà không quay lại, xấu, có tai vạ. Dùng để hành quân thì cuối cùng đại bại, liên lụy đến vua, xấu; đến mười năm cũng không đi đánh được."],"hh":["初九：不遠復，无祇悔，元吉。","六二：休復，吉。","六三：頻復，厲无咎。","六四：中行獨復。","六五：敦復，无悔。","上六：迷復，凶，有災眚。用行師，終有大敗，以其國君，凶；至于十年，不克征。"],"dg":"","y":"Trở lại, phục hồi, khởi đầu một vòng mới sau lúc suy. Việc tốt quay về dần.","k":"Bắt đầu lại từ nhỏ, đi đúng đường cũ của mình; đừng vội vã."},{"s":25,"u":"䷘","h":"无妄","t":"Thiên Lôi Vô Vọng","n":"Không càn bậy, chân thật, thuận lẽ tự nhiên","b":"100111","ho":53,"td":"Vô Vọng: rất hanh thông, lợi giữ chính. Nếu không chính thì có tai họa, không lợi có việc đi.","th":"无妄：元亨。利貞。其匪正有眚，不利有攸往。","tg":"Dưới trời sấm đi, vạn vật đều chân thật; các bậc tiên vương thịnh đức hợp thời, nuôi dưỡng muôn vật.","hd":["Sơ Cửu: Không càn bậy, đi thì tốt.","Lục Nhị: Không cày mà gặt, không vỡ đất mà có ruộng thuần (không mong cầu kết quả) thì lợi có việc đi.","Lục Tam: Tai vạ bất ngờ: có người buộc con bò, kẻ đi đường dắt mất, người trong ấp bị vạ lây.","Cửu Tứ: Có thể giữ chính, không lỗi.","Cửu Ngũ: Bệnh không do mình gây ra, đừng uống thuốc, sẽ có tin vui.","Thượng Cửu: Không càn bậy, nhưng hành động (lúc này) thì có tai họa, không lợi gì."],"hh":["初九：无妄，往吉。","六二：不耕穫，不菑畬，則利有攸往。","六三：无妄之災，或繫之牛，行人之得，邑人之災。","九四：可貞，无咎。","九五：无妄之疾，勿藥有喜。","上九：无妄，行有眚，无攸利。"],"dg":"","y":"Chân thật, không mưu toan thì được trời giúp. Mưu cầu trái lẽ thì gặp tai bất ngờ.","k":"Làm đúng bổn phận, không đầu cơ, không cầu may; tai bất ngờ thì giữ bình tĩnh."},{"s":26,"u":"䷙","h":"大畜","t":"Sơn Thiên Đại Súc","n":"Chứa lớn, tích lũy lớn, nuôi dưỡng hiền tài","b":"111001","ho":54,"td":"Đại Súc: lợi giữ chính; không ăn cơm nhà (ra làm việc lớn) thì tốt; lợi vượt sông lớn.","th":"大畜：利貞，不家食吉，利涉大川。","tg":"Trời ở trong núi là Đại Súc; người quân tử học nhiều lời nói việc làm của người xưa để chứa đức.","hd":["Sơ Cửu: Có nguy, lợi ở dừng lại.","Cửu Nhị: Xe tháo trục (tự dừng).","Cửu Tam: Ngựa tốt cùng đuổi; lợi giữ chính trong gian khó. Ngày ngày luyện xe và cách phòng vệ, lợi có việc đi.","Lục Tứ: Gông gỗ đầu sừng bê con (ngăn từ sớm), rất tốt.","Lục Ngũ: Răng nanh của lợn thiến (chế ngự từ gốc), tốt.","Thượng Cửu: Đường trời thênh thang, hanh thông."],"hh":["初九：有厲利已。","九二：輿說輹。","九三：良馬逐，利艱貞，吉。日閑輿衛，利有攸往。","六四：童牛之告，元吉。","六五：豶豕之牙，吉。","上九：何天之衢，亨。"],"dg":"","y":"Tích lũy lớn, nuôi tài, giữ sức. Đủ sức làm việc lớn và vượt khó.","k":"Dùng cái đã tích cho việc lớn, ra ngoài làm việc; đừng chỉ giữ khư khư."},{"s":27,"u":"䷚","h":"頤","t":"Sơn Lôi Di","n":"Nuôi dưỡng, cái miệng, tự nuôi mình","b":"100001","ho":2,"td":"Di: giữ chính thì tốt. Xem cách nuôi, tự tìm cái nuôi miệng mình.","th":"頤：貞吉。觀頤，自求口實。","tg":"Dưới núi có sấm là Di; người quân tử thận trọng lời nói, tiết chế ăn uống.","hd":["Sơ Cửu: Bỏ con rùa thiêng của mình, nhìn ta mà trễ hàm thèm thuồng, xấu.","Lục Nhị: Đảo ngược cách nuôi (cầu kẻ dưới), trái lẽ thường; cầu nuôi ở gò cao, tiến lên thì xấu.","Lục Tam: Trái đạo nuôi dưỡng, cố giữ thì xấu; mười năm chớ dùng, không lợi gì.","Lục Tứ: Đảo ngược cách nuôi (cầu người dưới giúp) mà tốt; hổ nhìn chằm chằm, lòng muốn nối nhau không dứt; không lỗi.","Lục Ngũ: Trái lẽ thường, yên giữ chính thì tốt, không thể vượt sông lớn.","Thượng Cửu: Mọi người nhờ mình mà được nuôi; nguy mà tốt, lợi vượt sông lớn."],"hh":["初九：舍爾靈龜，觀我朵頤，凶。","六二：顛頤，拂經，于丘頤，征凶。","六三：拂頤，貞凶，十年勿用，无攸利。","六四：顛頤吉，虎視眈眈，其欲逐逐，无咎。","六五：拂經，居貞吉，不可涉大川。","上九：由頤，厲吉，利涉大川。"],"dg":"","y":"Chuyện nuôi dưỡng: miệng ăn, lời nói, cách mình nuôi thân và nuôi người.","k":"Cẩn trọng lời nói, ăn uống điều độ; tự lực kiếm sống chính đáng."},{"s":28,"u":"䷛","h":"大過","t":"Trạch Phong Đại Quá","n":"Quá lớn, quá tải, cột kèo cong oằn","b":"011110","ho":1,"td":"Đại Quá: cột nóc cong oằn; lợi có việc đi, hanh thông.","th":"大過：棟橈，利有攸往，亨。","tg":"Nước đầm ngập cây là Đại Quá; người quân tử đứng một mình không sợ, lánh đời không buồn.","hd":["Sơ Lục: Lót bằng cỏ tranh trắng (rất cẩn thận), không lỗi.","Cửu Nhị: Cây dương khô nảy mầm, ông già lấy vợ trẻ, không gì không lợi.","Cửu Tam: Cột nóc cong oằn, xấu.","Cửu Tứ: Cột nóc vồng lên, tốt; có điều khác thì đáng tiếc.","Cửu Ngũ: Cây dương khô nở hoa, bà già lấy chồng trẻ; không lỗi, không khen.","Thượng Lục: Lội qua chỗ sâu ngập đầu, xấu, nhưng không có lỗi (vì nghĩa)."],"hh":["初六：藉用白茅，无咎。","九二：枯楊生稊，老夫得其女妻，无不利。","九三：棟橈，凶。","九四：棟隆，吉。有它吝。","九五：枯楊生華，老婦得其士夫，无咎无譽。","上六：過涉滅頂，凶，无咎。"],"dg":"","y":"Quá tải, gánh nặng hơn sức chịu, cột kèo cong oằn. Cần hành động đặc biệt.","k":"Giảm tải, tìm chỗ dựa vững; việc lớn phải có cách phi thường và dứt khoát."},{"s":29,"u":"䷜","h":"坎","t":"Bát Thuần Khảm","n":"Hiểm trở chồng chất, nước","b":"010010","ho":27,"td":"Tập Khảm: có lòng tin, giữ lòng thì hanh thông; hành động thì được trọng.","th":"習坎：有孚，維心亨。行有尚。","tg":"Nước chảy tới liên tiếp là Tập Khảm; người quân tử giữ đức hạnh bền bỉ, tập luyện việc giáo hóa.","hd":["Sơ Lục: Hiểm chồng hiểm, sa vào đáy hố, xấu.","Cửu Nhị: Chỗ hiểm có nguy, cầu việc nhỏ thì được.","Lục Tam: Tới lui đều hiểm, hiểm mà lại sâu, sa vào đáy hố, chớ hành động.","Lục Tứ: Một chén rượu, bát cơm thêm, dùng đồ sành; dâng lời ước hẹn qua cửa sổ (thành thật giản dị), cuối cùng không lỗi.","Cửu Ngũ: Hố chưa đầy, đã đến chỗ bằng, không lỗi.","Thượng Lục: Trói bằng dây thừng, bỏ vào bụi gai, ba năm không thoát, xấu."],"hh":["初六：習坎，入于坎窞，凶。","九二：坎有險，求小得。","六三：來之坎坎，險且枕，入于坎窞，勿用。","六四：尊酒簋，貳用缶。内約自牖，終无咎。","九五：坎不盈，禔既平，无咎。","上六：係用徽纆，寘于叢棘，三歲不得，凶。"],"dg":"","y":"Hiểm trở chồng chất như nước sâu nối tiếp. Khó nhưng không phải tuyệt lộ.","k":"Giữ lòng tin và nguyên tắc, đi từng bước như nước chảy; tránh mạo hiểm mới."},{"s":30,"u":"䷝","h":"離","t":"Bát Thuần Ly","n":"Bám dựa, sáng rực, lửa","b":"101101","ho":28,"td":"Ly: lợi giữ chính, hanh thông; nuôi bò cái thì tốt (nuôi đức nhu thuận).","th":"離：利貞。亨。畜牝牛，吉。","tg":"Ánh sáng hai lần nổi lên là Ly; bậc đại nhân nối tiếp ánh sáng mà soi khắp bốn phương.","hd":["Sơ Cửu: Bước chân lộn xộn; kính cẩn thì không lỗi.","Lục Nhị: Ánh sáng vàng (trung chính), rất tốt.","Cửu Tam: Ánh sáng lúc mặt trời xế; không gõ chum mà hát (an phận) thì sẽ than thở tuổi già, xấu.","Cửu Tứ: Đột ngột kéo đến, như lửa cháy, như chết, như bị bỏ.","Lục Ngũ: Nước mắt chảy ròng, buồn than, tốt.","Thượng Cửu: Vua dùng ra quân, có công chém được đầu sỏ, bắt không phải đồng bọn của nó; không lỗi."],"hh":["初九：履錯然，敬之无咎。","六二：黃離，元吉。","九三：日昃之離，不鼓缶而歌，則大耋之差，凶。","九四：突如其來如，焚如，死如，棄如。","六五：出涕沱若，戚嗟若，吉。","上九：王用出征，有嘉折首，獲匪其醜，无咎。"],"dg":"","y":"Sáng sủa, bám vào chỗ dựa đúng thì rực rỡ. Lửa cần củi, người cần chỗ nương.","k":"Bám vào người, việc chính đáng; giữ sự mềm mỏng, đừng bùng quá nhanh."},{"s":31,"u":"䷞","h":"咸","t":"Trạch Sơn Hàm","n":"Cảm ứng, giao cảm","b":"001110","ho":44,"td":"Hàm: hanh thông, lợi giữ chính, lấy vợ thì tốt.","th":"咸：亨。利貞。取女吉。","tg":"Trên núi có đầm là Hàm; người quân tử để lòng trống rỗng mà tiếp nhận người.","hd":["Sơ Lục: Cảm ở ngón chân cái.","Lục Nhị: Cảm ở bắp chân, xấu; ở yên thì tốt.","Cửu Tam: Cảm ở bắp đùi, cứ khư khư theo người; đi thì đáng tiếc.","Cửu Tứ: Giữ chính thì tốt, hối tiêu mất; nếu tâm thấp thỏm qua lại thì chỉ bạn bè theo ý nghĩ của mình.","Cửu Ngũ: Cảm ở thịt lưng, không hối.","Thượng Lục: Cảm ở má, mép, lưỡi (chỉ ở lời nói)."],"hh":["初六：咸其拇。","六二：咸其腓，凶，居吉。","九三：咸其股，執其隨，往吝。","九四：貞吉悔亡，憧憧往來，朋從爾思。","九五：咸其脢，无悔。","上六：咸其輔，頰，舌。"],"dg":"","y":"Cảm ứng, hai bên có rung động, thu hút nhau. Hợp với tình cảm, kết giao.","k":"Lấy lòng thành mà cảm người; mềm mỏng, đừng ép."},{"s":32,"u":"䷟","h":"恒","t":"Lôi Phong Hằng","n":"Lâu dài, bền vững, kiên định","b":"011100","ho":43,"td":"Hằng: hanh thông, không lỗi, lợi giữ chính, lợi có việc đi.","th":"恆：亨，无咎。利貞，利有攸往。","tg":"Sấm và gió là Hằng; người quân tử đứng vững không đổi phương hướng.","hd":["Sơ Lục: Cầu sâu sự bền lâu ngay từ đầu, cố giữ thì xấu, không lợi gì.","Cửu Nhị: Hối tiêu mất.","Cửu Tam: Không giữ đức bền, có khi phải chịu nhục; cố giữ thì đáng tiếc.","Cửu Tứ: Ruộng không có thú để săn (sai chỗ).","Lục Ngũ: Giữ đức bền, chính; đàn bà thì tốt, đàn ông thì xấu.","Thượng Lục: Bền lâu mà dao động, xấu."],"hh":["初六：浚恆，貞凶，无攸利。","九二：悔亡。","九三：不恆其德，或承之羞，貞吝。","九四：田无禽。","六五：恆其德，貞，婦人吉，夫子凶。","上六：震恆，凶。"],"dg":"","y":"Bền lâu, giữ một hướng thì thành. Việc đã định nên kiên trì.","k":"Kiên định với điều đúng, không đổi ý giữa chừng; bền mà vẫn biết điều chỉnh."},{"s":33,"u":"䷠","h":"遯","t":"Thiên Sơn Độn","n":"Lui ẩn, rút lui đúng lúc","b":"001111","ho":44,"td":"Độn: hanh thông; việc nhỏ lợi giữ chính.","th":"遯：亨。小利貞。","tg":"Dưới trời có núi là Độn; người quân tử xa kẻ tiểu nhân, không ghét bỏ mà nghiêm.","hd":["Sơ Lục: Lui mà ở đuôi, nguy; chớ có việc đi.","Lục Nhị: Buộc chặt bằng da bò vàng, không ai gỡ ra được.","Cửu Tam: Lui mà còn vướng bận, có bệnh, nguy; nuôi tôi tớ thì tốt.","Cửu Tứ: Lui khéo; quân tử thì tốt, tiểu nhân thì không được.","Cửu Ngũ: Lui một cách tốt đẹp, giữ chính thì tốt.","Thượng Cửu: Lui một cách thong dong, không gì không lợi."],"hh":["初六：遯尾，厲，勿用有攸往。","六二：執之用黃牛之革，莫之勝說。","九三：係遯，有疾厲，畜臣妾吉。","九四：好遯君子吉，小人否。","九五：嘉遯，貞吉。","上九：肥遯，无不利。"],"dg":"","y":"Thời nên lui: thế tiểu nhân đang lên, mình lui đúng lúc là khôn.","k":"Rút lui có trật tự, giữ sức; việc nhỏ vẫn làm được."},{"s":34,"u":"䷡","h":"大壯","t":"Lôi Thiên Đại Tráng","n":"Lớn mạnh, sức mạnh lớn","b":"111100","ho":43,"td":"Đại Tráng: lợi giữ chính.","th":"大壯：利貞。","tg":"Sấm ở trên trời là Đại Tráng; người quân tử không theo lễ thì không làm.","hd":["Sơ Cửu: Mạnh ở ngón chân, tiến lên thì xấu, điều này chắc chắn.","Cửu Nhị: Giữ chính thì tốt.","Cửu Tam: Tiểu nhân dùng sức mạnh, quân tử thì không dùng; cố giữ thì nguy. Dê đực húc rào, mắc sừng.","Cửu Tứ: Giữ chính thì tốt, hối tiêu mất; rào đã mở, không bị mắc, mạnh như trục xe lớn.","Lục Ngũ: Mất dê ở chỗ dễ dãi (bờ cõi), không hối.","Thượng Lục: Dê đực húc rào, không lui được, không tiến được, không lợi gì; biết gian nan thì tốt."],"hh":["初九：壯于趾，征凶，有孚。","九二：貞吉。","九三：小人用壯，君子用罔，貞厲。羝羊觸藩，羸其角。","九四：貞吉悔亡，藩決不羸，壯于大轝之腹。","六五：喪羊于易，无悔。","上六：羝羊觸藩，不能退，不能遂，无攸利，艱則吉。"],"dg":"","y":"Sức mạnh lớn, khí thế đang lên. Dễ cậy mạnh mà quá đà.","k":"Mạnh mà phải chính; đừng húc bừa, tránh cái gì không đúng lễ."},{"s":35,"u":"䷢","h":"晉","t":"Hỏa Địa Tấn","n":"Tiến lên, thăng tiến như mặt trời mọc","b":"000101","ho":39,"td":"Tấn: bậc hầu an quốc được ban ngựa nhiều, một ngày ba lần được tiếp kiến.","th":"晉：康侯用錫馬蕃庶，晝日三接。","tg":"Ánh sáng ra khỏi mặt đất là Tấn; người quân tử tự làm sáng đức sáng của mình.","hd":["Sơ Lục: Tiến lên mà bị cản, giữ chính thì tốt; chưa được tin thì cứ rộng lòng, không lỗi.","Lục Nhị: Tiến lên mà lo âu, giữ chính thì tốt; nhận phúc lớn từ bà nội (bậc tôn trưởng nữ).","Lục Tam: Mọi người tin theo, hối tiêu mất.","Cửu Tứ: Tiến lên như chuột đồng (tham mà sợ), cố giữ thì nguy.","Lục Ngũ: Hối tiêu mất; được mất chớ lo, đi thì tốt, không gì không lợi.","Thượng Cửu: Tiến đến sừng (cực điểm), chỉ dùng để đánh ấp mình; nguy mà tốt, không lỗi; cố giữ thì đáng tiếc."],"hh":["初六：晉如，摧如，貞吉。罔孚，裕无咎。","六二：晉如，愁如，貞吉。受茲介福，于其王母。","六三：眾允，悔亡。","九四：晉如鼫鼠，貞厲。","六五：悔亡，矢得勿恤，往吉无不利。","上九：晉其角，維用伐邑，厲吉无咎，貞吝。"],"dg":"","y":"Tiến lên như mặt trời mọc, được trọng dụng, được gặp người trên.","k":"Tận dụng lúc được nhìn thấy; tiến bằng thực tài và đức sáng."},{"s":36,"u":"䷣","h":"明夷","t":"Địa Hỏa Minh Di","n":"Ánh sáng bị tổn thương, ẩn sáng chờ thời","b":"101000","ho":40,"td":"Minh Di: lợi giữ chính trong gian khó.","th":"明夷：利艱貞。","tg":"Ánh sáng vào trong đất là Minh Di; người quân tử đến với dân, giấu sự sáng mà vẫn sáng.","hd":["Sơ Cửu: Ánh sáng bị thương khi đang bay, rủ cánh xuống. Quân tử ra đi, ba ngày không ăn; có việc đi, chủ nhà có lời trách.","Lục Nhị: Ánh sáng bị thương, thương ở đùi trái; dùng ngựa mạnh để cứu, tốt.","Cửu Tam: Ánh sáng bị thương khi đi săn phương nam, bắt được đầu sỏ lớn; không thể vội vàng giữ chính.","Lục Tứ: Vào bụng bên trái, biết được lòng của kẻ làm hại ánh sáng, rồi ra khỏi cửa sân.","Lục Ngũ: Như Cơ Tử giấu sáng, lợi giữ chính.","Thượng Lục: Không sáng mà tối; ban đầu lên đến trời, sau sa vào đất."],"hh":["初九：明夷于飛，垂其翼。君子于行，三日不食，有攸往，主人有言。","六二：明夷，夷于左股，用拯馬壯，吉。","九三：明夷于南狩，得其大首，不可疾貞。","六四：入于左腹，獲明夷之心，于出門庭。","六五：箕子之明夷，利貞。","上六：不明晦，初登于天，後入于地。"],"dg":"","y":"Ánh sáng bị che, người tốt bị tổn thương. Thời gian khó, nên giấu tài.","k":"Giữ mình kín đáo, giữ chính trong gian khó; chờ trời sáng lại."},{"s":37,"u":"䷤","h":"家人","t":"Phong Hỏa Gia Nhân","n":"Người nhà, đạo gia đình, nội bộ","b":"101011","ho":64,"td":"Gia Nhân: lợi cho sự chính của người đàn bà.","th":"家人：利女貞。","tg":"Gió từ lửa mà ra là Gia Nhân; người quân tử nói có thực chất, làm có bền bỉ.","hd":["Sơ Cửu: Phòng ngừa từ đầu trong nhà, hối tiêu mất.","Lục Nhị: Không tự chuyên, lo việc bếp núc trong nhà, giữ chính thì tốt.","Cửu Tam: Người nhà nghiêm khắc quá, có hối có nguy nhưng tốt; vợ con cười đùa hi hi, cuối cùng đáng tiếc.","Lục Tứ: Làm giàu cho nhà, rất tốt.","Cửu Ngũ: Vua đến với nhà mình (cảm hóa bằng đức), đừng lo, tốt.","Thượng Cửu: Có lòng thành và uy nghiêm, cuối cùng tốt."],"hh":["初九：閑有家，悔亡。","六二：无攸遂，在中饋，貞吉。","九三：家人嗃嗃，悔厲吉；婦子嘻嘻，終吝。","六四：富家，大吉。","九五：王假有家，勿恤。吉。","上九：有孚威如，終吉。"],"dg":"","y":"Chuyện trong nhà, nội bộ, nề nếp. Nhà yên thì việc ngoài mới yên.","k":"Chấn chỉnh việc nhà, phân vai rõ, lời nói có thực; giữ hòa khí."},{"s":38,"u":"䷥","h":"睽","t":"Hỏa Trạch Khuê","n":"Chia lìa, trái ngược, bất đồng","b":"110101","ho":63,"td":"Khuê: việc nhỏ thì tốt.","th":"睽：小事吉。","tg":"Trên lửa dưới đầm là Khuê; người quân tử cùng mà vẫn khác (hòa mà không đồng).","hd":["Sơ Cửu: Hối tiêu mất; mất ngựa chớ đuổi, tự nó về; gặp kẻ xấu cũng không lỗi.","Cửu Nhị: Gặp chủ trong ngõ hẹp, không lỗi.","Lục Tam: Thấy xe bị kéo lùi, bò bị giữ lại, người thì bị thích trán cắt mũi; không có đầu nhưng có cuối.","Cửu Tứ: Chia lìa cô độc, gặp được người tốt, tin nhau; nguy nhưng không lỗi.","Lục Ngũ: Hối tiêu mất; người cùng tông cắn vào thịt mềm (dễ hợp), đi thì có lỗi gì.","Thượng Cửu: Chia lìa cô độc, thấy lợn đội bùn, chở một xe đầy ma; trước giương cung, sau buông cung; không phải giặc mà là cầu hôn; đi gặp mưa thì tốt (nghi ngờ tan)."],"hh":["初九：悔亡，喪馬勿逐，自復；見惡人无咎。","九二：遇主于巷，无咎。","六三：見輿曳，其牛𧤊，其人天且劓，无初有終。","九四：睽孤，遇元夫，交孚，厲无咎。","六五：悔亡，厥宗噬膚，往何咎。","上九：睽孤， 見豕負涂，載鬼一車， 先張之弧，後說之弧，匪寇婚媾，往遇雨則吉。"],"dg":"","y":"Trái ngược, bất đồng, mỗi bên một hướng. Việc lớn khó thành, việc nhỏ vẫn được.","k":"Tìm điểm chung trong cái khác, làm việc nhỏ; tránh đối đầu."},{"s":39,"u":"䷦","h":"蹇","t":"Thủy Sơn Kiển","n":"Gian nan, què chân, trở ngại phía trước","b":"001010","ho":64,"td":"Kiển: lợi tây nam, không lợi đông bắc; lợi gặp đại nhân; giữ chính thì tốt.","th":"蹇：利西南，不利東北；利見大人，貞吉。","tg":"Trên núi có nước là Kiển; người quân tử quay lại xét mình mà tu đức.","hd":["Sơ Lục: Đi thì gặp nạn, quay về thì được khen.","Lục Nhị: Bề tôi của vua gian nan chồng chất, không phải vì bản thân mình.","Cửu Tam: Đi thì gặp nạn, quay về chỗ cũ.","Lục Tứ: Đi thì gặp nạn, quay về liên kết (với người).","Cửu Ngũ: Nạn lớn mà bạn bè đến giúp.","Thượng Lục: Đi thì gặp nạn, quay về thì làm việc lớn, tốt; lợi gặp đại nhân."],"hh":["初六：往蹇，來譽。","六二：王臣蹇蹇，匪躬之故。","九三：往蹇來反。","六四：往蹇來連。","九五：大蹇朋來。","上六：往蹇來碩，吉；利見大人。"],"dg":"","y":"Gian nan, trước mặt có trở ngại như què chân gặp núi. Không nên tiến cứng.","k":"Dừng lại, quay vào tự xét, tìm người giúp; đi đường mềm."},{"s":40,"u":"䷧","h":"解","t":"Lôi Thủy Giải","n":"Cởi gỡ, giải tỏa khó khăn","b":"010100","ho":63,"td":"Giải: lợi tây nam. Không còn chỗ phải đi thì quay về là tốt; có việc phải đi thì làm sớm là tốt.","th":"解：利西南，无所往，其來復吉。有攸往，夙吉。","tg":"Sấm mưa nổi lên là Giải; người quân tử tha lỗi, khoan dung tội.","hd":["Sơ Lục: Không lỗi.","Cửu Nhị: Đi săn được ba con cáo, được mũi tên vàng; giữ chính thì tốt.","Lục Tam: Vừa gánh vừa ngồi xe (không xứng địa vị), rước giặc đến; cố giữ thì đáng tiếc.","Cửu Tứ: Cởi bỏ ngón chân cái của anh (kẻ tiểu nhân bám theo), bạn bè đến thì tin nhau.","Lục Ngũ: Quân tử biết cởi gỡ thì tốt; có lòng tin được cả kẻ tiểu nhân.","Thượng Lục: Bậc công bắn chim cắt trên tường thành cao, bắn được, không gì không lợi."],"hh":["初六：无咎。","九二：田獲三狐，得黃矢，貞吉。","六三：負且乘，致寇至，貞吝。","九四：解而拇，朋至斯孚。","六五：君子惟有解，吉；有孚于小人。","上六：公用射隼，于高墉之上，獲之，无不利。"],"dg":"","y":"Cởi gỡ, khó khăn đang được giải tỏa như băng tan sau sấm mưa.","k":"Gỡ xong thì làm nhanh, dọn dẹp gọn; tha thứ, đừng kéo dài chuyện cũ."},{"s":41,"u":"䷨","h":"損","t":"Sơn Trạch Tổn","n":"Bớt đi, giảm dưới thêm trên, hy sinh có tính toán","b":"110001","ho":24,"td":"Tổn: có lòng thành thì rất tốt, không lỗi, có thể giữ chính, lợi có việc đi. Dùng gì? Hai bát cơm cũng đủ để tế lễ.","th":"損：有孚，元吉。无咎，可貞，利有攸往。曷之用？二簋可用享。","tg":"Dưới núi có đầm là Tổn; người quân tử răn cơn giận, ngăn lòng dục.","hd":["Sơ Cửu: Xong việc mình thì đi ngay (giúp người), không lỗi; cân nhắc mà bớt.","Cửu Nhị: Lợi giữ chính, tiến lên thì xấu; không bớt mình mà vẫn thêm được cho người.","Lục Tam: Ba người đi thì bớt một người; một người đi thì được bạn.","Lục Tứ: Bớt bệnh của mình, khiến nhanh có tin vui; không lỗi.","Lục Ngũ: Có người thêm cho, con rùa giá mười bằng cũng không từ chối được; rất tốt.","Thượng Cửu: Không bớt mà thêm, không lỗi; giữ chính thì tốt, lợi có việc đi; được bề tôi mà không kể nhà riêng."],"hh":["初九：祀事遄往，无咎，酌損之。","九二：利貞，征凶，弗損益之。","六三：三人行，則損一人；一人行，則得其友。","六四：損其疾，使遄有喜，无咎。","六五：或益之，十朋之龜弗克違，元吉。","上九：弗損益之，无咎，貞吉，利有攸往，得臣无家。"],"dg":"","y":"Phải bớt đi một phần, chịu thiệt có tính toán để được lâu dài. Lòng thành thì tốt.","k":"Cắt giảm cái thừa, hy sinh nhỏ có mục đích; giữ lòng thành."},{"s":42,"u":"䷩","h":"益","t":"Phong Lôi Ích","n":"Thêm lên, lợi ích, bớt trên thêm dưới","b":"100011","ho":23,"td":"Ích: lợi có việc đi, lợi vượt sông lớn.","th":"益：利有攸往。利涉大川。","tg":"Gió và sấm là Ích; người quân tử thấy điều thiện thì theo, có lỗi thì sửa.","hd":["Sơ Cửu: Lợi dùng để làm việc lớn, rất tốt, không lỗi.","Lục Nhị: Có người thêm cho, con rùa giá mười bằng cũng không từ chối được; giữ chính lâu dài thì tốt. Vua dùng để tế Thượng đế, tốt.","Lục Tam: Được thêm qua việc hoạn nạn, không lỗi; có lòng thành, theo đạo trung, cầm ngọc khuê báo với bậc công.","Lục Tứ: Theo đạo trung, báo với bậc công thì được nghe theo; lợi dùng làm chỗ dựa để dời đô.","Cửu Ngũ: Có lòng thành làm ơn cho người, chẳng cần hỏi, rất tốt; người cũng thành tâm đền ơn đức của ta.","Thượng Cửu: Không ai thêm cho, có kẻ đánh; lập tâm không bền, xấu."],"hh":["初九：利用為大作，元吉，无咎。","六二：或益之，十朋之龜弗克違，永貞吉。王用享于帝，吉。","六三：益之用凶事，无咎。有孚中行，告公用圭。","六四：中行，告公從。利用為依遷國。","九五：有孚惠心，勿問元吉。有孚惠我德。","上九：莫益之，或擊之，立心勿恆，凶。"],"dg":"","y":"Được thêm, lợi ích đến, người trên giúp người dưới. Thuận làm việc lớn.","k":"Tận dụng lúc được lợi để làm việc có ích; lợi chung thì bền."},{"s":43,"u":"䷪","h":"夬","t":"Trạch Thiên Quải","n":"Quyết đoán, quyết trừ kẻ tiểu nhân","b":"111110","ho":1,"td":"Quải: tuyên bố ở sân vua, thành thật kêu gọi, biết có nguy; báo cho ấp mình, không lợi dùng binh ngay, lợi có việc đi.","th":"夬：揚于王庭，孚號，有厲，告自邑，不利即戎，利有攸往。","tg":"Đầm lên trên trời là Quải; người quân tử ban lộc cho kẻ dưới, kiêng giữ đức cho riêng mình.","hd":["Sơ Cửu: Mạnh ở mũi chân trước, đi mà không thắng thì thành lỗi.","Cửu Nhị: Răn sợ kêu gọi, đêm có giặc cũng chớ lo.","Cửu Tam: Mạnh ở gò má, có điều xấu. Quân tử quyết đoán, một mình đi gặp mưa, như bị ướt mà bực tức; không lỗi.","Cửu Tứ: Mông không có da, đi đứng chật vật; dắt dê thì hối tiêu mất, nhưng nghe lời mà không tin.","Cửu Ngũ: Quyết đoán như nhổ rau sam, theo đạo trung thì không lỗi.","Thượng Lục: Không còn kêu gào được, cuối cùng xấu."],"hh":["初九：壯于前趾，往不勝為咎。","九二：惕號，莫夜有戎，勿恤。","九三：壯于頄，有凶。君子夬夬，獨行遇雨，若濡有慍，无咎。","九四：臀无膚，其行次且。牽羊悔亡，聞言不信。","九五：莧陸夬夬，中行无咎。","上六：无號，終有凶。"],"dg":"","y":"Lúc phải quyết đoán, dứt bỏ điều xấu, nói rõ công khai. Có nguy nếu dùng sức.","k":"Quyết nhưng bằng lý lẽ và công khai, không dùng vũ lực; đề phòng bị phản."},{"s":44,"u":"䷫","h":"姤","t":"Thiên Phong Cấu","n":"Gặp gỡ bất ngờ, âm mới sinh","b":"011111","ho":1,"td":"Cấu: người đàn bà mạnh, chớ dùng để cưới.","th":"姤：女壯，勿用取女。","tg":"Dưới trời có gió là Cấu; bậc vua ban mệnh lệnh khắp bốn phương.","hd":["Sơ Lục: Buộc vào cái phanh bằng kim loại, giữ chính thì tốt; có việc đi thì thấy xấu. Con lợn gầy vẫn muốn nhảy nhót.","Cửu Nhị: Trong bao có cá, không lỗi, không lợi cho khách.","Cửu Tam: Mông không có da, đi đứng chật vật; nguy, không lỗi lớn.","Cửu Tứ: Trong bao không có cá, dấy lên thì xấu.","Cửu Ngũ: Lấy lá kỷ bọc quả dưa, ngậm giữ vẻ đẹp, sẽ có cái từ trời rơi xuống.","Thượng Cửu: Gặp ở sừng (cứng nhắc ở trên cao), đáng tiếc, không lỗi."],"hh":["初六：系于金柅，貞吉，有攸往，見凶，羸豕，孚，蹢躅。","九二：包有魚，无咎，不利賓。","九三：臀无膚，其行次且，厲，无大咎。","九四：包无魚，起凶。","九五：以杞包瓜，含章，有隕自天。","上九：姤其角，吝，无咎。"],"dg":"","y":"Gặp gỡ bất ngờ, một yếu tố mới xen vào, thoạt nhỏ mà sau lớn dần.","k":"Cảnh giác với người hay việc đến bất ngờ; không cam kết lâu dài vội."},{"s":45,"u":"䷬","h":"萃","t":"Trạch Địa Tụy","n":"Tụ họp, quy tụ","b":"000110","ho":53,"td":"Tụy: hanh thông. Vua đến nhà tông miếu; lợi gặp đại nhân, hanh thông, lợi giữ chính. Dùng lễ vật lớn thì tốt, lợi có việc đi.","th":"萃：王假有廟，利見大人，亨。利貞。用大牲吉，利有攸往。","tg":"Đầm ở trên đất là Tụy; người quân tử sửa sang binh khí, phòng điều bất ngờ.","hd":["Sơ Lục: Có lòng thành mà không trọn, lúc rối loạn lúc tụ; nếu kêu lên thì một nắm tay đã thành cười; chớ lo, đi thì không lỗi.","Lục Nhị: Được dẫn dắt thì tốt, không lỗi; có lòng thành thì dùng lễ đơn sơ cũng lợi.","Lục Tam: Tụ mà than thở, không lợi gì; đi thì không lỗi, hơi đáng tiếc.","Cửu Tứ: Rất tốt thì mới không lỗi.","Cửu Ngũ: Tụ họp có địa vị, không lỗi; chưa được tin thì giữ đức lớn, lâu dài, chính bền, hối tiêu mất.","Thượng Lục: Than thở chảy nước mắt nước mũi, không lỗi."],"hh":["初六：有孚不終，乃亂乃萃，若號一握為笑，勿恤，往无咎。","六二：引吉，无咎，孚乃利用禴。","六三：萃如，嗟如，无攸利，往无咎，小吝。","九四：大吉，无咎。","九五：萃有位，无咎。匪孚，元永貞，悔亡。","上六：齎資涕洟，无咎。"],"dg":"","y":"Tụ họp, quy tụ người và của. Thuận gặp người có vai vế, làm việc lớn.","k":"Tập hợp lực lượng có tổ chức; đề phòng việc bất ngờ khi đông người."},{"s":46,"u":"䷭","h":"升","t":"Địa Phong Thăng","n":"Đi lên, thăng tiến từng bước","b":"011000","ho":54,"td":"Thăng: rất hanh thông; dùng gặp đại nhân, chớ lo; đi về phía nam thì tốt.","th":"升：元亨，用見大人，勿恤，南征吉。","tg":"Trong đất mọc cây là Thăng; người quân tử thuận đức, tích nhỏ thành cao lớn.","hd":["Sơ Lục: Được tin cậy mà đi lên, rất tốt.","Cửu Nhị: Có lòng thành thì dùng lễ đơn sơ cũng lợi, không lỗi.","Cửu Tam: Lên ấp trống (không trở ngại).","Lục Tứ: Vua dùng tế ở núi Kỳ, tốt, không lỗi.","Lục Ngũ: Giữ chính thì tốt, lên từng bậc thềm.","Thượng Lục: Lên mù quáng, lợi ở sự chính không ngừng nghỉ."],"hh":["初六：允升，大吉。","九二：孚乃利用禴，无咎。","九三：升虛邑。","六四：王用享于岐山，吉无咎。","六五：貞吉，升階。","上六：冥升，利于不息之貞。"],"dg":"","y":"Đi lên từng bước như cây mọc từ đất. Được người trên giúp.","k":"Tiến đều, đừng nhảy cóc; gặp người có thể giúp mình."},{"s":47,"u":"䷮","h":"困","t":"Trạch Thủy Khốn","n":"Khốn đốn, bị vây hãm, cạn kiệt","b":"010110","ho":37,"td":"Khốn: hanh thông; bậc đại nhân giữ chính thì tốt, không lỗi; có nói thì người không tin.","th":"困：亨，貞大人吉，无咎，有言不信。","tg":"Đầm không có nước là Khốn; người quân tử liều mạng để thực hiện chí mình.","hd":["Sơ Lục: Mông bị khốn ở gốc cây, vào trong hang tối, ba năm không thấy mặt.","Cửu Nhị: Khốn vì rượu thịt; dải áo đỏ (bổng lộc) đang đến, lợi dùng để cúng tế; tiến lên thì xấu, không lỗi.","Lục Tam: Khốn ở đá, dựa vào bụi gai; vào nhà không thấy vợ, xấu.","Cửu Tứ: Đến chậm chạp, bị khốn trong xe vàng; đáng tiếc nhưng có kết cục.","Cửu Ngũ: Bị cắt mũi chặt chân, khốn vì dải áo đỏ; rồi dần dần có vui, lợi dùng để tế tự.","Thượng Lục: Khốn vì dây leo, ở chỗ chênh vênh; tự nói: động thì hối. Có hối (biết sửa) thì tiến lên tốt."],"hh":["初六：臀困于株木，入于幽谷，三歲不覿。","九二：困于酒食，朱紱方來，利用亨祀，征凶，无咎。","六三：困于石，據于蒺蔾，入于其宮，不見其妻，凶。","九四：來荼荼，困于金轝，吝，有終。","九五：劓刖，困于赤紱，乃徐有說，利用祭祀。","上六：困于葛藟，于臲卼，曰動悔。有悔，征吉。"],"dg":"","y":"Khốn đốn, bị vây, cạn nguồn, nói ra người không tin.","k":"Giữ chí, ít nói làm nhiều; người vững thì qua khốn còn được việc."},{"s":48,"u":"䷯","h":"井","t":"Thủy Phong Tỉnh","n":"Cái giếng, nguồn nuôi dưỡng bền vững","b":"011010","ho":38,"td":"Tỉnh: đổi ấp mà không đổi giếng, không mất không được, người qua lại đều dùng giếng. Gần tới mà chưa kéo dây lên khỏi giếng, làm vỡ bình, xấu.","th":"井：改邑不改井，无喪无得，往來井井。汔至亦未繘井。羸其瓶，凶。","tg":"Trên cây có nước là Tỉnh; người quân tử khuyến khích dân làm lụng, giúp đỡ nhau.","hd":["Sơ Lục: Giếng bùn không ăn được, giếng cũ không có chim đến.","Cửu Nhị: Lỗ giếng chỉ bắn được cá nhỏ, vò múc nước thì thủng dột.","Cửu Tam: Giếng đã sạch mà không ai dùng, khiến ta đau lòng; có thể múc được; vua sáng suốt thì cùng được phúc.","Lục Tứ: Giếng được xây gạch (tu sửa), không lỗi.","Cửu Ngũ: Giếng trong mát, suối lạnh được dùng.","Thượng Lục: Giếng múc lên không đậy lại (cho mọi người dùng), có lòng thành, rất tốt."],"hh":["初六：井泥不食，舊井无禽。","九二：井谷射鮒，瓮敝漏。","九三：井渫不食，為我心惻，可用汲，王明，並受其福。","六四：井甃，无咎。","九五：井冽，寒泉食。","上六：井收勿幕，有孚元吉。"],"dg":"","y":"Cái giếng: nguồn lực bền, dùng chung, không mất không được thêm. Cần sửa sang mới dùng được.","k":"Chăm lo cái gốc, nguồn lực lâu dài; sửa sang công cụ, hệ thống."},{"s":49,"u":"䷰","h":"革","t":"Trạch Hỏa Cách","n":"Thay đổi, cách mạng, lột xác","b":"101110","ho":44,"td":"Cách: đến ngày (thời điểm chín muồi) mới được tin; rất hanh thông, lợi giữ chính, hối tiêu mất.","th":"革：已日乃孚，元亨。利貞。悔亡。","tg":"Trong đầm có lửa là Cách; người quân tử sửa lịch, làm rõ thời tiết.","hd":["Sơ Cửu: Buộc chặt bằng da bò vàng (chưa nên thay đổi).","Lục Nhị: Đến ngày mới thay đổi, tiến lên thì tốt, không lỗi.","Cửu Tam: Tiến lên thì xấu, cố giữ thì nguy; lời bàn thay đổi bàn đi bàn lại ba lần thì mới có lòng tin.","Cửu Tứ: Hối tiêu mất, có lòng tin mà đổi mệnh, tốt.","Cửu Ngũ: Bậc đại nhân biến đổi như hổ (rực rỡ), chưa bói đã có lòng tin.","Thượng Lục: Quân tử biến đổi như báo, tiểu nhân đổi mặt; tiến lên thì xấu, ở yên giữ chính thì tốt."],"hh":["初九：鞏用黃牛之革。","六二：已日乃革之，征吉，无咎。","九三：征凶，貞厲，革言三就，有孚。","九四：悔亡，有孚改命，吉。","九五：大人虎變，未占有孚。","上六：君子豹變，小人革面，征凶，居貞吉。"],"dg":"","y":"Thay đổi lớn, lột xác. Đổi đúng lúc thì được tin và tốt.","k":"Chuẩn bị đủ, chờ thời chín rồi đổi dứt khoát; được lòng người trước."},{"s":50,"u":"䷱","h":"鼎","t":"Hỏa Phong Đỉnh","n":"Cái vạc, đổi mới và nuôi dưỡng, định vị","b":"011101","ho":43,"td":"Đỉnh: rất tốt, hanh thông.","th":"鼎：元吉，亨。","tg":"Trên cây có lửa là Đỉnh; người quân tử chỉnh ngôi vị, giữ vững mệnh lệnh.","hd":["Sơ Lục: Vạc lật chân lên, lợi đổ bỏ cái dơ; được thiếp nhờ có con; không lỗi.","Cửu Nhị: Vạc có đồ ăn đầy; kẻ thù của ta có bệnh, không đến gần ta được; tốt.","Cửu Tam: Tai vạc bị biến đổi, việc đi lại bị tắc, thịt chim trĩ béo không ăn được; sắp mưa thì hối giảm, cuối cùng tốt.","Cửu Tứ: Vạc gãy chân, đổ thức ăn của bậc công, mình mẩy ướt đẫm (bị nhục), xấu.","Lục Ngũ: Vạc có tai vàng, quai vàng, lợi giữ chính.","Thượng Cửu: Vạc có quai ngọc, rất tốt, không gì không lợi."],"hh":["初六：鼎顛趾，利出否，得妾以其子，无咎。","九二：鼎有實，我仇有疾，不我能即，吉。","九三：鼎耳革，其行塞，雉膏不食，方雨虧悔，終吉。","九四：鼎折足，覆公餗，其刑渥，凶。","六五：鼎黃耳金鉉，利貞。","上九：鼎玉鉉，大吉，无不利。"],"dg":"","y":"Cái vạc: định vị, đổi mới, nuôi người tài. Việc lớn có thể thành.","k":"Đặt đúng người đúng chỗ, xây nền cho vững; rất tốt cho việc mới."},{"s":51,"u":"䷲","h":"震","t":"Bát Thuần Chấn","n":"Sấm động, chấn động, khởi động","b":"100100","ho":39,"td":"Chấn: hanh thông. Sấm đến thì nơm nớp, rồi cười nói hả hê. Sấm làm kinh động trăm dặm mà không đánh rơi muỗng và rượu tế.","th":"震：亨。震來虩虩，笑言啞啞。震驚百里，不喪匕鬯。","tg":"Sấm liên tiếp là Chấn; người quân tử lo sợ mà tu sửa, tự xét mình.","hd":["Sơ Cửu: Sấm đến thì nơm nớp, sau đó cười nói hả hê, tốt.","Lục Nhị: Sấm đến nguy hiểm, liệu chừng mất của, leo lên chín gò; chớ đuổi theo, bảy ngày sẽ được lại.","Lục Tam: Sấm làm bàng hoàng; nhân sợ hãi mà hành động (sửa mình) thì không tai họa.","Cửu Tứ: Sấm sa vào bùn (chấn động mà bị trì trệ).","Lục Ngũ: Sấm đi lại đều nguy; liệu chừng không mất gì, vẫn giữ được việc của mình.","Thượng Lục: Sấm làm rụng rời, mắt nhìn ngơ ngác, tiến lên thì xấu. Sấm chưa đến thân mình mà đến láng giềng (biết phòng trước) thì không lỗi; việc hôn nhân có lời ra tiếng vào."],"hh":["初九：震來虩虩，後笑言啞啞，吉。","六二：震來厲，億喪貝，躋于九陵，勿逐，七日得。","六三：震蘇蘇，震行无眚。","九四：震遂泥。","六五：震往來厲，億无喪，有事。","上六：震索索，視矍矍，征凶。震不于其躬，于其鄰，无咎。婚媾有言。"],"dg":"","y":"Chấn động bất ngờ, lúc đầu hoảng, sau cười được. Có tin mạnh, việc đột ngột.","k":"Giữ bình tĩnh khi bị động, tự xét mình; qua cơn sợ sẽ có cơ hội."},{"s":52,"u":"䷳","h":"艮","t":"Bát Thuần Cấn","n":"Dừng lại, núi, tĩnh chỉ","b":"001001","ho":40,"td":"Cấn: dừng ở lưng (chỗ không thấy dục vọng), không thấy thân mình; đi trong sân mà không thấy người; không lỗi.","th":"艮：艮其背，不獲其身，行其庭，不見其人，无咎。","tg":"Hai núi chồng nhau là Cấn; người quân tử suy nghĩ không vượt khỏi vị trí của mình.","hd":["Sơ Lục: Dừng ở ngón chân, không lỗi, lợi giữ chính lâu dài.","Lục Nhị: Dừng ở bắp chân, không cứu được người mình theo, lòng không vui.","Cửu Tam: Dừng ở ngang lưng, đứt rời thịt sống lưng, nguy như lửa đốt lòng.","Lục Tứ: Dừng ở thân mình, không lỗi.","Lục Ngũ: Dừng ở má (giữ miệng), lời nói có thứ tự, hối tiêu mất.","Thượng Cửu: Dừng một cách đôn hậu, tốt."],"hh":["初六：艮其趾，无咎，利永貞。","六二：艮其腓，不拯其隨，其心不快。","九三：艮其限，裂其夤，厲閽心。","六四：艮其身，无咎。","六五：艮其輔，言有孚，悔亡。","上九：敦艮，吉。"],"dg":"","y":"Dừng lại, tĩnh, núi chồng núi. Không phải lúc chuyển động.","k":"Dừng đúng lúc, giữ tĩnh, làm chủ ham muốn; đừng cố tiến."},{"s":53,"u":"䷴","h":"漸","t":"Phong Sơn Tiệm","n":"Tiến dần, từ từ có thứ tự","b":"001011","ho":64,"td":"Tiệm: con gái về nhà chồng (theo đúng lễ, từng bước) thì tốt, lợi giữ chính.","th":"漸：女歸吉，利貞。","tg":"Trên núi có cây là Tiệm; người quân tử giữ đức hiền mà làm tốt phong tục.","hd":["Sơ Lục: Chim hồng tiến dần đến bờ nước; con nhỏ gặp nguy, có lời ra tiếng vào, không lỗi.","Lục Nhị: Chim hồng tiến dần đến tảng đá lớn, ăn uống vui vẻ, tốt.","Cửu Tam: Chim hồng tiến dần đến đất bằng; chồng đi không về, vợ có thai không nuôi được, xấu; lợi chống giặc.","Lục Tứ: Chim hồng tiến dần đến cây, may được cành bằng để đậu, không lỗi.","Cửu Ngũ: Chim hồng tiến dần đến gò cao; vợ ba năm không có thai, cuối cùng không gì thắng được, tốt.","Thượng Cửu: Chim hồng tiến dần đến đường mây, lông của nó có thể dùng làm nghi lễ, tốt."],"hh":["初六：鴻漸于干，小子厲，有言，无咎。","六二：鴻漸于磐，飲食衎衎，吉。","九三：鴻漸于陸，夫征不復，婦孕不育，凶；利禦寇。","六四：鴻漸于木，或得其桷，无咎。","九五：鴻漸于陵，婦三歲不孕，終莫之勝，吉。","上九：鴻漸于陸，其羽可用為儀，吉。"],"dg":"","y":"Tiến dần có thứ tự, như cưới hỏi đủ lễ. Chậm mà chắc.","k":"Đi từng bước theo trình tự; không đốt cháy giai đoạn."},{"s":54,"u":"䷵","h":"歸妹","t":"Lôi Trạch Quy Muội","n":"Em gái về nhà chồng, quan hệ không chính danh","b":"110100","ho":63,"td":"Quy Muội: tiến lên thì xấu, không lợi gì.","th":"歸妹：征凶，无攸利。","tg":"Trên đầm có sấm là Quy Muội; người quân tử giữ trọn vẹn lâu dài, biết chỗ hư hỏng (để phòng).","hd":["Sơ Cửu: Em gái về nhà chồng làm vợ lẽ, què mà đi được, tiến lên thì tốt.","Cửu Nhị: Chột mà nhìn được, lợi cho sự chính của người ở ẩn.","Lục Tam: Em gái về nhà chồng mà chờ đợi (địa vị thấp), quay về làm vợ lẽ.","Cửu Tứ: Em gái về nhà chồng lỡ thì, về muộn là có thời của nó.","Lục Ngũ: Vua Đế Ất gả em gái; áo của chính thất không đẹp bằng áo của vợ lẽ; trăng gần rằm, tốt.","Thượng Lục: Người con gái bưng giỏ không có gì, người con trai cắt cổ dê không có máu; không lợi gì."],"hh":["初九：歸妹以娣，跛能履，征吉。","九二：眇能視，利幽人之貞。","六三：歸妹以須，反歸以娣。","九四：歸妹愆期，遲歸有時。","六五：帝乙歸妹，其君之袂，不如其娣之袂良，月幾望，吉。","上六：女承筐无實，士刲羊无血，无攸利。"],"dg":"","y":"Quan hệ hay vị trí không chính danh, ở thế phụ, việc khó trọn.","k":"Biết vị trí mình, đừng tiến mạnh; giữ việc lâu dài thay vì lợi trước mắt."},{"s":55,"u":"䷶","h":"豐","t":"Lôi Hỏa Phong","n":"Thịnh lớn, sung mãn, đỉnh cao","b":"101100","ho":28,"td":"Phong: hanh thông; vua đạt tới đó, chớ lo, nên như mặt trời giữa trưa.","th":"豐：亨。王假之，勿憂，宜日中。","tg":"Sấm chớp cùng đến là Phong; người quân tử xử đoán ngục tụng, thi hành hình phạt.","hd":["Sơ Cửu: Gặp được người chủ ngang mình, dù ngang bằng cũng không lỗi, đi thì được trọng.","Lục Nhị: Che phủ dày đặc, giữa trưa thấy sao Bắc Đẩu; đi thì bị ngờ ghét; có lòng thành để khai mở thì tốt.","Cửu Tam: Màn che dày đặc, giữa trưa thấy sao nhỏ; gãy cánh tay phải, không lỗi.","Cửu Tứ: Che phủ dày đặc, giữa trưa thấy sao Bắc Đẩu; gặp được người chủ ngang hàng, tốt.","Lục Ngũ: Đem về những người tài đức, có phúc và tiếng khen, tốt.","Thượng Lục: Nhà to lớn, che kín cả nhà; dòm vào cửa thì vắng lặng không người, ba năm không thấy, xấu."],"hh":["初九：遇其配主，雖旬无咎，往有尚。","六二：豐其蔀，日中見斗，往得疑疾，有孚發若，吉。","九三：豐其沛，日中見沬，折其右肱，无咎。","九四：豐其蔀，日中見斗，遇其夷主，吉。","六五：來章，有慶譽，吉。","上六：豐其屋，蔀其家，窺其戶，闃其无人，三歲不觌，凶。"],"dg":"","y":"Thịnh lớn, sung mãn như mặt trời giữa trưa. Đỉnh cao rồi sẽ xế.","k":"Làm việc lớn ngay lúc đang sáng; chuẩn bị cho lúc suy, đừng tham thêm."},{"s":56,"u":"䷷","h":"旅","t":"Hỏa Sơn Lữ","n":"Lữ khách, xa nhà, tạm trú","b":"001101","ho":28,"td":"Lữ: hơi hanh thông; người lữ khách giữ chính thì tốt.","th":"旅：小亨，旅貞吉。","tg":"Trên núi có lửa là Lữ; người quân tử sáng suốt, thận trọng dùng hình phạt, không giam giữ lâu.","hd":["Sơ Lục: Lữ khách nhỏ nhen vụn vặt, đó là tự chuốc tai họa.","Lục Nhị: Lữ khách đến chỗ trọ, mang theo tiền của, được đầy tớ trung thành.","Cửu Tam: Lữ khách bị cháy chỗ trọ, mất đầy tớ, cố giữ thì nguy.","Cửu Tứ: Lữ khách ở tạm, được tiền của và rìu (phương tiện), nhưng lòng ta không vui.","Lục Ngũ: Bắn chim trĩ, mất một mũi tên, cuối cùng được tiếng khen và tước mệnh.","Thượng Cửu: Chim bị cháy tổ, lữ khách trước cười sau kêu khóc; mất bò ở chỗ dễ dãi, xấu."],"hh":["初六：旅瑣瑣，斯其所取災。","六二：旅即次，懷其資，得僮僕貞。","九三：旅焚其次，喪其僮僕，貞厲。","九四：旅于處，得其資斧，我心不快。","六五：射雉一矢亡，終以譽命。","上九：鳥焚其巢，旅人先笑後號咷。喪牛于易，凶。"],"dg":"","y":"Như người lữ khách: xa nhà, tạm bợ, ít chỗ dựa. Việc nhỏ được.","k":"Khiêm nhường, cẩn trọng, giữ của mang theo; đừng gây sự ở chỗ lạ."},{"s":57,"u":"䷸","h":"巽","t":"Bát Thuần Tốn","n":"Thuận nhập, gió, thâm nhập nhẹ nhàng","b":"011011","ho":38,"td":"Tốn: hơi hanh thông, lợi có việc đi, lợi gặp đại nhân.","th":"巽：小亨。利有攸往。利見大人。","tg":"Gió nối tiếp nhau là Tốn; người quân tử ban bố mệnh lệnh, thực thi công việc.","hd":["Sơ Lục: Tiến lui do dự, lợi ở sự chính của người võ.","Cửu Nhị: Thuận phục ở dưới giường, dùng thầy sử thầy cúng nhiều lần (thành kính), tốt, không lỗi.","Cửu Tam: Thuận phục nhiều lần (gượng ép), đáng tiếc.","Lục Tứ: Hối tiêu mất, đi săn được ba loại thú.","Cửu Ngũ: Giữ chính thì tốt, hối tiêu mất, không gì không lợi; không có đầu mà có cuối. Trước ngày Canh ba ngày, sau ngày Canh ba ngày, tốt.","Thượng Cửu: Thuận phục ở dưới giường, mất tiền của và rìu; cố giữ thì xấu."],"hh":["初六：進退，利武人之貞。","九二：巽在牀下，用史巫紛若，吉无咎。","九三：頻巽，吝。","六四：悔亡，田獲三品。","九五：貞吉悔亡，无不利。无初有終，先庚三日，後庚三日，吉。","上九：巽在牀下，喪其資斧，貞凶。"],"dg":"","y":"Thâm nhập nhẹ nhàng như gió, mềm mà thấm. Lợi gặp người có thể giúp.","k":"Mềm mỏng, kiên trì lặp lại; quyết định một hướng, đừng do dự mãi."},{"s":58,"u":"䷹","h":"兌","t":"Bát Thuần Đoài","n":"Vui vẻ, đầm, giao tiếp, nói năng","b":"110110","ho":37,"td":"Đoài: hanh thông, lợi giữ chính.","th":"兌：亨。利貞。","tg":"Hai đầm liền nhau là Đoài; người quân tử cùng bạn bè giảng tập.","hd":["Sơ Cửu: Vui hòa thuận, tốt.","Cửu Nhị: Vui do lòng thành, tốt, hối tiêu mất.","Lục Tam: Vui do mời gọi đến (xu nịnh), xấu.","Cửu Tứ: Cân nhắc niềm vui chưa yên; tránh xa cái hại thì có mừng.","Cửu Ngũ: Tin vào kẻ bóc lột (tiểu nhân), có nguy.","Thượng Lục: Dẫn dụ để vui."],"hh":["初九：和兌，吉。","九二：孚兌，吉，悔亡。","六三：來兌，凶。","九四：商兌，未寧，介疾有喜。","九五：孚于剝，有厲。","上六：引兌。"],"dg":"","y":"Vui vẻ, nói năng, giao tiếp. Được lòng người nhờ hòa nhã.","k":"Vui mà chính, nói có thực; tránh nịnh và lời ngọt vô căn cứ."},{"s":59,"u":"䷺","h":"渙","t":"Phong Thủy Hoán","n":"Tan rã, ly tán, khai thông","b":"010011","ho":27,"td":"Hoán: hanh thông. Vua đến nhà tông miếu; lợi vượt sông lớn, lợi giữ chính.","th":"渙：亨，王假有廟，利涉大川，利貞。","tg":"Gió đi trên nước là Hoán; các bậc tiên vương tế Thượng đế, lập tông miếu.","hd":["Sơ Lục: Dùng ngựa mạnh để cứu, tốt.","Cửu Nhị: Lúc ly tán chạy đến chỗ dựa, hối tiêu mất.","Lục Tam: Làm tan cái tư riêng của mình, không hối.","Lục Tứ: Làm tan bè nhóm, rất tốt; tan rồi lại tụ thành gò lớn, không phải điều người thường nghĩ tới.","Cửu Ngũ: Ban hiệu lệnh lớn như mồ hôi toát ra (không thu lại); làm tan của cải chỗ vua ở (chia cho dân); không lỗi.","Thượng Cửu: Làm tan máu (tai họa), đi xa ra ngoài, không lỗi."],"hh":["初六：用拯馬壯，吉，悔亡。","九二：渙奔其机，悔亡。","六三：渙其躬，无悔。","六四：渙其群，元吉。渙有丘，匪夷所思。","九五：渙汗其大號，渙王居，无咎。","上九：渙其血，去逖出，无咎。"],"dg":"","y":"Tan, lan ra: có thể là tan khó khăn hoặc tan người, tan của. Hợp khai thông.","k":"Gom lòng người lại quanh mục tiêu chung; dùng lúc này để giải tỏa bế tắc."},{"s":60,"u":"䷻","h":"節","t":"Thủy Trạch Tiết","n":"Tiết chế, giới hạn, chừng mực","b":"110010","ho":27,"td":"Tiết: hanh thông; tiết chế khắc khổ quá thì không thể giữ bền.","th":"節：亨。苦節不可貞。","tg":"Trên đầm có nước là Tiết; người quân tử đặt ra số lượng, phép tắc, bàn xét đức hạnh.","hd":["Sơ Cửu: Không ra khỏi sân trong, không lỗi.","Cửu Nhị: Không ra khỏi cổng sân, xấu (lỡ thời).","Lục Tam: Không tiết chế thì phải than thở; (biết than tự trách) không đổ lỗi cho ai.","Lục Tứ: Tiết chế một cách yên ổn, hanh thông.","Cửu Ngũ: Tiết chế một cách ngọt ngào (vừa phải), tốt; đi thì được trọng.","Thượng Lục: Tiết chế khắc khổ, cố giữ thì xấu, hối tiêu mất."],"hh":["初九：不出戶庭，无咎。","九二：不出門庭，凶。","六三：不節若，則嗟若，无咎。","六四：安節，亨。","九五：甘節，吉；往有尚。","上六：苦節，貞凶，悔亡。"],"dg":"","y":"Tiết chế, có giới hạn thì thông. Tiết chế khắc nghiệt quá lại không bền.","k":"Đặt mức vừa phải về tiền, sức, lời; tránh quá đà và tránh khắt khe quá."},{"s":61,"u":"䷼","h":"中孚","t":"Phong Trạch Trung Phu","n":"Lòng tin bên trong, trung thực","b":"110011","ho":27,"td":"Trung Phu: lòng tin cảm hóa đến cả heo cá thì tốt; lợi vượt sông lớn, lợi giữ chính.","th":"中孚：豚魚吉，利涉大川，利貞。","tg":"Trên đầm có gió là Trung Phu; người quân tử bàn xét ngục tụng, hoãn án tử.","hd":["Sơ Cửu: Yên ổn (lường trước) thì tốt; có ý khác thì không yên.","Cửu Nhị: Hạc kêu trong bóng râm, con nó họa theo; ta có chén rượu ngon, cùng anh chia sẻ.","Lục Tam: Gặp đối thủ, khi đánh trống khi thôi, khi khóc khi hát.","Lục Tứ: Trăng gần rằm, ngựa mất bạn đôi, không lỗi.","Cửu Ngũ: Có lòng tin gắn bó, không lỗi.","Thượng Cửu: Tiếng gà bay lên trời (tiếng hơn thực), cố giữ thì xấu."],"hh":["初九：虞吉，有它不燕。","九二：鳴鶴在陰，其子和之，我有好爵，吾與爾靡之。","六三：得敵，或鼓或罷，或泣或歌。","六四：月既望，馬匹亡，无咎。","九五：有孚攣如，无咎。","上九：翰音登于天，貞凶。"],"dg":"","y":"Lòng tin bên trong, trung thực cảm được người, kể cả người khó tính.","k":"Lấy chữ tín làm gốc; thành thật thì vượt được việc lớn."},{"s":62,"u":"䷽","h":"小過","t":"Lôi Sơn Tiểu Quá","n":"Hơi quá, vượt nhỏ, việc nhỏ được","b":"001100","ho":28,"td":"Tiểu Quá: hanh thông, lợi giữ chính; có thể làm việc nhỏ, không thể làm việc lớn. Chim bay để lại tiếng: không nên lên, nên xuống; rất tốt.","th":"小過：亨。利貞。可小事，不可大事。飛鳥遺之音，不宜上宜下，大吉。","tg":"Trên núi có sấm là Tiểu Quá; người quân tử làm việc thì hơi quá ở cung kính, việc tang hơi quá ở thương xót, chi dùng hơi quá ở tiết kiệm.","hd":["Sơ Lục: Chim bay (vượt lên) thì xấu.","Lục Nhị: Vượt qua ông, gặp bà; không vượt tới vua, gặp được bề tôi; không lỗi.","Cửu Tam: Không chịu đề phòng quá mức, theo đó có kẻ hãm hại, xấu.","Cửu Tứ: Không lỗi; không vượt qua mà gặp được; đi thì nguy, phải răn; chớ cố giữ mãi.","Lục Ngũ: Mây dày mà không mưa, từ cõi tây của ta kéo đến; bậc công bắn tên dây lấy con vật trong hang.","Thượng Lục: Không gặp mà vượt quá, chim bay bị lưới, xấu, đó là tai họa."],"hh":["初六：飛鳥以凶。","六二：過其祖，遇其妣；不及其君，遇其臣；无咎。","九三：弗過防之，從或戕之，凶。","九四：无咎，弗過遇之。往厲必戒，勿用永貞。","六五：密雲不雨，自我西郊，公弋取彼在穴。","上六：弗遇過之，飛鳥離之，凶，是謂災眚。"],"dg":"","y":"Hơi quá, việc nhỏ được, việc lớn không được. Như chim bay nên xuống thấp, không bay cao.","k":"Khiêm, làm việc nhỏ, giữ phận; tránh tham vọng lớn lúc này."},{"s":63,"u":"䷾","h":"既濟","t":"Thủy Hỏa Ký Tế","n":"Đã xong, đã qua sông, hoàn thành","b":"101010","ho":64,"td":"Ký Tế: hanh thông ở việc nhỏ, lợi giữ chính; đầu tốt, cuối loạn.","th":"既濟：亨小。利貞。初吉終亂。","tg":"Nước ở trên lửa là Ký Tế; người quân tử nghĩ tới họa hoạn mà phòng trước.","hd":["Sơ Cửu: Kéo bánh xe lại, ướt đuôi; không lỗi.","Lục Nhị: Người đàn bà mất tấm rèm xe, chớ đuổi, bảy ngày sẽ được lại.","Cửu Tam: Vua Cao Tông đánh nước Quỷ Phương, ba năm mới thắng; tiểu nhân chớ dùng.","Lục Tứ: Thuyền rò đã có giẻ để bịt, suốt ngày răn giữ.","Cửu Ngũ: Láng giềng phía đông giết bò (tế lớn) không bằng láng giềng phía tây tế lễ đơn sơ mà thực được phúc.","Thượng Lục: Ướt đầu, nguy."],"hh":["初九：曳其輪，濡其尾，无咎。","六二：婦喪其茀，勿逐，七日得。","九三：高宗伐鬼方，三年克之，小人勿用。","六四：繻有衣袽，終日戒。","九五：東鄰殺牛，不如西鄰之禴祭，實受其福。","上六：濡其首，厲。"],"dg":"","y":"Đã xong, việc đã thành. Nhưng đầu tốt cuối dễ loạn nếu lơ là.","k":"Giữ thành quả, đề phòng sau khi thành; chú ý chi tiết, đừng chủ quan."},{"s":64,"u":"䷿","h":"未濟","t":"Hỏa Thủy Vị Tế","n":"Chưa xong, chưa qua sông, còn dang dở","b":"010101","ho":63,"td":"Vị Tế: hanh thông. Con cáo nhỏ gần qua sông thì ướt đuôi, không lợi gì.","th":"未濟：亨。小狐汔濟，濡其尾，无攸利。","tg":"Lửa ở trên nước là Vị Tế; người quân tử thận trọng phân biệt sự vật, đặt chúng vào đúng chỗ.","hd":["Sơ Lục: Ướt đuôi, đáng tiếc.","Cửu Nhị: Kéo bánh xe lại, giữ chính thì tốt.","Lục Tam: Chưa qua sông, tiến lên thì xấu; lợi vượt sông lớn.","Cửu Tứ: Giữ chính thì tốt, hối tiêu mất; hăng hái đánh Quỷ Phương, ba năm được nước lớn ban thưởng.","Lục Ngũ: Giữ chính thì tốt, không hối; ánh sáng của người quân tử, có lòng tin, tốt.","Thượng Cửu: Có lòng tin mà uống rượu (chờ thời), không lỗi; uống đến ướt đầu thì có lòng tin cũng mất đúng mực."],"hh":["初六：濡其尾，吝。","九二：曳其輪，貞吉。","六三：未濟，征凶，利涉大川。","九四：貞吉，悔亡，震用伐鬼方，三年有賞于大國。","六五：貞吉，无悔，君子之光，有孚，吉。","上九：有孚于飲酒，无咎，濡其首，有孚失是。"],"dg":"","y":"Chưa xong, sắp qua sông mà còn ướt đuôi. Có triển vọng nhưng chưa tới đích.","k":"Thận trọng ở bước cuối, phân biệt rõ ràng; chưa nên coi như đã thành."}];
+// Lõi tính: lịch (Hồ Ngọc Đức + kinh độ Mặt Trời), can chi, Lục Hào (port từ kinh-dich/cong-cu/luchao.py, liuyao_core.py)
+const L = (() => {
+const INT = Math.floor, PI = Math.PI, TZ = 7;
+const CAN = ['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+const CHI = ['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+const GAN = '甲乙丙丁戊己庚辛壬癸', ZHI = '子丑寅卯辰巳午未申酉戌亥';
+const ZH = ['Thủy','Thổ','Mộc','Mộc','Thổ','Hỏa','Hỏa','Thổ','Kim','Kim','Thổ','Thủy'];
+const zh = z => ZH[ZHI.indexOf(z)], zvi = z => CHI[ZHI.indexOf(z)], gvi = g => CAN[GAN.indexOf(g)];
+
+// ---------- lịch
+function jdFromDate(dd, mm, yy) {
+  const a = INT((14 - mm) / 12), y = yy + 4800 - a, m = mm + 12 * a - 3;
+  let jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - INT(y / 100) + INT(y / 400) - 32045;
+  if (jd < 2299161) jd = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - 32083;
+  return jd;
+}
+function jdToDate(jd) {
+  let a, b, c;
+  if (jd > 2299160) { a = jd + 32044; b = INT((4 * a + 3) / 146097); c = a - INT((b * 146097) / 4); }
+  else { b = 0; c = jd + 32082; }
+  const d = INT((4 * c + 3) / 1461), e = c - INT((1461 * d) / 4), m = INT((5 * e + 2) / 153);
+  return [e - INT((153 * m + 2) / 5) + 1, m + 3 - 12 * INT(m / 10), b * 100 + d - 4800 + INT(m / 10)];
+}
+function newMoon(k) {
+  const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = PI / 180;
+  let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
+  Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+  const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
+  const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
+  const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+  let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
+  C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr);
+  C1 = C1 - 0.0004 * Math.sin(dr * 3 * Mpr);
+  C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr));
+  C1 = C1 - 0.0074 * Math.sin(dr * (M - Mpr)) + 0.0004 * Math.sin(dr * (2 * F + M));
+  C1 = C1 - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
+  C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
+  const deltat = T < -11 ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3
+                         : -0.000278 + 0.000265 * T + 0.000262 * T2;
+  return Jd1 + C1 - deltat;
+}
+function sunLongHnd(jdn) {
+  const T = (jdn - 2451545.0) / 36525, T2 = T * T, dr = PI / 180;
+  const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
+  const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+  let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
+  DL = DL + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+  let Lr = (L0 + DL) * dr;
+  return Lr - PI * 2 * INT(Lr / (PI * 2));
+}
+const ngaySoc = k => INT(newMoon(k) + 0.5 + TZ / 24);
+const cungMT = dn => INT(sunLongHnd(dn - 0.5 - TZ / 24) / PI * 6);
+function thang11(yy) {
+  const off = jdFromDate(31, 12, yy) - 2415021, k = INT(off / 29.530588853);
+  let nm = ngaySoc(k);
+  if (cungMT(nm) >= 9) nm = ngaySoc(k - 1);
+  return nm;
+}
+function leapOff(a11) {
+  const k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5);
+  let last = 0, i = 1, arc = cungMT(ngaySoc(k + i));
+  do { last = arc; i++; arc = cungMT(ngaySoc(k + i)); } while (arc !== last && i < 14);
+  return i - 1;
+}
+function solarToLunar(dd, mm, yy) {
+  const dn = jdFromDate(dd, mm, yy), k = INT((dn - 2415021.076998695) / 29.530588853);
+  let ms = ngaySoc(k + 1); if (ms > dn) ms = ngaySoc(k);
+  let a11 = thang11(yy), b11 = a11, ly;
+  if (a11 >= ms) { ly = yy; a11 = thang11(yy - 1); } else { ly = yy + 1; b11 = thang11(yy + 1); }
+  const ld = dn - ms + 1, diff = INT((ms - a11) / 29);
+  let leap = 0, lm = diff + 11;
+  if (b11 - a11 > 365) { const lo = leapOff(a11); if (diff >= lo) { lm = diff + 10; if (diff === lo) leap = 1; } }
+  if (lm > 12) lm -= 12;
+  if (lm >= 11 && diff < 4) ly -= 1;
+  return [ld, lm, ly, leap];
+}
+function deltaT(y) {
+  let t;
+  if (y < 2005) { t = y - 2000; return 63.86 + 0.3345*t - 0.060374*t**2 + 0.0017275*t**3 + 0.000651814*t**4 + 0.00002373599*t**5; }
+  if (y < 2050) { t = y - 2000; return 62.92 + 0.32217*t + 0.005589*t**2; }
+  return -20 + 32*((y-1820)/100)**2 - 0.5628*(2150-y);
+}
+function sunLong(jdUT) {
+  const y = 2000 + (jdUT - 2451545.0) / 365.25, T = (jdUT + deltaT(y) / 86400 - 2451545.0) / 36525, dr = PI / 180;
+  const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T, M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+  const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M * dr) + (0.019993 - 0.000101 * T) * Math.sin(2 * M * dr) + 0.000289 * Math.sin(3 * M * dr);
+  const om = 125.04 - 1934.136 * T;
+  return (((L0 + C - 0.00569 - 0.00478 * Math.sin(om * dr)) % 360) + 360) % 360;
+}
+const TIET = ['Lập Xuân','Kinh Trập','Thanh Minh','Lập Hạ','Mang Chủng','Tiểu Thử','Lập Thu','Bạch Lộ','Hàn Lộ','Lập Đông','Đại Tuyết','Tiểu Hàn'];
+// Thời điểm hỏi (giờ VN) → toàn bộ can chi. Quy ước dự án: sau 23:00 tính sang ngày sau.
+function thoiDiem(y, mo, d, h, mi) {
+  const jdDay = jdFromDate(d, mo, y);
+  const jdLap = h >= 23 ? jdDay + 1 : jdDay;
+  const [dl, ml, yl] = jdToDate(jdLap);
+  const am = solarToLunar(dl, ml, yl);
+  const cn = (jdLap + 9) % 10, chn = (jdLap + 1) % 12;
+  const jd = jdDay - 0.5 + (h * 60 + mi) / 1440 - TZ / 24;
+  const kd = sunLong(jd);
+  const m = INT((((kd - 315) % 360 + 360) % 360) / 30) + 1;
+  const nam = (mo <= 2 && m >= 11) ? y - 1 : y;
+  const cy = (nam + 6) % 10, chy = (nam + 8) % 12, cm = (nam * 12 + m + 3) % 10, chm = (m + 1) % 12;
+  const chg = INT((h + 1) / 2) % 12, cg = (2 * cn + chg) % 10;
+  return { jd: jdLap, sauNgay: h >= 23, am, nam: [cy, chy], thang: [cm, chm], ngay: [cn, chn], gio: [cg, chg], tiet: TIET[m - 1],
+    dg: GAN[cn], dz: ZHI[chn], mz: ZHI[chm],
+    text: `năm ${CAN[cy]} ${CHI[chy]}, tháng ${CAN[cm]} ${CHI[chm]}, ngày ${CAN[cn]} ${CHI[chn]}, giờ ${CAN[cg]} ${CHI[chg]}` };
+}
+// ngày dương kế tiếp có chi ngày = z (từ jd0, không tính chính ngày đó nếu skip0)
+function ngayChi(jd0, z, n = 2) {
+  const out = []; const zi = ZHI.indexOf(z);
+  for (let j = jd0 + 1; out.length < n && j < jd0 + 400; j++) if ((j + 1) % 12 === zi) out.push(j);
+  return out;
+}
+const fmtJd = j => { const [d, m, y] = jdToDate(j); return `${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`; };
+
+// ---------- Lục Hào lõi
+const NAJIA = { '111':['甲','子寅辰','壬','午申戌'], '010':['戊','寅辰午','戊','申戌子'], '001':['丙','辰午申','丙','戌子寅'],
+ '100':['庚','子寅辰','庚','午申戌'], '011':['辛','丑亥酉','辛','未巳卯'], '101':['己','卯丑亥','己','酉未巳'],
+ '000':['乙','未巳卯','癸','丑亥酉'], '110':['丁','巳卯丑','丁','亥酉未'] };
+const TRI_HANH = {'111':'Kim','110':'Kim','101':'Hỏa','100':'Mộc','011':'Mộc','010':'Thủy','001':'Thổ','000':'Thổ'};
+const TRI_VI = {'111':'Càn','110':'Đoài','101':'Ly','100':'Chấn','011':'Tốn','010':'Khảm','001':'Cấn','000':'Khôn'};
+const SINH = {Kim:'Thủy',Thủy:'Mộc',Mộc:'Hỏa',Hỏa:'Thổ',Thổ:'Kim'}, KHAC = {Kim:'Mộc',Mộc:'Thổ',Thổ:'Thủy',Thủy:'Hỏa',Hỏa:'Kim'};
+const SINH_RA = Object.fromEntries(Object.entries(SINH).map(([k,v])=>[v,k])), KHAC_BOI = Object.fromEntries(Object.entries(KHAC).map(([k,v])=>[v,k]));
+const LUC_THU = ['Thanh Long','Chu Tước','Câu Trần','Đằng Xà','Bạch Hổ','Huyền Vũ'];
+const LTS = {'甲':0,'乙':0,'丙':1,'丁':1,'戊':2,'己':3,'庚':4,'辛':4,'壬':5,'癸':5};
+const flip = (b, i) => b.slice(0, i) + (b[i] === '1' ? '0' : '1') + b.slice(i + 1);
+const PALACE = {};
+for (const t of ['111','110','101','100','011','010','001','000']) {
+  const seq = [[t + t, 6, 'Bát thuần']]; let b = t + t;
+  for (let k = 0; k < 5; k++) { b = flip(b, k); seq.push([b, k + 1, `${k + 1} thế`]); }
+  const you = flip(b, 3); seq.push([you, 4, 'Du hồn']); seq.push([t + you.slice(3), 3, 'Quy hồn']);
+  for (const [bb, the, lab] of seq) PALACE[bb] = { cung: t, the, ung: (the + 2) % 6 + 1, loai: lab };
+}
+function napGiap(bits) {
+  const lo = NAJIA[bits.slice(0, 3)], up = NAJIA[bits.slice(3)];
+  return [...lo[1]].map(z => [lo[0], z]).concat([...up[3]].map(z => [up[2], z]));
+}
+function lucThan(ch, h) {
+  if (h === ch) return 'Huynh Đệ'; if (SINH[h] === ch) return 'Phụ Mẫu'; if (SINH[ch] === h) return 'Tử Tôn';
+  if (KHAC[ch] === h) return 'Thê Tài'; return 'Quan Quỷ';
+}
+function tuanKhong(g, z) { const s = ((ZHI.indexOf(z) - GAN.indexOf(g)) % 12 + 12) % 12; return ZHI[(s + 10) % 12] + ZHI[(s + 11) % 12]; }
+const bt = (lo, up) => lo + up;
+const LUC_XUNG = new Set([...Object.keys(NAJIA).map(t => t + t), bt('100','111'), bt('111','100')]);
+const LUC_HOP = new Set([bt('000','111'), bt('111','000'), bt('100','000'), bt('000','100'), bt('110','010'), bt('010','110'), bt('001','101'), bt('101','001')]);
+function anQue(bits) {
+  const p = PALACE[bits], ch = TRI_HANH[p.cung];
+  const lines = napGiap(bits).map(([g, z], i) => ({ hao: i + 1, can: g, chi: z, hanh: zh(z), luc_than: lucThan(ch, zh(z)), the: i + 1 === p.the, ung: i + 1 === p.ung }));
+  const co = new Set(lines.map(l => l.luc_than)), phuc = [];
+  if (co.size < 5) napGiap(p.cung + p.cung).forEach(([g, z], i) => { const lt = lucThan(ch, zh(z)); if (!co.has(lt)) phuc.push({ hao: i + 1, can: g, chi: z, hanh: zh(z), luc_than: lt }); });
+  const start = bits[p.the - 1] === '1' ? 0 : 6;
+  return { cung: TRI_VI[p.cung], cung_hanh: ch, loai: p.loai, the: p.the, ung: p.ung, quai_than: ZHI[(start + p.the - 1) % 12], hao: lines, phuc_than: phuc, luc_xung: LUC_XUNG.has(bits), luc_hop: LUC_HOP.has(bits) };
+}
+const pairs = (arr) => { const o = {}; for (const [a, b] of arr) { o[a] = b; o[b] = a; } return o; };
+const XUNG = pairs([['子','午'],['丑','未'],['寅','申'],['卯','酉'],['辰','戌'],['巳','亥']]);
+const HOP = pairs([['子','丑'],['寅','亥'],['卯','戌'],['辰','酉'],['巳','申'],['午','未']]);
+const SVMT = { Kim:'巳酉丑寅', Mộc:'亥卯未申', Thủy:'申子辰巳', Thổ:'申子辰巳', Hỏa:'寅午戌亥' };
+const SVMT_TEN = ['trường sinh','đế vượng','mộ','tuyệt'];
+const TIEN = new Set(['亥子','寅卯','巳午','申酉','丑辰','辰未','未戌']), THOAI = new Set([...TIEN].map(s => s[1] + s[0]));
+function vuongSuy(h, mz) { const t = zh(mz); if (h === t) return 'Vượng'; if (SINH[t] === h) return 'Tướng'; if (SINH[h] === t) return 'Hưu'; if (KHAC[h] === t) return 'Tù'; return 'Tử'; }
+function quanHe(n, d) { if (n === d) return 'phù'; if (SINH[n] === d) return 'sinh'; if (KHAC[n] === d) return 'khắc'; if (SINH[d] === n) return 'tiết'; return 'hao'; }
+function trangThai(z, mz, dz, khong) {
+  const h = zh(z), vs = vuongSuy(h, mz), f = [];
+  const pha = XUNG[z] === mz && z !== dz;
+  if (z === mz) f.push('lâm nguyệt kiến');
+  else if (XUNG[z] === mz) f.push(pha ? 'NGUYỆT PHÁ' : 'nguyệt xung nhưng lâm nhật thần: phá mà không phá');
+  else if (HOP[z] === mz) f.push('nguyệt hợp');
+  else { const r = quanHe(zh(mz), h); if (r === 'sinh' || r === 'khắc') f.push('nguyệt ' + r); }
+  if (z === dz) f.push('lâm nhật thần');
+  else if (HOP[z] === dz) f.push('nhật hợp');
+  else { const r = quanHe(zh(dz), h); if (['sinh','khắc','phù'].includes(r)) f.push('nhật ' + r); }
+  const sv = SVMT[h];
+  if (sv.includes(dz)) f.push(`${SVMT_TEN[sv.indexOf(dz)]} ở nhật`);
+  const co_khi = ['Vượng','Tướng'].includes(vs) || z === mz || z === dz || ['sinh','phù'].includes(quanHe(zh(dz), h)) || sv.slice(0, 2).includes(dz) || HOP[z] === dz;
+  let am_dong = false, nhat_pha = false;
+  if (XUNG[z] === dz) {
+    if (khong.includes(z)) f.push('nhật xung hào tuần không → xung không tắc thực (thành có dụng)');
+    else if (co_khi && !pha) { am_dong = true; f.push('nhật xung → ÁM ĐỘNG'); }
+    else { nhat_pha = true; f.push('nhật xung → NHẬT PHÁ'); }
+  }
+  if (khong.includes(z)) f.push('TUẦN KHÔNG');
+  return { chi: z, hanh: h, vs, co_khi, flags: f, pha, khong: khong.includes(z), am_dong, nhat_pha };
+}
+function bienQH(z, bz, mz, khong, dz) {
+  const h = zh(z), bh = zh(bz), f = [], r = quanHe(bh, h);
+  if (r === 'sinh') f.push('hồi đầu sinh'); else if (r === 'khắc') f.push('HỒI ĐẦU KHẮC');
+  if (TIEN.has(z + bz)) f.push('hóa TIẾN thần');
+  if (THOAI.has(z + bz)) f.push('hóa THOÁI thần');
+  if (XUNG[z] === bz) f.push('hóa hồi đầu xung');
+  if (HOP[z] === bz) f.push('hóa hợp (hóa phù)');
+  const sv = SVMT[h]; if (sv.includes(bz)) f.push('hóa ' + SVMT_TEN[sv.indexOf(bz)]);
+  if (khong.includes(bz)) f.push('hóa không');
+  if (XUNG[bz] === mz && bz !== dz) f.push('hóa phá');
+  return f;
+}
+const VIEC = {
+ 'ban-than': ['Việc chung của tôi, vận ngày', ['Thế']],
+ 'tien': ['Tiền bạc, khoản thu', ['Thê Tài']],
+ 'kinh-doanh': ['Kinh doanh, hợp tác, đối tác', ['Thê Tài', 'Thế', 'Ứng']],
+ 'hop-dong': ['Hợp đồng, giấy tờ, nhà, xe', ['Phụ Mẫu']],
+ 'cong-danh': ['Công việc, chức vụ, cơ quan', ['Quan Quỷ']],
+ 'suc-khoe': ['Sức khỏe của tôi', ['Thế']],
+ 'tai-nan': ['Đi lại, phòng tai nạn', ['Thế']],
+ 'xuat-hanh': ['Đi xa, công tác', ['Thế', 'Ứng']],
+ 'vo': ['Vợ, người yêu (người hỏi là nam)', ['Thê Tài', 'Ứng']],
+ 'chong': ['Chồng, người yêu (người hỏi là nữ)', ['Quan Quỷ', 'Ứng']],
+ 'cha-me': ['Cha mẹ, bề trên', ['Phụ Mẫu']],
+ 'con-cai': ['Con cái', ['Tử Tôn']],
+ 'anh-em': ['Anh em, bạn bè', ['Huynh Đệ']],
+ 'kien-tung': ['Tranh chấp, pháp lý', ['Thế', 'Ứng', 'Quan Quỷ']],
+ 'ung': ['Một người khác, đối phương', ['Ứng']],
+ 'nha-cua': ['Nhà ở, chuyển nhà', ['Phụ Mẫu', 'Thế']],
+ 'vay': ['Đi vay, cho vay, đòi nợ', ['Thê Tài', 'Ứng']],
+};
+function phanTich(vals, dg, dz, mz, viec) {
+  const bits = vals.map(v => (v === 7 || v === 9) ? '1' : '0').join('');
+  const bbits = vals.map(v => v === 9 ? '0' : v === 6 ? '1' : (v === 7 ? '1' : '0')).join('');
+  const dong = vals.map((v, i) => (v === 6 || v === 9) ? i : -1).filter(i => i >= 0);
+  const q = anQue(bits), khong = tuanKhong(dg, dz), start = LTS[dg], bnj = napGiap(bbits);
+  const hao = [];
+  for (let i = 0; i < 6; i++) {
+    const l = q.hao[i], st = trangThai(l.chi, mz, dz, khong);
+    const x = { i, so: i + 1, luc_thu: LUC_THU[(start + i) % 6], luc_than: l.luc_than, can: l.can, chi: l.chi, hanh: l.hanh, val: vals[i], dong: dong.includes(i), the: l.the, ung: l.ung, st };
+    if (x.dong && (st.am_dong || st.nhat_pha)) {
+      st.am_dong = st.nhat_pha = false;
+      st.flags = st.flags.filter(f => !f.startsWith('nhật xung →')).concat(['nhật xung hào động' + (st.co_khi ? ' (vượng thì không tan)' : ' (hưu tù: hiếm khi bị xung tán)')]);
+    }
+    if (x.dong) { const [bg, bz] = bnj[i]; x.bien = { can: bg, chi: bz, hanh: zh(bz), luc_than: lucThan(q.cung_hanh, zh(bz)), qh: bienQH(l.chi, bz, mz, khong, dz), st: trangThai(bz, mz, dz, khong) }; }
+    hao.push(x);
+  }
+  const tacDong = hao.filter(x => x.dong || x.st.am_dong);
+  for (const x of hao) {
+    x.bi = [];
+    for (const y of tacDong) {
+      if (y === x) continue;
+      const r = quanHe(y.hanh, x.hanh);
+      if (r === 'sinh' || r === 'khắc') x.bi.push([y.so, r, y.dong]);
+      if (XUNG[y.chi] === x.chi && y.dong) x.bi.push([y.so, 'xung', true]);
+    }
+  }
+  const res = { vals, bits, bbits, dong, q, khong, hao, dg, dz, mz };
+  if (dong.length) res.qb = anQue(bbits);
+  res.phuc = q.phuc_than.map(p => {
+    const st = trangThai(p.chi, mz, dz, khong), phi = hao[p.hao - 1], r = quanHe(phi.hanh, p.hanh), co = [], kr = [];
+    if (st.co_khi) co.push('vượng tướng hoặc được nhật sinh phù');
+    if (r === 'sinh') co.push('phi thần sinh phục');
+    for (const y of tacDong) if (quanHe(y.hanh, p.hanh) === 'sinh') co.push(`hào động H${y.so} sinh`);
+    if (!st.co_khi) kr.push('hưu tù vô khí');
+    if (quanHe(zh(mz), p.hanh) === 'khắc' || quanHe(zh(dz), p.hanh) === 'khắc' || XUNG[p.chi] === mz || XUNG[p.chi] === dz) kr.push('bị nhật nguyệt xung khắc');
+    if (r === 'khắc' && phi.st.co_khi) kr.push('bị phi thần vượng khắc');
+    const sv = SVMT[p.hanh]; if ([dz, mz, phi.chi].some(c => sv.slice(2).includes(c))) kr.push('mộ/tuyệt ở nhật nguyệt hay phi thần');
+    if (st.khong || st.pha) kr.push('tuần không/nguyệt phá');
+    return { ...p, st, phi: phi.so, phi_qh: r, co_dung: co, khong_ra: kr };
+  });
+  const g = [];
+  if (q.luc_xung) g.push(['LỤC XUNG', 'Quẻ lục xung: việc tốt khó bền, việc xấu dễ tan; bệnh mới mau khỏi, bệnh lâu khó chữa.']);
+  if (q.luc_hop) g.push(['LỤC HỢP', 'Quẻ lục hợp: việc dễ tụ, dễ thành và bền (nếu dụng thần có lực).']);
+  if (dong.length) {
+    const qb = res.qb;
+    if (qb.luc_xung && q.luc_hop) g.push(['HỢP BIẾN XUNG', 'Lục hợp biến lục xung: trước hợp sau tan, được rồi lại mất.']);
+    else if (qb.luc_xung) g.push(['BIẾN XUNG', 'Quẻ biến lục xung: về sau dễ tan, khó giữ lâu.']);
+    if (qb.luc_hop && q.luc_xung) g.push(['XUNG BIẾN HỢP', 'Lục xung biến lục hợp: trước tan sau hợp, tán rồi lại tụ.']);
+    else if (qb.luc_hop && !q.luc_hop) g.push(['BIẾN HỢP', 'Quẻ biến lục hợp: về sau dễ gắn kết lại.']);
+    const r = quanHe(qb.cung_hanh, q.cung_hanh);
+    if (r === 'khắc') g.push(['BIẾN KHẮC CHỦ', `Quẻ biến (cung ${qb.cung}, ${qb.cung_hanh}) khắc quẻ chủ (cung ${q.cung}, ${q.cung_hanh}): sách Dã Hạc coi là điềm xấu cho kết cục.`]);
+    else if (r === 'sinh') g.push(['BIẾN SINH CHỦ', `Quẻ biến (cung ${qb.cung}) sinh quẻ chủ (cung ${q.cung}): kết cục có chỗ dựa.`]);
+    for (const [ten, a] of [['nội (quẻ dưới)', 0], ['ngoại (quẻ trên)', 3]]) {
+      const rng = [a, a + 1, a + 2]; if (!rng.some(i => dong.includes(i))) continue;
+      const goc = rng.map(i => hao[i].chi), moi = rng.map(i => bnj[i][1]);
+      if (goc.every((c, k) => XUNG[c] === moi[k])) g.push(['PHẢN NGÂM', `Phản ngâm ở quẻ ${ten}: thành rồi bại, có rồi không, lật qua lật lại.`]);
+      else if (goc.join() === moi.join()) g.push(['PHỤC NGÂM', `Phục ngâm ở quẻ ${ten}: trì trệ, việc dậm chân, rên rỉ.`]);
+    }
+  }
+  if (q.loai === 'Du hồn') g.push(['DU HỒN', 'Quẻ du hồn: lòng chưa định, hay thay đổi, dời chỗ.']);
+  if (q.loai === 'Quy hồn') g.push(['QUY HỒN', 'Quẻ quy hồn: việc quay về chỗ cũ, khó ra khỏi khuôn cũ.']);
+  res.toan_que = g;
+  if (viec) res.dung = chonDT(res, viec);
+  return res;
+}
+function chonDT(res, viec) {
+  const { hao, q, mz, dz } = res, [ten, loai] = VIEC[viec], out = { viec, ten, nhom: [] };
+  for (const lt of loai) {
+    let c = lt === 'Thế' ? hao.filter(x => x.the) : lt === 'Ứng' ? hao.filter(x => x.ung) : hao.filter(x => x.luc_than === lt);
+    const it = { loai: lt, hao: c };
+    if (!c.length) {
+      it.nhat_nguyet = [['tháng', mz], ['ngày', dz]].filter(([n, z]) => lucThan(q.cung_hanh, zh(z)) === lt).map(a => a[0]);
+      it.phuc = res.phuc.filter(p => p.luc_than === lt);
+    }
+    it.o_bien = hao.filter(x => x.bien && lt !== 'Thế' && lt !== 'Ứng' && x.bien.luc_than === lt && x.luc_than !== lt);
+    if (c.length) c.sort((a, b) => ((!a.dong) - (!b.dong)) || ((!a.st.co_khi) - (!b.st.co_khi)));
+    const h = c.length ? c[0].hanh : (it.phuc && it.phuc.length ? it.phuc[0].hanh : null);
+    if (h) {
+      it.nguyen = SINH_RA[h]; it.ky = KHAC_BOI[h];
+      it.nguyen_lt = lucThan(q.cung_hanh, it.nguyen); it.ky_lt = lucThan(q.cung_hanh, it.ky);
+      if (c.length) it.can = canDT(res, c[0]);
+    }
+    out.nhom.push(it);
+  }
+  return out;
+}
+function canDT(res, x) {
+  const { mz, dz } = res, st = x.st, ly = []; let sinh = 0, khac = 0;
+  for (const [nguon, z] of [['Tháng', mz], ['Ngày', dz]]) {
+    if (z === x.chi) { sinh++; ly.push(['+', `${nguon} ${zvi(z)} trùng với dụng thần (được nâng đỡ)`]); continue; }
+    if (XUNG[z] === x.chi) {
+      if (nguon === 'Tháng') { if (st.pha) { khac++; ly.push(['-', `Tháng ${zvi(z)} xung phá dụng thần (nguyệt phá)`]); } else ly.push(['0', 'Tháng xung nhưng ngày nâng đỡ nên không phá']); }
+      else if (st.am_dong) ly.push(['+', `Ngày ${zvi(z)} xung làm dụng thần "ám động" (đang ngầm chuyển động, có lực)`]);
+      else if (st.khong) ly.push(['0', `Ngày ${zvi(z)} xung hào tuần không: rỗng mà thành có`]);
+      else { khac++; ly.push(['-', `Ngày ${zvi(z)} xung phá dụng thần yếu (nhật phá)`]); }
+      continue;
+    }
+    if (HOP[z] === x.chi) { sinh++; ly.push(['+', `${nguon} ${zvi(z)} hợp với dụng thần`]); continue; }
+    const r = quanHe(zh(z), x.hanh);
+    if (r === 'sinh' || r === 'phù') { sinh++; ly.push(['+', `${nguon} ${zvi(z)} (${zh(z)}) ${r === 'sinh' ? 'sinh' : 'cùng hành, phù'} dụng thần`]); }
+    else if (r === 'khắc') { khac++; ly.push(['-', `${nguon} ${zvi(z)} (${zh(z)}) khắc dụng thần`]); }
+  }
+  for (const [so, r, that] of x.bi) {
+    if (r === 'sinh') { sinh++; ly.push(['+', `Hào ${so} ${that ? 'động' : 'ám động'} sinh dụng thần`]); }
+    else if (r === 'khắc') { khac++; ly.push(['-', `Hào ${so} ${that ? 'động' : 'ám động'} khắc dụng thần`]); }
+  }
+  if (x.bien) for (const f of x.bien.qh) {
+    if (['hồi đầu sinh','hóa TIẾN thần','hóa trường sinh','hóa đế vượng','hóa hợp (hóa phù)'].includes(f)) { sinh++; ly.push(['+', 'Dụng thần ' + f]); }
+    if (f === 'hóa THOÁI thần' && (x.chi === mz || x.chi === dz || st.vs === 'Vượng')) { ly.push(['0', 'Dụng thần hóa thoái nhưng đang vượng: chưa lùi ngay']); continue; }
+    if (['HỒI ĐẦU KHẮC','hóa THOÁI thần','hóa mộ','hóa tuyệt','hóa hồi đầu xung','hóa phá'].includes(f)) { khac++; ly.push(['-', 'Dụng thần ' + f]); }
+    if (f === 'hóa không') ly.push(['0', 'Dụng thần hóa không: việc ứng khi ra khỏi tuần không']);
+  }
+  if (st.khong) ly.push(['0', 'Dụng thần đang TUẦN KHÔNG' + (x.dong ? ' nhưng động: không tính là rỗng, ứng khi ra khỏi tuần' : ': việc chưa tới, phải đợi')]);
+  const sv = SVMT[x.hanh];
+  if (sv.includes(dz)) ly.push([dz === sv[2] || dz === sv[3] ? '-' : '+', `Dụng thần ở thế ${SVMT_TEN[sv.indexOf(dz)]} so với ngày`]);
+  let kl, muc;
+  if (sinh > khac && st.co_khi) { kl = 'Thuận lợi: dụng thần có lực, được nâng đỡ nhiều hơn bị cản.'; muc = 'cat'; }
+  else if (sinh > khac) { kl = 'Khá: được giúp nhiều hơn bị cản, nhưng tự thân còn yếu, phải chờ đúng thời.'; muc = 'kha'; }
+  else if (sinh === khac) { kl = 'Nửa thuận nửa nghịch: lực giúp và lực cản ngang nhau.'; muc = 'binh'; }
+  else if (st.co_khi) { kl = 'Có trở ngại: bị cản nhiều, nhưng dụng thần còn sức, cố gắng thì được.'; muc = 'tro'; }
+  else { kl = 'Khó: dụng thần yếu lại bị cản nhiều.'; muc = 'hung'; }
+  if (st.pha && !x.dong) { kl += ' Đang bị tháng xung phá mà không động: rất yếu trong tháng này.'; if (muc === 'cat') muc = 'kha'; }
+  const z = x.chi, uk = [];
+  if (st.khong) uk.push([`ra khỏi tuần không`, [XUNG[z], z]]);
+  if (st.pha) uk.push(['hết bị phá (gặp ngày hợp hoặc ngày trùng)', [HOP[z], z]]);
+  if (x.dong) { uk.push(['dụng thần động: ứng vào ngày hợp hoặc ngày trùng', [HOP[z], z]]); if (x.bien && !x.bien.qh.includes('hóa hợp (hóa phù)')) uk.push(['hoặc ngày của hào biến', [x.bien.chi]]); }
+  else uk.push(['dụng thần tĩnh: ứng vào ngày trùng hoặc ngày xung', [z, XUNG[z]]]);
+  if (st.vs === 'Vượng' && sinh >= 3) uk.push(['quá vượng: ứng ngày mộ', [sv[2]]]);
+  if (!st.co_khi) uk.push([`đang yếu: đợi ngày/tháng ${x.hanh} được sinh vượng`, [sv[0], sv[1]]]);
+  return { hao: x.so, sinh, khac, ly, kl, muc, uk };
+}
+return { CAN, CHI, GAN, ZHI, zvi, gvi, zh, thoiDiem, phanTich, VIEC, ngayChi, fmtJd, jdFromDate, jdToDate, quanHe, XUNG, HOP };
+})();
+
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HEX = Object.fromEntries(QD.map(h => [h.b, h]));
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const toast = t => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); };
+const LT_Y = { 'Phụ Mẫu': 'giấy tờ, nhà cửa, xe, tin tức, cha mẹ, sự vất vả', 'Huynh Đệ': 'anh em, bạn bè, người cạnh tranh, hao tiền', 'Tử Tôn': 'con cái, niềm vui, thuốc men, điều giải lo', 'Thê Tài': 'tiền bạc, của cải, vợ hoặc người yêu (với nam)', 'Quan Quỷ': 'công việc, cơ quan, chồng (với nữ), áp lực, bệnh tật, kiện cáo' };
+const DT_Y = { 'Thế': 'chính người hỏi', 'Ứng': 'phía bên kia, đối phương, nơi mình hướng tới', 'Thê Tài': 'tiền bạc', 'Phụ Mẫu': 'giấy tờ, nhà cửa, cha mẹ', 'Quan Quỷ': 'công việc, chức vụ, hoặc người chồng', 'Tử Tôn': 'con cái', 'Huynh Đệ': 'anh em, bạn bè' };
+const TH_Y = { 'Thanh Long': 'tin vui, rượu tiệc', 'Chu Tước': 'lời nói, tin đồn, giấy má', 'Câu Trần': 'trì trệ, đất đai, ruộng nhà', 'Đằng Xà': 'lo lắng, chuyện mập mờ, giấc mộng', 'Bạch Hổ': 'va chạm, tang thương, máu huyết', 'Huyền Vũ': 'mờ ám, mất mát, chuyện kín' };
+const MUC = { cat: ['Thuận lợi', 'v-cat', '#2f6b45'], kha: ['Khá', 'v-kha', '#4e6b2f'], binh: ['Nửa thuận nửa nghịch', 'v-binh', '#7a6a3a'], tro: ['Có trở ngại', 'v-tro', '#9a5a12'], hung: ['Khó', 'v-hung', '#8e2318'] };
+const VIEC_SHOW = ['ban-than','tien','kinh-doanh','hop-dong','cong-danh','suc-khoe','tai-nan','xuat-hanh','tinh-cam','cha-me','con-cai','anh-em','kien-tung','nha-cua','vay','ung'];
+const VIEC_TEN = k => k === 'tinh-cam' ? 'Vợ chồng, người yêu' : L.VIEC[k][0];
+
+let st = { step: 1, ten: '', nam: '', gt: '', viec: 'ban-than', cauhoi: '', vals: [], tg: null, rec: null };
+let db = null, entries = LS.get('gq-so', []);
+
+// ---------- điều hướng
+function tab(t) {
+  $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  $('#v-gieo').hidden = t !== 'gieo'; $('#v-so').hidden = t !== 'so'; $('#v-hd').hidden = t !== 'hd';
+  if (t === 'so') renderSo();
+  scrollTo(0, 0);
+}
+$$('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.tab));
+function step(n) {
+  st.step = n; ['#s1','#s2','#s3','#s4'].forEach((s, i) => $(s).hidden = i + 1 !== n);
+  $$('#steps span').forEach((s, i) => s.classList.toggle('on', i < n));
+  scrollTo(0, 0);
+}
+
+// ---------- bước 1
+const canChiNam = y => `${L.CAN[(y + 6) % 10]} ${L.CHI[(y + 8) % 12]}`;
+function tuoiTxt() {
+  const y = +$('#nam').value, now = vnNow().getUTCFullYear();
+  $('#tuoiTxt').textContent = (y > 1900 && y <= now) ? `Tuổi ${canChiNam(y)}, ${now - y + 1} tuổi âm.` : '';
+}
+$('#nam').oninput = tuoiTxt;
+$$('#gt .chip').forEach(b => b.onclick = () => { st.gt = b.dataset.v; $$('#gt .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); });
+function renderRecent() {
+  const ppl = LS.get('gq-nguoi', []);
+  $('#recent').innerHTML = ppl.length ? `<label>Người đã hỏi gần đây</label><div class="chips">${ppl.map((p, i) => `<button class="chip" data-i="${i}">${esc(p.ten)} · ${esc(p.nam)}</button>`).join('')}</div>` : '';
+  $$('#recent .chip').forEach(b => b.onclick = () => { const p = ppl[b.dataset.i]; $('#ten').value = p.ten; $('#nam').value = p.nam; st.gt = p.gt; $$('#gt .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === p.gt)); tuoiTxt(); });
+}
+$('#b1').onclick = () => {
+  const ten = $('#ten').value.trim(), nam = $('#nam').value.trim(), y = +nam, now = vnNow().getUTCFullYear();
+  if (!ten) return $('#e1').textContent = 'Xin nhập họ tên người hỏi.';
+  if (!(y > 1900 && y <= now)) return $('#e1').textContent = 'Xin nhập năm sinh 4 chữ số, ví dụ 1985.';
+  if (!st.gt) return $('#e1').textContent = 'Xin chọn giới tính.';
+  $('#e1').textContent = ''; st.ten = ten; st.nam = nam;
+  const ppl = LS.get('gq-nguoi', []).filter(p => p.ten !== ten); ppl.unshift({ ten, nam, gt: st.gt }); LS.set('gq-nguoi', ppl.slice(0, 8));
+  setNow(); step(2);
+};
+
+// ---------- bước 2
+$('#viec').innerHTML = VIEC_SHOW.map(k => `<button class="chip" data-v="${k}" aria-pressed="${k === st.viec}">${esc(VIEC_TEN(k))}</button>`).join('');
+$$('#viec .chip').forEach(b => b.onclick = () => { st.viec = b.dataset.v; $$('#viec .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); viecHint(); });
+function viecHint() {
+  const k = viecKey(), dt = L.VIEC[k][1];
+  $('#viecHint').textContent = `Máy sẽ xem hào ${dt.join(', ')} (${dt.map(d => DT_Y[d]).join('; ')}).`;
+}
+const viecKey = () => st.viec === 'tinh-cam' ? (st.gt === 'nu' ? 'chong' : 'vo') : st.viec;
+function vnNow() { return new Date(Date.now() + 7 * 3600e3); }
+const pad = n => String(n).padStart(2, '0');
+function setNow() { const d = vnNow(); $('#tg').value = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}T${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; ccTxt(); }
+function readTg() { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec($('#tg').value); return m ? m.slice(1).map(Number) : null; }
+function ccTxt() {
+  const t = readTg(); if (!t) return $('#ccTxt').textContent = '';
+  const c = L.thoiDiem(...t);
+  $('#ccTxt').textContent = `Âm lịch ${c.am[0]}/${c.am[1]}${c.am[3] ? ' nhuận' : ''}: ${c.text}.` + (c.sauNgay ? ' Sau 23 giờ nên tính sang ngày hôm sau.' : '');
+}
+$('#tg').oninput = ccTxt;
+$('#back2').onclick = () => step(1);
+$('#b2').onclick = () => {
+  const q = $('#cauhoi').value.trim();
+  if (q.length < 6) return $('#e2').textContent = 'Xin viết câu hỏi cụ thể hơn một chút.';
+  if (!readTg()) return $('#e2').textContent = 'Thời điểm hỏi chưa đúng.';
+  $('#e2').textContent = ''; st.cauhoi = q; st.tg = readTg(); st.vals = []; renderBuild(); step(3);
+};
+
+// ---------- bước 3: gieo
+const SIDE = ['<i>字</i>', ''];
+$('#coins').innerHTML = [0, 1, 2].map(i => `<button class="coin" aria-label="Đồng xu ${i + 1}" data-i="${i}"><span class="f a"><i>字</i></span><span class="f b"></span></button>`).join('');
+function rnd3() { const a = new Uint8Array(3); crypto.getRandomValues(a); return [...a].map(x => x & 1); } // 1 = mặt trơn (3), 0 = mặt chữ (2)
+const VNAME = { 6: 'lão âm, động ×', 7: 'thiếu dương', 8: 'thiếu âm', 9: 'lão dương, động ○' };
+let busy = false;
+function addLine(v, faces) {
+  st.vals.push(v); renderBuild();
+  const n = st.vals.length;
+  const tron = faces ? faces.filter(Boolean).length : null;
+  $('#tally').textContent = `Hào ${n}: ${tron !== null ? `${tron} trơn, ${3 - tron} chữ = ` : ''}${v}, ${VNAME[v]}` + (n < 6 ? `. Tiếp tục gieo hào ${n + 1}.` : '. Đủ sáu hào.');
+  if (n === 6) setTimeout(finish, 700);
+}
+function toss() {
+  if (busy || st.vals.length >= 6) return; busy = true;
+  const f = rnd3(), v = f.reduce((s, x) => s + (x ? 3 : 2), 0);
+  const cs = $$('.coin'); const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cs.forEach((c, i) => { c.classList.remove('back', 'spinA', 'spinB'); void c.offsetWidth; if (!reduce) c.classList.add(f[i] ? 'spinB' : 'spinA'); });
+  setTimeout(() => { cs.forEach((c, i) => { c.classList.remove('spinA', 'spinB'); c.classList.toggle('back', !!f[i]); }); addLine(v, f); busy = false; }, reduce ? 50 : 720);
+}
+$('#coins').onclick = e => { if (e.target.closest('.coin')) toss(); };
+$('#toss').onclick = toss;
+$('#undo').onclick = () => { st.vals.pop(); renderBuild(); $('#tally').textContent = `Gieo lại hào ${st.vals.length + 1}`; };
+$('#manualT').onclick = () => { $('#manualBox').hidden = !$('#manualBox').hidden; };
+$$('#manualBox button').forEach(b => b.onclick = () => { if (st.vals.length < 6) addLine(+b.dataset.v); });
+$('#back3').onclick = () => step(2);
+function lineHtml(v, i, empty) {
+  const yang = v === 7 || v === 9, mv = v === 6 || v === 9;
+  return `<div class="ln${mv ? ' mv' : ''}${empty ? ' blank' : ''}"><span class="n">${i + 1}</span><span class="bar">${yang || empty ? '<i></i>' : '<i></i><i></i>'}</span><span class="m">${v === 9 ? '○' : v === 6 ? '×' : ''}</span></div>`;
+}
+function guaHtml(bits, sm, vals) { return `<div class="gua${sm ? ' sm' : ''}">${[...bits].map((b, i) => lineHtml(vals ? vals[i] : (b === '1' ? 7 : 8), i)).join('')}</div>`; }
+function renderBuild() {
+  const n = st.vals.length;
+  $('#guaBuild').innerHTML = [0,1,2,3,4,5].map(i => i < n ? lineHtml(st.vals[i], i) : lineHtml(7, i, true)).join('');
+  $('#toss').textContent = n < 6 ? `Gieo hào ${n + 1}` : 'Đã đủ sáu hào';
+  $('#toss').disabled = n >= 6; $('#undo').disabled = n === 0;
+  if (n === 0) $('#tally').textContent = 'Chạm vào đồng xu để gieo hào 1';
+}
+
+// ---------- tính và luận
+function compute(rec) {
+  const t = L.thoiDiem(...rec.tg);
+  const r = L.phanTich(rec.vals, t.dg, t.dz, t.mz, rec.viecKey);
+  return { t, r, h: HEX[r.bits], hb: r.dong.length ? HEX[r.bbits] : null, ho: QD[HEX[r.bits].ho - 1] };
+}
+function verdictOf(r) { const it = r.dung.nhom.find(n => n.can); return it ? it.can.muc : 'binh'; }
+const dateList = (jd0, chis) => [...new Set(chis)].flatMap(z => L.ngayChi(jd0, z, 2).map(j => [j, z])).sort((a, b) => a[0] - b[0]);
+function nhomHtml(it, t, r) {
+  const name = DT_Y[it.loai] || it.loai;
+  if (!it.hao.length) {
+    let s = `<p>Hào <b>${esc(it.loai)}</b> (${esc(name)}) không hiện ra trong quẻ: việc này còn ẩn, chưa lộ rõ.</p>`;
+    if (it.nhat_nguyet && it.nhat_nguyet.length) s += `<p>Theo sách, lúc này lấy ${it.nhat_nguyet.join(' và ')} hỏi làm đại diện, nghĩa là việc được thời gian nâng đỡ.</p>`;
+    for (const p of it.phuc || []) s += `<p>Nó nằm ẩn dưới hào ${p.phi} (${L.zvi(p.chi)}, ${p.hanh}). ${p.co_dung.length ? 'Có cửa lộ ra: ' + esc(p.co_dung.join('; ')) + '. ' : ''}${p.khong_ra.length ? 'Khó lộ ra vì: ' + esc(p.khong_ra.join('; ')) + '.' : ''}</p>`;
+    return s;
+  }
+  const x = it.hao[0], c = it.can;
+  let s = `<p>Đại diện cho <b>${esc(name)}</b> là hào ${x.so}: ${esc(x.luc_than)} ${L.zvi(x.chi)} (${x.hanh})${x.dong ? ', đang động' : ''}${x.the ? ', là hào Thế' : x.ung ? ', là hào Ứng' : ''}. Sức của nó trong tháng này: <b>${x.st.vs}</b>.</p>`;
+  if (c) {
+    s += `<p><b>${esc(c.kl)}</b></p><ul class="why">${c.ly.map(([k, txt]) => `<li><b class="${k === '+' ? 'p' : k === '-' ? 'n' : 'z'}">${k === '+' ? '+' : k === '-' ? '−' : '·'}</b><span>${esc(txt)}</span></li>`).join('')}</ul>`;
+    if (it.nguyen) s += `<p class="meta">Yếu tố giúp việc này: hào ${esc(it.nguyen_lt)} (${it.nguyen}). Yếu tố phá: hào ${esc(it.ky_lt)} (${it.ky}). Ngày, tháng mang hành ${it.nguyen} là lúc thuận; hành ${it.ky} là lúc nên cẩn thận.</p>`;
+    const ds = dateList(t.jd, c.uk.flatMap(u => u[1])).slice(0, 6);
+    s += `<h3>Khi nào ứng</h3><p>${esc(c.uk.map(u => u[0] + ' (' + u[1].map(L.zvi).join(', ') + ')').join('; '))}.</p><div class="dates">${ds.map(([j, z]) => `<span>${L.fmtJd(j)} · ngày ${L.zvi(z)}</span>`).join('')}</div><p class="hint">Ngày chỉ là gợi ý theo quy tắc ứng kỳ; việc lớn có thể ứng theo tháng cùng chi.</p>`;
+  }
+  if (it.hao.length > 1) s += `<p class="hint">Hào cùng loại còn có ở hào ${it.hao.slice(1).map(y => y.so).join(', ')}.</p>`;
+  for (const y of it.o_bien) s += `<p class="hint">Hào ${y.so} động hóa ra ${esc(it.loai)} ${L.zvi(y.bien.chi)}: việc cũng có thể ứng vào ngày ${L.zvi(y.bien.chi)}.</p>`;
+  return s;
+}
+function canhBao(r) {
+  const out = [], the = r.hao.find(x => x.the);
+  for (const x of r.hao.filter(x => x.dong || x.st.am_dong)) {
+    const kThe = x.bi !== undefined && the && L.quanHe(x.hanh, the.hanh) === 'khắc' && x !== the;
+    if (x.luc_than === 'Quan Quỷ') out.push(`Hào Quan Quỷ (áp lực, bệnh, kiện cáo) ${x.dong ? 'động' : 'ám động'}${kThe ? ' và khắc người hỏi' : ''}${x.luc_thu === 'Bạch Hổ' ? ', lại gặp Bạch Hổ' : ''}: ${x.luc_thu === 'Bạch Hổ' ? 'đề phòng va chạm, thương tích, đi lại cẩn thận; ' : ''}giữ sức khỏe, tránh thị phi.`);
+    else if (x.luc_than === 'Huynh Đệ') out.push('Hào Huynh Đệ động: dễ hao tiền, có người cạnh tranh hoặc tranh phần; đừng cho vay, đừng chi lớn lúc này.');
+    else if (x.luc_than === 'Phụ Mẫu') out.push('Hào Phụ Mẫu động: có tin tức, giấy tờ, việc nhà; nhưng nó khắc hào con cái, nên để ý con cái và người nhỏ trong nhà.');
+    else if (x.luc_than === 'Thê Tài') out.push('Hào Thê Tài động: có việc tiền bạc; nhưng nó khắc hào cha mẹ, nên hỏi han sức khỏe cha mẹ, cẩn thận giấy tờ.');
+    else if (x.luc_than === 'Tử Tôn') out.push('Hào Tử Tôn động: điềm giải lo, tốt cho bệnh tật và tranh chấp; nhưng không lợi cầu chức vụ, công danh.');
+    else if (x.luc_thu === 'Bạch Hổ') out.push('Hào động gặp Bạch Hổ: cẩn thận va chạm, máu huyết khi đi lại.');
+  }
+  if (the && (the.st.pha || the.st.khong)) out.push(`Hào Thế (người hỏi) đang ${the.st.pha ? 'bị tháng xung phá' : 'tuần không'}: người hỏi đang thiếu sức hoặc lòng chưa quyết; nghỉ ngơi đủ, chưa nên dồn sức.`);
+  if (the && the.bi.some(b => b[1] === 'khắc') && !out.some(s => s.includes('khắc người hỏi'))) out.push(`Hào Thế bị hào ${the.bi.filter(b => b[1] === 'khắc').map(b => b[0]).join(', ')} khắc: người hỏi chịu sức ép, giữ sức khỏe và bình tĩnh.`);
+  return [...new Set(out)];
+}
+function chartText(rec, c) {
+  const { t, r, h, hb, ho } = c, o = [];
+  o.push(`Người hỏi: ${rec.ten}, sinh năm ${rec.nam} (${canChiNam(+rec.nam)}), ${rec.gt === 'nu' ? 'nữ' : 'nam'}.`);
+  o.push(`Câu hỏi: ${rec.cauhoi}`);
+  o.push(`Loại việc: ${L.VIEC[rec.viecKey][0]}; dụng thần: ${L.VIEC[rec.viecKey][1].join(', ')}.`);
+  o.push(`Thời điểm hỏi: ${pad(rec.tg[2])}/${pad(rec.tg[1])}/${rec.tg[0]} ${pad(rec.tg[3])}:${pad(rec.tg[4])} giờ Việt Nam; âm lịch ${t.am[0]}/${t.am[1]}/${t.am[2]}${t.sauNgay ? ' (sau 23 giờ, đã tính sang ngày sau)' : ''}; ${t.text}; tháng tiết ${t.tiet}. Tuần không: ${[...r.khong].map(L.zvi).join(', ')}.`);
+  o.push(`Gieo 3 xu (Hỏa Châu Lâm), số hào 1→6: ${rec.vals.join(', ')}. Quẻ chủ: ${h.s}. ${h.t} (${h.h}), cung ${r.q.cung} (${r.q.cung_hanh}), ${r.q.loai}${r.q.luc_xung ? ', lục xung' : ''}${r.q.luc_hop ? ', lục hợp' : ''}; quái thân ${L.zvi(r.q.quai_than)}. Quẻ hỗ: ${ho.t}.` + (hb ? ` Quẻ biến: ${hb.s}. ${hb.t}, cung ${r.qb.cung} (${r.qb.cung_hanh}).` : ' Quẻ tĩnh, không có hào động.'));
+  o.push('Sáu hào (từ hào 6 xuống hào 1):');
+  for (const x of [...r.hao].reverse()) o.push(`H${x.so} ${x.luc_thu} | ${x.luc_than} ${L.gvi(x.can)} ${L.zvi(x.chi)} ${x.hanh} | số ${x.val}${x.the ? ' | Thế' : x.ung ? ' | Ứng' : ''} | ${x.st.vs}; ${x.st.flags.join('; ')}` + (x.bien ? ` → biến ${x.bien.luc_than} ${L.zvi(x.bien.chi)} ${x.bien.hanh} (${x.bien.qh.join(', ') || 'không có quan hệ đặc biệt'})` : '') + (x.bi.length ? ` | chịu tác động: ${x.bi.map(b => 'H' + b[0] + ' ' + b[1]).join(', ')}` : ''));
+  if (r.phuc.length) o.push('Phục thần: ' + r.phuc.map(p => `${p.luc_than} ${L.zvi(p.chi)} ${p.hanh} dưới H${p.phi} (phi ${p.phi_qh} phục)`).join('; '));
+  for (const it of r.dung.nhom) if (it.can) o.push(`Máy cân dụng thần ${it.loai} (H${it.can.hao}): ${it.can.sinh} lực giúp, ${it.can.khac} lực cản → ${it.can.kl}`); else o.push(`Dụng thần ${it.loai}: không hiện trong quẻ.`);
+  for (const g of r.toan_que) o.push('Toàn quẻ: ' + g[1]);
+  o.push(`Thoán từ quẻ chủ: ${h.th} (${h.td})`);
+  for (const i of r.dong) o.push(`Hào ${i + 1} động: ${h.hh[i]} (${h.hd[i]})`);
+  if (r.dong.length === 6 && h.dg) o.push(`Sáu hào đều động, dùng lời Dụng: ${h.dg}`);
+  return o.join('\n');
+}
+function lich40(jd0) {
+  const o = [];
+  for (let j = jd0; j < jd0 + 45; j++) o.push(`${L.fmtJd(j)} ${L.CAN[(j + 9) % 10]} ${L.CHI[(j + 1) % 12]}`);
+  return o.join('; ');
+}
+function mdLite(s) {
+  return esc(s).split('\n').map(l => /^#{1,4} /.test(l) ? `<h4>${l.replace(/^#+ /, '')}</h4>` : l).join('\n')
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n?(<h4>)/g, '$1').replace(/(<\/h4>)\n/g, '$1');
+}
+function verdictText(rec, c) {
+  const { r, h, hb } = c, it = r.dung.nhom.find(n => n.can);
+  let s = it ? it.can.kl.replace(/^[^:]+:\s*/, '').replace(/^./, ch => ch.toUpperCase()) : 'Việc hỏi chưa hiện rõ trong quẻ: nên chờ thêm, xem phần giải thích bên dưới.';
+  s += ` Tình thế hiện tại giống quẻ ${h.t}: ${h.y.charAt(0).toLowerCase() + h.y.slice(1)}`;
+  if (hb) s += ` Về sau chuyển sang ${hb.t}: ${hb.y.split('.')[0].toLowerCase()}.`;
+  return s;
+}
+function renderResult(rec) {
+  const c = compute(rec), { t, r, h, hb, ho } = c, m = MUC[verdictOf(r)], cb = canhBao(r);
+  const dongTxt = r.dong.length ? `Hào động: ${r.dong.map(i => i + 1).join(', ')}` : 'Không có hào động (quẻ tĩnh)';
+  const el = $('#s4');
+  el.innerHTML = `
+  <div class="verdict ${m[1]}"><small>${esc(rec.ten)} · ${esc(L.VIEC[rec.viecKey][0])}</small><strong>${m[0]}</strong><div>${esc(verdictText(rec, c))}</div></div>
+  <div class="card">
+    <p class="meta">"${esc(rec.cauhoi)}"</p>
+    <p class="meta">${pad(rec.tg[3])}:${pad(rec.tg[4])} ngày ${pad(rec.tg[2])}/${pad(rec.tg[1])}/${rec.tg[0]} · âm lịch ${t.am[0]}/${t.am[1]} · ${esc(t.text)}</p>
+    <div class="pair">
+      <div>${guaHtml(r.bits, false, rec.vals)}<h3>${esc(h.t)}</h3><p>Quẻ chủ: hiện tại</p></div>
+      <div class="arrow">${hb ? '→' : ''}</div>
+      <div>${hb ? guaHtml(r.bbits, false) + `<h3>${esc(hb.t)}</h3><p>Quẻ biến: kết cục</p>` : '<p style="padding-top:40px">Quẻ tĩnh: việc giữ nguyên thế hiện tại</p>'}</div>
+    </div>
+    <p class="hint" style="text-align:center">${dongTxt}. Quẻ hỗ (diễn biến ở giữa): ${esc(ho.t)}.</p>
+  </div>
+  <div class="card"><h2>Ý nghĩa quẻ</h2>
+    <h3>Bây giờ: ${esc(h.t)}</h3><p>${esc(h.y)}</p><p><b>Nên:</b> ${esc(h.k)}</p>
+    <h3>Ở giữa: ${esc(ho.t)}</h3><p>${esc(ho.y)}</p>
+    ${hb ? `<h3>Kết cục: ${esc(hb.t)}</h3><p>${esc(hb.y)}</p><p><b>Nên:</b> ${esc(hb.k)}</p>` : ''}
+  </div>
+  <div class="card"><h2>Việc bạn hỏi ra sao</h2>${r.dung.nhom.map(it => nhomHtml(it, t, r)).join('<hr style="border:0;border-top:1px solid var(--line)">')}</div>
+  ${cb.length || r.toan_que.length ? `<div class="card"><h2>Điều cần để ý</h2>${r.toan_que.map(g => `<p class="alert">${esc(g[1])}</p>`).join('')}${cb.map(s => `<p class="alert">${esc(s)}</p>`).join('')}<p class="hint">Đây là dấu hiệu phụ theo hào động, để tham khảo, không phải kết luận.</p></div>` : ''}
+  <div class="card"><h2>Lời Kinh Dịch</h2>
+    <div class="quote"><div class="han">${esc(h.th)}</div><div>${esc(h.td)}</div></div>
+    ${r.dong.map(i => `<div class="quote"><div class="han">${esc(h.hh[i])}</div><div>${esc(h.hd[i])}</div></div>`).join('')}
+    ${r.dong.length === 6 && h.dg ? `<div class="quote"><div>${esc(h.dg)}</div></div>` : ''}
+    <p class="hint">Đại tượng: ${esc(h.tg)}</p>
+  </div>
+  <div class="card" id="aiCard"><h2>Lời luận chi tiết</h2>
+    <div class="ai" id="aiOut">${rec.luan ? mdLite(rec.luan) : '<p class="meta">Muốn lời luận dài hơn, sát câu hỏi hơn (kết luận, lý do, diễn biến, ngày ứng, nên làm gì) thì nhờ AI đọc toàn bộ quẻ.</p>'}</div>
+    <button class="btn ghost" id="aiCopy">Chép quẻ để nhờ AI luận</button>
+    <p class="hint" id="aiCopyHint">Bấm nút trên, rồi dán vào ứng dụng AI bạn hay dùng (Claude, ChatGPT, Gemini). Lời nhờ đã kèm đủ quẻ và cách luận dễ hiểu.</p>
+    <button class="btn" id="aiBtn" hidden>${rec.luan ? 'Luận lại' : 'Nhờ Claude luận chi tiết'}</button>
+    <p class="hint" id="aiNote"></p>
+  </div>
+  <div class="card"><h2>Ghi kết quả thực tế</h2>
+    <p class="hint">Khi việc đã rõ, ghi lại điều đã xảy ra để đối chiếu với quẻ.</p>
+    <textarea id="kq" placeholder="Ví dụ: 18/12 đã ký được, giá thấp hơn dự kiến">${esc(rec.ketqua || '')}</textarea>
+    <button class="btn ghost" id="kqBtn">Lưu kết quả</button>
+  </div>
+  <details class="card"><summary>Bảng Lục Hào đầy đủ (cho người xem kỹ)</summary>
+    <p class="meta">Cung ${r.q.cung} (${r.q.cung_hanh}), ${r.q.loai}; Thế hào ${r.q.the}, Ứng hào ${r.q.ung}; tuần không ${[...r.khong].map(L.zvi).join(', ')}.</p>
+    <table class="tbl"><thead><tr><th>Hào</th><th>Lục thần</th><th>Lục thân, can chi</th><th>Sức, dấu hiệu</th><th>Biến</th></tr></thead><tbody>
+    ${[...r.hao].reverse().map(x => `<tr><td>${x.so}${x.the ? ' Thế' : x.ung ? ' Ứng' : ''}${x.dong ? (x.val === 9 ? ' ○' : ' ×') : ''}</td><td>${x.luc_thu}<br><small class="meta">${TH_Y[x.luc_thu]}</small></td><td>${x.luc_than}<br>${L.gvi(x.can)} ${L.zvi(x.chi)} ${x.hanh}</td><td>${x.st.vs}${x.st.flags.length ? '; ' + esc(x.st.flags.join('; ')) : ''}${x.bi.length ? '; bị ' + x.bi.map(b => 'H' + b[0] + ' ' + b[1]).join(', ') : ''}</td><td>${x.bien ? `${x.bien.luc_than} ${L.zvi(x.bien.chi)} ${x.bien.hanh}<br><small>${esc(x.bien.qh.join(', '))}</small>` : ''}</td></tr>`).join('')}
+    </tbody></table>
+    ${r.phuc.length ? `<p class="meta">Phục thần: ${r.phuc.map(p => `${p.luc_than} ${L.zvi(p.chi)} ${p.hanh} dưới hào ${p.phi}`).join('; ')}.</p>` : ''}
+    <p class="meta">Nghĩa lục thân: ${Object.entries(LT_Y).map(([k, v]) => `${k}: ${v}`).join('. ')}.</p>
+  </details>
+  <div class="btns"><button class="btn ghost" id="cpBtn">Chép kết quả</button><button class="btn" id="newBtn">Gieo quẻ mới</button></div>`;
+  $('#newBtn').onclick = () => { st.vals = []; $('#cauhoi').value = ''; tab('gieo'); step(1); };
+  $('#cpBtn').onclick = () => { const txt = chartText(rec, c) + (rec.luan ? '\n\nLời luận:\n' + rec.luan : ''); navigator.clipboard.writeText(txt).then(() => toast('Đã chép. Có thể dán gửi Claude hoặc lưu lại.'), () => toast('Máy không cho chép.')); };
+  $('#kqBtn').onclick = () => { rec.ketqua = $('#kq').value.trim(); rec.ketqua_luc = Date.now(); save(rec); toast('Đã lưu kết quả.'); };
+  setupAI(rec, c);
+}
+let sample = null, aiBusy = null;
+async function setupAI(rec, c) {
+  const btn = $('#aiBtn'), cp = $('#aiCopy'); if (!btn) return;
+  if (sample) { btn.hidden = false; cp.hidden = true; $('#aiCopyHint').hidden = true; }
+  btn.onclick = () => runAI(rec, c);
+  cp.onclick = () => navigator.clipboard.writeText(buildPrompt(rec, c)).then(() => toast('Đã chép. Dán vào Claude, ChatGPT hay Gemini để được luận chi tiết.'), () => toast('Máy không cho chép.'));
+}
+function buildPrompt(rec, c) {
+  return `Bạn là một thầy Kinh Dịch, chuyên Lục Hào theo Tăng San Bốc Dịch và Hoàng Kim Sách, luận "không đen không trắng": nói cả cát lẫn hung, có căn cứ.
+Hãy luận quẻ dưới đây cho người hỏi. Yêu cầu:
+- Viết tiếng Việt đời thường, dễ hiểu, không hàn lâm. Khi phải dùng thuật ngữ (dụng thần, nguyệt phá, tuần không…) thì giải thích ngay bằng một câu thường.
+- Kết luận trước. Chi tiết nhưng gọn, khoảng 400–650 chữ.
+- Dùng đúng các mục sau, mỗi mục mở bằng dòng "## Tên mục": Kết luận; Vì sao; Diễn biến (bây giờ, giữa chừng theo quẻ hỗ, kết cục theo quẻ biến); Khi nào ứng (ghi ngày dương lịch cụ thể, lấy từ lịch can chi bên dưới, kèm lý do); Nên làm và nên tránh; Lưu ý thêm.
+- Ở "Lưu ý thêm": chỉ nhắc sức khỏe, tai nạn, gia đạo, cha mẹ, con cái khi quẻ có dấu hiệu rõ (ví dụ Quan Quỷ hay Bạch Hổ động khắc Thế, Thế bị phá); không có thì nói ngắn là không thấy điều đáng lo.
+- Chỉ luận đúng phạm vi câu hỏi. Không tự suy sang công việc, dự án hay chuyện khác mà người hỏi không nêu.
+- Phần "máy cân" chỉ là đếm sinh khắc; nếu theo cổ thư thấy khác thì nói rõ và giải thích.
+- Không dùng bảng. Không chào hỏi.
+
+QUẺ:
+${chartText(rec, c)}
+
+LỊCH CAN CHI 45 NGÀY TỚI (ngày dương, can chi ngày): ${lich40(c.t.jd)}`;
+}
+async function runAI(rec, c) {
+  if (!sample || aiBusy) return;
+  const out = $('#aiOut'), btn = $('#aiBtn'), note = $('#aiNote');
+  aiBusy = new AbortController(); btn.disabled = true; note.textContent = 'Claude đang đọc quẻ, mất khoảng nửa phút…'; out.innerHTML = '<p class="meta">Đang luận…</p>';
+  const prompt = buildPrompt(rec, c);
+  try {
+    const res = await sample(prompt, { modelTier: 'complex', signal: aiBusy.signal, cache: false, onText: ({ text }) => { out.innerHTML = mdLite(text); } });
+    rec.luan = res.text; out.innerHTML = mdLite(res.text); save(rec); note.textContent = 'Đã lưu lời luận vào sổ.'; btn.textContent = 'Luận lại';
+  } catch (e) {
+    out.innerHTML = rec.luan ? mdLite(rec.luan) : '';
+    note.textContent = e && e.code === 'not_granted' ? 'Chưa được phép hỏi Claude từ trang này.' : e && e.code === 'rate_limited' ? 'Claude đang bận, xin thử lại sau ít phút.' : 'Chưa luận được, xin thử lại.';
+    if (e && e.code === 'not_granted') btn.hidden = true;
+  } finally { btn.disabled = false; aiBusy = null; }
+}
+function finish() {
+  const id = 'q' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const rec = { id, ts: Date.now(), ten: st.ten, nam: st.nam, gt: st.gt, cauhoi: st.cauhoi, viec: st.viec, viecKey: viecKey(), tg: st.tg, vals: st.vals.slice(), cach: $('#manualBox').hidden ? 'xu-may' : 'xu-that' };
+  const c = compute(rec);
+  rec.que_chu = `${c.h.t} (${c.h.s})`; rec.que_bien = c.hb ? `${c.hb.t} (${c.hb.s})` : ''; rec.hao_dong = c.r.dong.map(i => i + 1).join(',');
+  rec.muc = verdictOf(c.r); rec.can_chi = c.t.text;
+  save(rec); renderResult(rec); step(4);
+}
+// ---------- lưu trữ
+function save(rec) {
+  const i = entries.findIndex(e => e.id === rec.id);
+  if (i >= 0) entries[i] = rec; else entries.unshift(rec);
+  LS.set('gq-so', entries);
+  if (db) db.doc('so-que/' + rec.id).set(JSON.parse(JSON.stringify(rec))).catch(() => {});
+}
+async function loadDb() {
+  if (!db) return;
+  try {
+    const snap = await db.collection('so-que').get();
+    const map = new Map(entries.map(e => [e.id, e]));
+    for (const d of snap.docs) { const v = d.data(); if (v && v.id && Array.isArray(v.vals)) { const o = map.get(v.id); if (!o || (v.luan && !o.luan) || (v.ketqua && !o.ketqua)) map.set(v.id, { ...o, ...v }); } }
+    entries = [...map.values()].sort((a, b) => b.ts - a.ts); LS.set('gq-so', entries);
+    for (const e of entries) if (!snap.docs.some(d => d.id === e.id)) db.doc('so-que/' + e.id).set(JSON.parse(JSON.stringify(e))).catch(() => {});
+    $('#soMeta').textContent = 'Các quẻ đã gieo, lưu trên máy này và trong sổ của chủ trang. Chạm vào một quẻ để xem lại và ghi kết quả thực tế.';
+    if (!$('#v-so').hidden) renderSo();
+  } catch { db = null; }
+}
+function renderSo() {
+  const q = $('#soTim').value.trim().toLowerCase();
+  const list = entries.filter(e => !q || (e.ten + ' ' + e.cauhoi).toLowerCase().includes(q));
+  $('#soList').innerHTML = list.length ? list.map(e => { const m = MUC[e.muc] || MUC.binh; return `<li data-id="${esc(e.id)}"><div class="meta">${pad(e.tg[2])}/${pad(e.tg[1])}/${e.tg[0]} ${pad(e.tg[3])}:${pad(e.tg[4])} · ${esc(e.ten)} (${esc(e.nam)})</div><div class="q">${esc(e.cauhoi)}</div><div class="meta"><span class="badge" style="background:${m[2]}">${m[0]}</span> ${esc(e.que_chu)}${e.que_bien ? ' → ' + esc(e.que_bien) : ''}${e.luan ? ' · có lời luận' : ''}${e.ketqua ? ' · đã ghi kết quả' : ''}</div></li>`; }).join('') : `<li class="empty" style="cursor:default">${entries.length ? 'Không thấy quẻ nào khớp.' : 'Chưa có quẻ nào. Hãy gieo quẻ đầu tiên.'}</li>`;
+  $$('#soList li[data-id]').forEach(li => li.onclick = () => { const rec = entries.find(e => e.id === li.dataset.id); if (!rec) return; tab('gieo'); renderResult(rec); step(4); });
+}
+$('#soTim').oninput = renderSo;
+// ---------- khởi động
+renderRecent(); renderBuild(); viecHint();
+(async () => {
+  if (!window.claude || !claude.use) return;
+  claude.use('db').then(d => { if (d) { db = d; loadDb(); } }).catch(() => {});
+  claude.use('sample').then(s => { if (s) { sample = s; const b = $('#aiBtn'); if (b) { b.hidden = false; $('#aiCopy').hidden = true; $('#aiCopyHint').hidden = true; } } }).catch(() => {});
+})();
+}
+</script>
+</body>
+</html>
