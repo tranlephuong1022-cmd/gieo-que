@@ -115,6 +115,18 @@ ol.howto{padding-left:20px}ol.howto li{margin-bottom:10px}
 @media(prefers-reduced-motion:reduce){.coin.spinA,.coin.spinB{animation:none}}
 @media(max-width:600px){table{font-size:13px}}
 .banquyen{text-align:center;font-size:13px;color:#7a6a55;padding:18px 12px 28px;letter-spacing:.02em}
+.tv3{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}
+.tvck{display:flex;gap:8px;align-items:flex-start;font-weight:400}.tvck input{width:auto;margin-top:5px}
+.tvg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-top:10px}
+.tvc{display:flex;flex-direction:column;gap:1px;text-align:left;font:10.5px/1.25 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 4px 5px;min-height:150px;cursor:pointer}
+.tvh{display:flex;flex-wrap:wrap;gap:0 4px;align-items:baseline}.tvh b{font-size:11px;color:var(--red)}.tvh i{font-style:normal;font-size:9.5px;background:var(--red);color:#fff;border-radius:3px;padding:0 3px}.tvh span{width:100%;font-size:9.5px;color:var(--mute)}
+.tvm{display:block;height:3px;border-radius:2px;margin:2px 0 3px}
+.tvs{font-weight:600;font-size:11px}.tvs small{font-weight:400;color:var(--mute)}.tvs em{font-style:normal;color:#fff;background:var(--gold2);border-radius:3px;padding:0 2px;font-size:9.5px}.tvv{font-weight:400;color:var(--mute)}
+.tvg{color:var(--gold2);font-weight:600;font-size:10px}
+.tvp{color:var(--ok);font-size:9.5px}.tvx{color:var(--red);font-size:9.5px}
+.tvf{margin-top:auto;font-size:9px;color:var(--mute);padding-top:3px}
+.tvctr{grid-row:2/4;grid-column:2/4;display:flex;flex-direction:column;gap:2px;justify-content:center;text-align:center;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:6px}
+.tvctr b{font:700 14px "Noto Serif",serif;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -123,6 +135,7 @@ ol.howto{padding-left:20px}ol.howto li{margin-bottom:10px}
   <div class="tabs" role="tablist">
     <button role="tab" data-tab="gieo" aria-selected="true">Gieo quẻ</button>
     <button role="tab" data-tab="so" aria-selected="false">Sổ quẻ</button>
+    <button role="tab" data-tab="tv" aria-selected="false">Tử Vi</button>
     <button role="tab" data-tab="hd" aria-selected="false">Hướng dẫn</button>
   </div>
 </div></header>
@@ -201,6 +214,32 @@ ol.howto{padding-left:20px}ol.howto li{margin-bottom:10px}
   <ul class="log" id="soList"></ul>
 </section>
 
+<section id="v-tv" hidden>
+  <div class="card">
+    <h2>Lập lá số Tử Vi</h2>
+    <p class="guide"><b>Cần gì:</b> họ tên, giới tính, ngày sinh (dương hoặc âm lịch) và giờ sinh. Giờ sinh quyết định cung Mệnh nên càng đúng càng tốt; giấy khai sinh hoặc lời cha mẹ là chắc nhất. Lá số theo lối Việt Nam (Thái Thứ Lang), giờ địa phương nơi sinh.</p>
+    <label for="tvTen">Họ tên</label><input id="tvTen" autocomplete="name" placeholder="Ví dụ: Nguyễn Văn An">
+    <label>Giới tính</label><div class="chips" id="tvGt"></div>
+    <label>Ngày sinh theo</label><div class="chips" id="tvLich"></div>
+    <div id="tvDuong"><label for="tvNgay">Ngày sinh dương lịch</label><input id="tvNgay" type="date" min="1901-01-01" max="2099-12-31"></div>
+    <div id="tvAm" hidden><label>Ngày sinh âm lịch</label>
+      <div class="tv3"><input id="tvAmD" type="number" inputmode="numeric" min="1" max="30" placeholder="Ngày"><input id="tvAmM" type="number" inputmode="numeric" min="1" max="12" placeholder="Tháng"><input id="tvAmY" type="number" inputmode="numeric" min="1901" max="2099" placeholder="Năm (vd 1982)"></div>
+      <label class="tvck"><input type="checkbox" id="tvNhuan"> Tháng nhuận</label></div>
+    <label>Giờ sinh</label><div class="chips" id="tvGioMode"></div>
+    <div id="tvGioBiet"><input id="tvGio" type="time" aria-label="Giờ sinh"><p class="hint">Giờ đồng hồ lúc sinh, theo giờ nơi sinh.</p></div>
+    <div id="tvGioCanh" hidden><select id="tvCanh" aria-label="Canh giờ"></select></div>
+    <div id="tvGioBuoi" hidden><select id="tvBuoi" aria-label="Khoảng giờ"></select><p class="hint">Máy sẽ lập các lá số có thể để so; đọc phần tính cách xem giờ nào giống người thật nhất.</p></div>
+    <label>Nơi sinh</label><div class="chips" id="tvNoi"></div>
+    <div id="tvMNBox" hidden><label class="tvck"><input type="checkbox" id="tvMN"> Sinh ở miền Nam (từ Quảng Trị trở vào), từ năm 1960 đến tháng 6/1975</label><p class="hint">Thời đó miền Nam dùng giờ GMT+8, nhanh hơn giờ địa phương 1 tiếng; máy sẽ tự lùi lại.</p></div>
+    <div id="tvNgoai" hidden><label class="tvck"><input type="checkbox" id="tvDst"> Lúc sinh, nơi đó đang dùng giờ mùa hè</label><p class="hint">Nhập đúng giờ đồng hồ nơi sinh, không cần đổi sang giờ Việt Nam.</p></div>
+    <label for="tvNamXem">Xem vận từ năm</label><input id="tvNamXem" type="number" inputmode="numeric" min="1901" max="2099">
+    <div id="tvRecent"></div>
+    <div class="err" id="tvErr"></div>
+    <button class="btn" id="tvLap">Lập lá số</button>
+  </div>
+  <div id="tvOut"></div>
+</section>
+
 <section id="v-hd" hidden>
   <div class="card">
     <h2>Cách dùng</h2>
@@ -213,10 +252,18 @@ ol.howto{padding-left:20px}ol.howto li{margin-bottom:10px}
       <li><b>Muốn lời giải dài hơn</b> thì bấm "Chép quẻ để nhờ AI luận" rồi dán vào ứng dụng AI bạn dùng.</li>
       <li><b>Ghi kết quả thực tế</b> trong Sổ quẻ khi việc đã rõ, để biết quẻ ứng đến đâu.</li>
     </ol>
+    <h3>Lá số Tử Vi (thẻ "Tử Vi")</h3>
+    <ol class="howto">
+      <li><b>Nhập họ tên, giới tính, ngày sinh</b> (dương hoặc âm lịch) <b>và giờ sinh.</b> Giờ quyết định cung Mệnh nên cần đúng nhất. Không rõ giờ thì chọn "Chỉ biết khoảng": máy lập các lá số có thể để so.</li>
+      <li><b>Sinh ở miền Nam từ 1960 đến tháng 6/1975</b> thì đánh dấu ô tương ứng, máy tự lùi 1 giờ. Sinh ở nước ngoài thì nhập giờ đồng hồ nơi sinh.</li>
+      <li><b>Đọc từ trên xuống:</b> tóm tắt, lá số 12 cung (chạm vào cung để đọc), gốc lá số và cách cục, lời từng cung, vận hạn mười năm.</li>
+      <li><b>Muốn bài luận liền mạch, sâu hơn</b> thì bấm "Nhờ Claude luận" (trong Claude) hoặc "Chép lá số để nhờ AI luận".</li>
+    </ol>
     <h3>Vài lời dặn</h3>
     <p>Không hỏi lại cùng một việc khi chưa có gì đổi khác; quẻ đầu là quẻ chính. Không gieo khi đang nóng giận, say hay vội. Quẻ chỉ ra xu hướng và thời điểm, còn việc làm vẫn do mình quyết. Chuyện sức khỏe, pháp lý, tiền lớn vẫn cần hỏi người chuyên môn.</p>
     <h3>Căn cứ</h3>
     <p class="meta">Phép gieo ba đồng xu theo Hỏa Châu Lâm. An quẻ (nạp giáp, thế ứng, lục thân, lục thần, tuần không, phục thần) và cách xét dụng thần theo Tăng San Bốc Dịch và Hoàng Kim Sách. Ngày tháng tính theo âm lịch Việt Nam (UTC+7), tháng theo tiết khí; sau 23 giờ tính sang ngày hôm sau. Lời quẻ, lời hào là bản dịch tham khảo. Phần "kết luận" của máy là cách cân sinh khắc theo quy tắc, nên đọc cùng lời luận chi tiết.</p>
+    <p class="meta">Lá số Tử Vi an theo lối Việt Nam (Thái Thứ Lang), quy tắc gốc theo Tử Vi Đẩu Số Toàn Thư: 14 chính tinh, phụ tinh, Tứ Hóa theo can năm sinh, Tràng Sinh, Tuần Triệt, đại vận, tiểu hạn, sao lưu cổ điển. Không dùng Khâm Thiên Tứ Hóa, phi tinh, Lai nhân cung, Tứ Hóa theo can đại vận, sao hạn Cửu Diệu. Tháng nhuận: nửa đầu tính tháng đó, từ ngày 16 tính tháng sau. Độ sáng sao theo bảng thông dụng Việt Nam.</p>
   </div>
 </section>
 </main>
@@ -848,6 +895,300 @@ return { run, LT_Y, DT_TEN, VI_TRI };
 })();
 
 
+// An sao Tử Vi Đẩu Số theo lối Việt Nam (Thái Thứ Lang), quy tắc gốc theo Tử Vi Đẩu Số Toàn Thư.
+// Chi: 0 Tý … 11 Hợi. Can: 0 Giáp … 9 Quý. Không dùng Tứ Hóa theo can đại vận, phi tinh, Lai nhân, sao hạn Cửu Diệu.
+const TV = (() => {
+const CAN = ['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+const CHI = ['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+const M = (x) => ((x % 12) + 12) % 12;
+const CUNG = ['Mệnh','Phụ Mẫu','Phúc Đức','Điền Trạch','Quan Lộc','Nô Bộc','Thiên Di','Tật Ách','Tài Bạch','Tử Tức','Phu Thê','Huynh Đệ'];
+const HANH_CUNG = ['Thủy','Thổ','Mộc','Mộc','Thổ','Hỏa','Hỏa','Thổ','Kim','Kim','Thổ','Thủy'];
+const NAP_AM = ['Hải Trung Kim','Lư Trung Hỏa','Đại Lâm Mộc','Lộ Bàng Thổ','Kiếm Phong Kim','Sơn Đầu Hỏa','Giản Hạ Thủy','Thành Đầu Thổ','Bạch Lạp Kim','Dương Liễu Mộc','Tuyền Trung Thủy','Ốc Thượng Thổ','Tích Lịch Hỏa','Tùng Bách Mộc','Trường Lưu Thủy','Sa Trung Kim','Sơn Hạ Hỏa','Bình Địa Mộc','Bích Thượng Thổ','Kim Bạch Kim','Phú Đăng Hỏa','Thiên Hà Thủy','Đại Trạch Thổ','Thoa Xuyến Kim','Tang Đố Mộc','Đại Khê Thủy','Sa Trung Thổ','Thiên Thượng Hỏa','Thạch Lựu Mộc','Đại Hải Thủy'];
+const napAm = (c, z) => { const n = [...Array(60).keys()].find(i => i % 10 === c && i % 12 === z); const ten = NAP_AM[n >> 1]; return { ten, hanh: ten.split(' ').pop() }; };
+const CUC = { Thủy: 2, Mộc: 3, Kim: 4, Thổ: 5, Hỏa: 6 };
+const CUC_TEN = { 2: 'Thủy Nhị Cục', 3: 'Mộc Tam Cục', 4: 'Kim Tứ Cục', 5: 'Thổ Ngũ Cục', 6: 'Hỏa Lục Cục' };
+// Miếu, vượng, đắc, bình, hãm cho 14 chính tinh và vài sát tinh (bảng thông dụng Việt Nam), thứ tự Tý → Hợi
+const DT = {
+  'Tử Vi':     'BĐMBVMMĐMBVB', 'Liêm Trinh': 'VĐVHMHVĐVHMH', 'Thiên Đồng': 'VHMĐHĐHHMHHĐ', 'Vũ Khúc': 'VMVĐMHVMVĐMH',
+  'Thái Dương':'HĐVVVMMĐHHHH', 'Thiên Cơ':  'ĐĐHMMVĐĐVMMH', 'Thiên Phủ':  'MBMBVĐMĐMBVĐ', 'Thái Âm': 'VĐHHHHHĐVMMM',
+  'Tham Lang': 'HMĐHVHHMĐHVH', 'Cự Môn':    'VHVMHHVHĐMHĐ', 'Thiên Tướng':'VĐMHVĐVĐMHVĐ', 'Thiên Lương': 'VĐVVMHMĐVHMH',
+  'Thất Sát':  'MĐMHHVMĐMHHV', 'Phá Quân':  'MVHHĐHMVHHĐH',
+  'Kình Dương':'HĐHHĐHHĐHHĐH', 'Đà La':     'HĐHHĐHHĐHHĐH', 'Hỏa Tinh':   'HHĐĐĐĐĐHHHHH', 'Linh Tinh': 'HHĐĐĐĐĐHHHHH',
+  'Địa Không': 'HHĐHHĐHHĐHHĐ', 'Địa Kiếp':  'HHĐHHĐHHĐHHĐ', 'Văn Xương':  'HĐHĐHĐHĐHHĐĐ', 'Văn Khúc':  'HĐHĐHĐHĐHHĐĐ',
+  'Thiên Hình':'HHĐĐHHHHHĐĐH', 'Thiên Diêu':'HHĐĐHHHHHĐĐH',
+  'Thiên Mã':  'HHĐHHĐHHHHHH', 'Thiên Khốc':'ĐĐHĐHHĐĐHĐHH', 'Thiên Hư':   'ĐĐHĐHHĐĐHĐHH',
+};
+const CHINH = ['Tử Vi','Thiên Cơ','Thái Dương','Vũ Khúc','Thiên Đồng','Liêm Trinh','Thiên Phủ','Thái Âm','Tham Lang','Cự Môn','Thiên Tướng','Thiên Lương','Thất Sát','Phá Quân'];
+const LOAI = {
+  cat: ['Văn Xương','Văn Khúc','Tả Phù','Hữu Bật','Thiên Khôi','Thiên Việt','Lộc Tồn','Thiên Mã','Hóa Lộc','Hóa Quyền','Hóa Khoa','Long Trì','Phượng Các','Ân Quang','Thiên Quý','Tam Thai','Bát Tọa','Thai Phụ','Phong Cáo','Quốc Ấn','Đường Phù','Thiên Quan','Thiên Phúc','Thiên Đức','Nguyệt Đức','Long Đức','Phúc Đức','Thiên Giải','Địa Giải','Giải Thần','Thiên Hỷ','Hồng Loan','Đào Hoa','Thiên Y','Thiên Trù','Thiên Tài','Thiên Thọ','Hoa Cái','Văn Tinh','Thanh Long','Hỷ Thần','Bác Sỹ','Lực Sỹ','Tướng Quân','Tấu Thư','Thiếu Dương','Thiếu Âm'],
+  sat: ['Kình Dương','Đà La','Hỏa Tinh','Linh Tinh','Địa Không','Địa Kiếp','Hóa Kỵ','Thiên Hình','Thiên Diêu','Thiên Không','Kiếp Sát','Đại Hao','Tiểu Hao','Thiên Khốc','Thiên Hư','Tang Môn','Bạch Hổ','Điếu Khách','Quan Phù','Quan Phủ','Phục Binh','Phi Liêm','Bệnh Phù','Tuế Phá','Trực Phù','Tử Phù','Cô Thần','Quả Tú','Phá Toái','Lưu Hà','Thiên La','Địa Võng','Thiên Thương','Thiên Sứ','Thái Tuế','Đẩu Quân'],
+};
+const LOC_TON = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0];
+// 甲戊庚牛羊，乙己鼠猴鄉，丙丁豬雞位，壬癸兔蛇藏，六辛逢馬虎 (Toàn Thư)
+const KHOI = [1, 0, 11, 11, 1, 0, 1, 6, 3, 3], VIET = [7, 8, 9, 9, 7, 8, 7, 2, 5, 5];
+const TU_HOA = [ // Lộc, Quyền, Khoa, Kỵ (Thái Thứ Lang)
+  ['Liêm Trinh','Phá Quân','Vũ Khúc','Thái Dương'], ['Thiên Cơ','Thiên Lương','Tử Vi','Thái Âm'], ['Thiên Đồng','Thiên Cơ','Văn Xương','Liêm Trinh'],
+  ['Thái Âm','Thiên Đồng','Thiên Cơ','Cự Môn'], ['Tham Lang','Thái Âm','Hữu Bật','Thiên Cơ'], ['Vũ Khúc','Tham Lang','Thiên Lương','Văn Khúc'],
+  ['Thái Dương','Vũ Khúc','Thái Âm','Thiên Đồng'], ['Cự Môn','Thái Dương','Văn Khúc','Văn Xương'], ['Thiên Lương','Tử Vi','Tả Phù','Vũ Khúc'],
+  ['Phá Quân','Cự Môn','Thái Âm','Tham Lang']];
+const THIEN_QUAN = [7, 4, 5, 2, 3, 9, 11, 9, 10, 6], THIEN_PHUC = [9, 8, 0, 11, 3, 2, 6, 5, 6, 5];
+const THIEN_TRU = [5, 6, 0, 5, 6, 8, 2, 6, 9, 10], LUU_HA = [9, 10, 7, 8, 5, 6, 4, 3, 11, 2];
+const TRIET = [[8, 9], [6, 7], [4, 5], [2, 3], [0, 1]];
+const nhom = z => [[8, 0, 4], [2, 6, 10], [5, 9, 1], [11, 3, 7]].findIndex(g => g.includes(z)); // Thân Tý Thìn, Dần Ngọ Tuất, Tỵ Dậu Sửu, Hợi Mão Mùi
+const MA = [2, 8, 11, 5], DAO = [9, 3, 6, 0], HOA_CAI = [4, 10, 1, 7], KIEP_SAT = [5, 11, 2, 8];
+const HOA_KHOI = [2, 1, 3, 9], LINH_KHOI = [10, 3, 10, 10]; // 申子辰寅戌，寅午戌丑卯，巳酉丑卯戌，亥卯未酉戌
+const MENH_CHU = ['Tham Lang','Cự Môn','Lộc Tồn','Văn Khúc','Liêm Trinh','Vũ Khúc','Phá Quân','Vũ Khúc','Liêm Trinh','Văn Khúc','Lộc Tồn','Cự Môn'];
+const THAN_CHU = ['Linh Tinh','Thiên Tướng','Thiên Lương','Thiên Đồng','Văn Xương','Thiên Cơ','Linh Tinh','Thiên Tướng','Thiên Lương','Thiên Đồng','Văn Xương','Thiên Cơ'];
+const TRANG_SINH = ['Tràng Sinh','Mộc Dục','Quan Đới','Lâm Quan','Đế Vượng','Suy','Bệnh','Tử','Mộ','Tuyệt','Thai','Dưỡng'];
+const BAC_SY = ['Bác Sỹ','Lực Sỹ','Thanh Long','Tiểu Hao','Tướng Quân','Tấu Thư','Phi Liêm','Hỷ Thần','Bệnh Phù','Đại Hao','Phục Binh','Quan Phủ'];
+const THAI_TUE = ['Thái Tuế','Thiếu Dương','Tang Môn','Thiếu Âm','Quan Phù','Tử Phù','Tuế Phá','Long Đức','Bạch Hổ','Phúc Đức','Điếu Khách','Trực Phù'];
+
+// an: can năm c, chi năm z, tháng âm m (1–12), ngày âm d, chi giờ h (0 Tý), nam = true/false, namXem = năm dương đang xem (cho tiểu hạn, sao lưu)
+function an({ c, z, m, d, h, nam, namXem }) {
+  const sao = Array.from({ length: 12 }, () => []);
+  const dat = (pos, ten, extra) => { const p = M(pos); const s = { ten, ...(extra || {}) }; if (DT[ten]) s.dt = DT[ten][p]; sao[p].push(s); return p; };
+  const duong = c % 2 === 0, thuan = duong === nam ? 1 : -1; // Dương nam, Âm nữ đi thuận
+  const menh = M(2 + (m - 1) - h), than = M(2 + (m - 1) + h);
+  const canDan = [2, 4, 6, 8, 0][c % 5];
+  const canCung = p => (canDan + M(p - 2)) % 10;
+  const na = napAm(canCung(menh), menh), cuc = CUC[na.hanh];
+  // Tử Vi
+  let k = 0; while ((d + k) % cuc) k++;
+  const q = (d + k) / cuc, tuVi = M(2 + q - 1 + (k % 2 ? -k : k));
+  const P = {};
+  P['Tử Vi'] = tuVi; P['Thiên Cơ'] = M(tuVi - 1); P['Thái Dương'] = M(tuVi - 3); P['Vũ Khúc'] = M(tuVi - 4); P['Thiên Đồng'] = M(tuVi - 5); P['Liêm Trinh'] = M(tuVi - 8);
+  const phu = M(4 - tuVi);
+  P['Thiên Phủ'] = phu; P['Thái Âm'] = M(phu + 1); P['Tham Lang'] = M(phu + 2); P['Cự Môn'] = M(phu + 3); P['Thiên Tướng'] = M(phu + 4); P['Thiên Lương'] = M(phu + 5); P['Thất Sát'] = M(phu + 6); P['Phá Quân'] = M(phu + 10);
+  const loc = LOC_TON[c];
+  Object.assign(P, {
+    'Lộc Tồn': loc, 'Kình Dương': M(loc + 1), 'Đà La': M(loc - 1),
+    'Tả Phù': M(4 + m - 1), 'Hữu Bật': M(10 - (m - 1)), 'Văn Xương': M(10 - h), 'Văn Khúc': M(4 + h),
+    'Địa Kiếp': M(11 + h), 'Địa Không': M(11 - h),
+    'Thiên Khôi': KHOI[c], 'Thiên Việt': VIET[c],
+    'Long Trì': M(4 + z), 'Phượng Các': M(10 - z), 'Giải Thần': M(10 - z),
+    'Thiên Khốc': M(6 - z), 'Thiên Hư': M(6 + z), 'Hồng Loan': M(3 - z), 'Thiên Hỷ': M(9 - z),
+    'Thiên Đức': M(9 + z), 'Nguyệt Đức': M(5 + z), 'Thiên Không': M(z + 1),
+    'Thiên Hình': M(9 + m - 1), 'Thiên Diêu': M(1 + m - 1), 'Thiên Y': M(1 + m - 1), 'Địa Giải': M(7 + m - 1), 'Thiên Giải': M(8 + m - 1),
+    'Thiên Quan': THIEN_QUAN[c], 'Thiên Phúc': THIEN_PHUC[c], 'Thiên Trù': THIEN_TRU[c], 'Lưu Hà': LUU_HA[c],
+    'Văn Tinh': M(loc - 2 * thuan), /* sao phụ Việt Nam, theo lối tuvi.vn */ 'Đường Phù': M(loc + 5), 'Quốc Ấn': M(loc + 8),
+    'Thai Phụ': M(4 + h + 2), 'Phong Cáo': M(4 + h - 2),
+    'Thiên Tài': M(menh + z), 'Thiên Thọ': M(than + z),
+    'Thiên La': 4, 'Địa Võng': 10, 'Thiên Thương': M(menh + 5), 'Thiên Sứ': M(menh + 7),
+    'Đẩu Quân': M(z - (m - 1) + h),
+  });
+  P['Tam Thai'] = M(P['Tả Phù'] + d - 1); P['Bát Tọa'] = M(P['Hữu Bật'] - (d - 1));
+  P['Ân Quang'] = M(P['Văn Xương'] + d - 2); P['Thiên Quý'] = M(P['Văn Khúc'] - d + 2);
+  const g = nhom(z);
+  P['Thiên Mã'] = MA[g]; P['Đào Hoa'] = DAO[g]; P['Hoa Cái'] = HOA_CAI[g]; P['Kiếp Sát'] = KIEP_SAT[g];
+  P['Cô Thần'] = [2, 2, 5, 5, 5, 8, 8, 8, 11, 11, 11, 2][z];
+  P['Quả Tú'] = M(P['Cô Thần'] - 4);
+  P['Phá Toái'] = [5, 1, 9, 5, 1, 9, 5, 1, 9, 5, 1, 9][z];
+  const hk = HOA_KHOI[g], lk = LINH_KHOI[g];
+  P['Hỏa Tinh'] = thuan === 1 ? M(hk + h) : M(hk - h);
+  P['Linh Tinh'] = thuan === 1 ? M(lk - h) : M(lk + h);
+  for (const t of CHINH) dat(P[t], t, { chinh: true });
+  for (const [t, p] of Object.entries(P)) if (!CHINH.includes(t)) dat(p, t);
+  BAC_SY.forEach((t, i) => { if (i) dat(loc + thuan * i, t); else dat(loc, t); });
+  THAI_TUE.forEach((t, i) => dat(z + i, t));
+  // Tứ Hóa năm sinh
+  const hoa = {};
+  TU_HOA[c].forEach((t, i) => { const ten = ['Hóa Lộc','Hóa Quyền','Hóa Khoa','Hóa Kỵ'][i]; const p = P[t]; hoa[ten] = { sao: t, cung: p }; const s = sao[p].find(x => x.ten === t); if (s) s.hoa = ten; dat(p, ten, { theo: t }); });
+  // Tràng Sinh theo cục
+  const ts0 = { 2: 8, 5: 8, 3: 11, 4: 5, 6: 2 }[cuc];
+  const trangSinh = Array(12); TRANG_SINH.forEach((t, i) => trangSinh[M(ts0 + thuan * i)] = t);
+  // Tuần, Triệt
+  const tuanDau = M(z - c); const tuan = [M(tuanDau + 10), M(tuanDau + 11)], triet = TRIET[c % 5];
+  // Cung chức, đại vận
+  const cung = Array.from({ length: 12 }, (_, p) => {
+    const i = M(p - menh), dv = M(thuan * (p - menh));
+    return { chi: p, can: canCung(p), chuc: CUNG[i], than: p === than, hanh: HANH_CUNG[p], sao: sao[p], trangSinh: trangSinh[p],
+      tuan: tuan.includes(p), triet: triet.includes(p), dv: [cuc + dv * 10, cuc + dv * 10 + 9] };
+  });
+  const nm = napAm(c, z);
+  // Tiểu hạn: Dần Ngọ Tuất khởi Thìn, Thân Tý Thìn khởi Tuất, Tỵ Dậu Sửu khởi Mùi, Hợi Mão Mùi khởi Sửu; nam thuận, nữ nghịch
+  const thKhoi = [10, 4, 7, 1][g];
+  const tieuHan = tuoi => M(thKhoi + (nam ? 1 : -1) * (tuoi - 1));
+  return { c, z, m, d, h, nam, duong, thuan, menh, than, cuc, cucTen: CUC_TEN[cuc], napMenh: na, banMenh: nm, cung, hoa, P, tuan, triet,
+    menhChu: MENH_CHU[z], thanChu: THAN_CHU[z], tieuHan, amDuongTen: (duong ? 'Dương' : 'Âm') + (nam ? ' Nam' : ' Nữ') };
+}
+// Sao lưu cho một năm (chỉ dùng sao lưu cổ điển: Thái Tuế, Tang Môn, Bạch Hổ, Lộc Tồn, Kình, Đà, Thiên Mã)
+function saoLuu(cy, zy) {
+  const loc = LOC_TON[cy];
+  return { 'Thái Tuế': zy, 'Tang Môn': M(zy + 2), 'Bạch Hổ': M(zy + 8), 'Thiên Khốc': M(6 - zy), 'Thiên Hư': M(6 + zy), 'Lộc Tồn': loc, 'Kình Dương': M(loc + 1), 'Đà La': M(loc - 1), 'Thiên Mã': MA[nhom(zy)] };
+}
+return { CAN, CHI, CUNG, CHINH, LOAI, DT, an, saoLuu, napAm, M, TU_HOA };
+})();
+
+
+// Luận lá số Tử Vi bằng lời dễ hiểu. Căn cứ: Tử Vi Đẩu Số Toàn Thư (Cốt Tủy Phú, Thái Vi Phú, Nữ Mệnh Cốt Tủy Phú), Thái Thứ Lang.
+// Máy chỉ cân sao theo lệ chung; lời luận sâu hơn để Claude viết (nút "Nhờ Claude luận").
+const TL = (() => {
+const DT_CHU = { M: 'miếu (rất sáng)', V: 'vượng (sáng)', Đ: 'đắc địa (khá sáng)', B: 'bình hòa', H: 'hãm (tối)' };
+const DT_DIEM = { M: 2, V: 1.6, Đ: 1.1, B: 0.2, H: -1.4 };
+// 14 chính tinh: tính chất, khi sáng, khi tối, nghề hợp, cách kiếm tiền, tình duyên, bộ phận cơ thể cần giữ
+const SAO = {
+ 'Tử Vi': { kw: 'đế tinh, sao vua', tinh: 'đàng hoàng, tự trọng, có uy, thích làm chủ', sang: 'có phúc, có quý nhân nâng đỡ, gặp nạn dễ qua, làm việc lớn được người phục', ham: 'vẫn có uy nhưng dễ cô độc, tự cao, thích làm chủ mà thiếu người giúp', nghe: 'quản lý, lãnh đạo, hành chính, làm chủ', tien: 'tiền đến từ địa vị và uy tín, tiêu cũng rộng tay', duyen: 'người phối ngẫu có cá tính mạnh, hai bên cần nhường nhau', benh: 'dạ dày, tỳ vị, tiêu hóa' },
+ 'Thiên Cơ': { kw: 'mưu trí, khéo léo', tinh: 'thông minh, nhanh nhạy, khéo tay, hay suy tính', sang: 'mưu trí giỏi, khéo léo, làm nghề cần chất xám hay tay nghề đều hay', ham: 'nghĩ nhiều, hay lo, dễ đổi ý, làm nhiều nghề mà khó chuyên', nghe: 'kỹ thuật, tham mưu, kế hoạch, cơ khí, nghề cần đầu óc tính toán', tien: 'tiền đến từ tài khéo và mưu tính, lúc lên lúc xuống', duyen: 'người phối ngẫu nhanh nhẹn, khéo, nhưng tính hay thay đổi', benh: 'gan mật, thần kinh, chân tay' },
+ 'Thái Dương': { kw: 'mặt trời, danh tiếng', tinh: 'thẳng thắn, rộng rãi, thích giúp người, trọng danh dự', sang: 'có danh tiếng, được trọng vọng, làm việc công, việc lớn tốt', ham: 'vất vả, làm nhiều được ít, danh hão, hay hao tổn vì người khác', nghe: 'việc công, giáo dục, truyền thông, chính trị, việc cần ra mặt', tien: 'tiền đến từ danh tiếng và việc công, dễ chi vì người khác', duyen: 'người phối ngẫu thẳng thắn, sôi nổi; với phụ nữ là sao chỉ chồng', benh: 'mắt, đầu, huyết áp, tim' },
+ 'Vũ Khúc': { kw: 'tài tinh, tiền bạc', tinh: 'cương quyết, thẳng, giỏi tính toán tiền bạc, ít nói', sang: 'giỏi kiếm và giữ tiền, làm kinh doanh, tài chính tốt', ham: 'cứng nhắc, cô độc, tiền vào ra thất thường, dễ vướng chuyện tiền', nghe: 'tài chính, ngân hàng, kinh doanh, kỹ thuật kim loại, quân sự', tien: 'tiền đến từ làm ăn, tài chính; giỏi quản lý tiền', duyen: 'hôn nhân dễ có khoảng cách, nên lập gia đình muộn một chút', benh: 'phổi, đường hô hấp, răng' },
+ 'Thiên Đồng': { kw: 'phúc tinh, hưởng thụ', tinh: 'hiền hòa, dễ chịu, thích an nhàn, sống tình cảm', sang: 'có phúc, ít tranh đấu mà vẫn có, về già an nhàn', ham: 'thiếu quyết đoán, ngại khó, lúc đầu vất vả, hay đổi việc', nghe: 'dịch vụ, giáo dục, y tế, nghệ thuật, việc nhẹ nhàng', tien: 'tiền vừa đủ, có lúc tự đến, nhưng không nên mạo hiểm', duyen: 'người phối ngẫu hiền, nhưng dễ có chuyện tình cảm lăng nhăng nếu gặp sao đào hoa', benh: 'thận, bàng quang, tai' },
+ 'Liêm Trinh': { kw: 'kỷ luật, đào hoa thứ', tinh: 'nghiêm, có nguyên tắc, nóng, mạnh mẽ', sang: 'liêm chính, có kỷ luật, làm việc pháp luật, quân đội, quản lý tốt', ham: 'nóng nảy, dễ vướng pháp lý, tù tội, thị phi, chuyện tình cảm phức tạp', nghe: 'pháp luật, quân đội, công an, quản lý, kỹ thuật', tien: 'tiền đến từ chức vụ, công việc có quyền', duyen: 'tình cảm mạnh nhưng dễ va chạm', benh: 'máu huyết, tim, bệnh kín' },
+ 'Thiên Phủ': { kw: 'kho tiền, ổn định', tinh: 'chín chắn, thận trọng, biết giữ, ôn hòa', sang: 'giàu có, giữ được của, đời ổn định, được nhiều người tin', ham: 'tính toán nhiều, keo kiệt hoặc giữ không được', nghe: 'quản lý tài sản, kế toán, ngân hàng, hành chính', tien: 'giỏi giữ tiền, tích lũy chắc chắn', duyen: 'hôn nhân ổn định, người phối ngẫu chín chắn', benh: 'dạ dày, tiêu hóa' },
+ 'Thái Âm': { kw: 'mặt trăng, điền sản', tinh: 'dịu dàng, kín đáo, tinh tế, giàu tình cảm', sang: 'có của cải, nhà đất, được người nữ giúp, đời êm ấm', ham: 'đa sầu, hay lo, tiền khó giữ, vất vả về nhà cửa hoặc người nữ trong nhà', nghe: 'bất động sản, tài chính, nghệ thuật, việc kín đáo, chăm sóc', tien: 'tiền tích từ từ, hợp nhà đất', duyen: 'với nam là sao chỉ vợ; người phối ngẫu dịu dàng, nhạy cảm', benh: 'mắt, thận, nội tiết, sinh dục' },
+ 'Tham Lang': { kw: 'ham muốn, giao tế', tinh: 'năng động, giao thiệp rộng, ham muốn nhiều, đa tài', sang: 'giỏi giao tế, làm ăn phát, nhất là sau ba mươi tuổi', ham: 'ham vui, ham lợi, dễ sa vào rượu chè cờ bạc, tình ái', nghe: 'kinh doanh, ngoại giao, quảng cáo, giải trí, ăn uống', tien: 'tiền đến từ giao thiệp, kinh doanh, có lúc phát lớn', duyen: 'đa tình, dễ có chuyện tình cảm ngoài lề', benh: 'gan, thận, sinh dục' },
+ 'Cự Môn': { kw: 'miệng lưỡi, thị phi', tinh: 'nói hay, lý luận giỏi, hay nghi ngờ, thích tranh luận', sang: 'giỏi ăn nói, làm nghề dùng lời nói, luật, giảng dạy thì nổi', ham: 'dễ vướng thị phi, khẩu thiệt, kiện tụng, bị hiểu lầm, nói ra mất lòng', nghe: 'luật sư, giảng dạy, bán hàng, truyền thông, tư vấn, y dược', tien: 'tiền đến từ lời nói và chuyên môn, phải giữ chữ tín', duyen: 'vợ chồng dễ cãi nhau, cần nói năng mềm mỏng', benh: 'miệng, dạ dày, tiêu hóa' },
+ 'Thiên Tướng': { kw: 'ấn tín, che chở', tinh: 'trung hậu, tốt bụng, thích giúp người, ăn mặc đẹp', sang: 'được tin cậy, có chức vụ, hay gặp người giúp, giữ được tiếng', ham: 'hay bị liên lụy vì giúp người, lo việc người hơn việc mình', nghe: 'hành chính, nhân sự, công vụ, dịch vụ, việc cần uy tín', tien: 'tiền đến đều, nhờ uy tín', duyen: 'người phối ngẫu đứng đắn, biết lo', benh: 'da, bàng quang, đường tiểu' },
+ 'Thiên Lương': { kw: 'ấm che, giải nạn', tinh: 'hiền, có lòng, thích che chở người khác, nói có lý', sang: 'gặp nạn có người cứu, sống thọ, làm thầy, làm y, làm việc phúc tốt', ham: 'hay lo chuyện bao đồng, cô độc, dễ phiêu bạt', nghe: 'y tế, giáo dục, pháp lý, bảo hiểm, công tác xã hội', tien: 'tiền không lớn nhưng có lộc, ít khi túng', duyen: 'người phối ngẫu lớn tuổi hơn hoặc chín chắn', benh: 'dạ dày, tim, phong thấp' },
+ 'Thất Sát': { kw: 'tướng tinh, quyết liệt', tinh: 'can đảm, quyết liệt, thích tự lập, nóng', sang: 'dám làm, lập nghiệp bằng sức mình, làm võ hay kinh doanh lớn tốt', ham: 'liều, nóng, đời nhiều sóng gió, dễ tai nạn, thương tích', nghe: 'quân đội, kinh doanh tự lập, kỹ thuật nặng, việc cần quyết đoán', tien: 'tiền đến từng đợt lớn, phải liều mới có', duyen: 'hôn nhân dễ va chạm, nên lấy muộn', benh: 'phổi, ruột, thương tích' },
+ 'Phá Quân': { kw: 'phá cũ lập mới', tinh: 'mạnh mẽ, thích đổi mới, không ngại phá bỏ cái cũ', sang: 'dám làm lớn, phá cũ dựng mới, thay đổi mà thành', ham: 'hao tán, bỏ dở, đời nhiều thay đổi, dễ thương tích', nghe: 'kỹ thuật, xây dựng, sửa chữa, kinh doanh mạo hiểm, việc đổi mới', tien: 'tiền vào nhiều ra nhiều, khó giữ', duyen: 'hôn nhân dễ thay đổi, cần nhẫn nại', benh: 'máu huyết, thận, thương tích' },
+};
+// Phụ tinh: [dấu, sức, lời thường, nhóm]
+const PT = {
+ 'Văn Xương': ['+', 0.6, 'học hành, chữ nghĩa, giấy tờ thuận', 'van'], 'Văn Khúc': ['+', 0.6, 'khéo nói, có tài văn nghệ, giấy tờ thuận', 'van'],
+ 'Tả Phù': ['+', 0.8, 'có người giúp sức', 'phu'], 'Hữu Bật': ['+', 0.8, 'có người giúp sức', 'phu'],
+ 'Thiên Khôi': ['+', 0.8, 'gặp quý nhân (người có địa vị) giúp', 'quy'], 'Thiên Việt': ['+', 0.8, 'gặp quý nhân giúp', 'quy'],
+ 'Lộc Tồn': ['+', 0.9, 'có lộc, biết giữ của', 'loc'], 'Hóa Lộc': ['+', 1, 'có lộc, tiền vào', 'loc'], 'Hóa Quyền': ['+', 0.8, 'có quyền, có tiếng nói', 'hoa'], 'Hóa Khoa': ['+', 0.8, 'có tiếng tốt, gặp nạn được giải', 'hoa'],
+ 'Thiên Mã': ['+', 0.4, 'hay đi lại, năng động, thay đổi', 'ma'],
+ 'Long Trì': ['+', 0.3, 'có tài, được khen', 'nho'], 'Phượng Các': ['+', 0.3, 'có tài, được khen', 'nho'], 'Ân Quang': ['+', 0.4, 'được ơn người', 'nho'], 'Thiên Quý': ['+', 0.4, 'được ơn người', 'nho'],
+ 'Tam Thai': ['+', 0.3, 'có địa vị', 'nho'], 'Bát Tọa': ['+', 0.3, 'có địa vị', 'nho'], 'Thai Phụ': ['+', 0.2, 'được nâng đỡ', 'nho'], 'Phong Cáo': ['+', 0.2, 'được nâng đỡ', 'nho'], 'Quốc Ấn': ['+', 0.3, 'có ấn tín, chức vụ', 'nho'], 'Đường Phù': ['+', 0.2, 'có nhà cửa, xe cộ', 'nho'],
+ 'Thiên Quan': ['+', 0.4, 'có phúc, gặp may', 'duc'], 'Thiên Phúc': ['+', 0.4, 'có phúc, gặp may', 'duc'], 'Thiên Đức': ['+', 0.4, 'phúc đức che chở', 'duc'], 'Nguyệt Đức': ['+', 0.4, 'phúc đức che chở', 'duc'], 'Long Đức': ['+', 0.2, 'phúc đức che chở', 'duc'], 'Phúc Đức': ['+', 0.2, 'phúc đức che chở', 'duc'],
+ 'Thiên Giải': ['+', 0.4, 'gặp nạn có cách giải', 'giai'], 'Địa Giải': ['+', 0.4, 'gặp nạn có cách giải', 'giai'], 'Giải Thần': ['+', 0.4, 'gặp nạn có cách giải', 'giai'],
+ 'Hồng Loan': ['+', 0.3, 'duyên dáng, có hỷ sự', 'dao'], 'Thiên Hỷ': ['+', 0.3, 'có tin vui', 'dao'], 'Đào Hoa': ['+', 0.2, 'có duyên, được người mến', 'dao'],
+ 'Thiên Y': ['+', 0.2, 'có thuốc, có thầy', 'nho'], 'Thiên Trù': ['+', 0.2, 'có ăn có mặc', 'nho'], 'Thiên Tài': ['+', 0.2, 'có tài riêng', 'nho'], 'Thiên Thọ': ['+', 0.2, 'sống thọ', 'nho'], 'Hoa Cái': ['+', 0.2, 'có phong thái, thích nghệ thuật, tôn giáo', 'nho'],
+ 'Thanh Long': ['+', 0.3, 'có tin vui, hỷ sự', 'nho'], 'Hỷ Thần': ['+', 0.2, 'có tin vui', 'nho'], 'Bác Sỹ': ['+', 0.2, 'thông minh, học được', 'nho'], 'Tấu Thư': ['+', 0.2, 'giỏi giấy tờ, lời nói', 'nho'],
+ 'Kình Dương': ['-', 1, 'va chạm, tranh giành, thương tích, mổ xẻ', 'sat'], 'Đà La': ['-', 0.9, 'trì trệ, dây dưa, ngầm hại', 'sat'],
+ 'Hỏa Tinh': ['-', 0.8, 'nóng vội, bất ngờ, bỏng, sốt', 'sat'], 'Linh Tinh': ['-', 0.8, 'bất ngờ, buồn phiền ngầm', 'sat'],
+ 'Địa Không': ['-', 1.1, 'mất mát bất ngờ, hụt hẫng, tiền đi không rõ đường', 'sat'], 'Địa Kiếp': ['-', 1.1, 'trắc trở, tổn thất, tai họa bất ngờ', 'sat'],
+ 'Hóa Kỵ': ['-', 1.1, 'vướng mắc, ghen ghét, hiểu lầm, thị phi', 'ky'],
+ 'Thiên Hình': ['-', 0.5, 'kỷ luật, dao kéo, pháp lý', 'hinh'], 'Thiên Diêu': ['-', 0.3, 'đa tình, mê đắm, ngộ nhận', 'dao2'],
+ 'Thiên Không': ['-', 0.5, 'hư không, tính toán mà hụt', 'hao'], 'Kiếp Sát': ['-', 0.4, 'mất mát, tai ách bất ngờ', 'hao'],
+ 'Đại Hao': ['-', 0.3, 'hao tán, chi nhiều', 'hao'], 'Tiểu Hao': ['-', 0.2, 'hao vặt', 'hao'],
+ 'Thiên Khốc': ['-', 0.3, 'buồn khóc, lo âu', 'buon'], 'Thiên Hư': ['-', 0.3, 'hư hao, buồn', 'buon'],
+ 'Tang Môn': ['-', 0.4, 'buồn, tang chế', 'tang'], 'Bạch Hổ': ['-', 0.4, 'tranh đấu, thương tích, tang', 'tang'], 'Điếu Khách': ['-', 0.2, 'ăn nói hời hợt, buồn', 'tang'],
+ 'Quan Phù': ['-', 0.2, 'giấy tờ, kiện cáo', 'kien'], 'Quan Phủ': ['-', 0.2, 'giấy tờ, kiện cáo', 'kien'], 'Phục Binh': ['-', 0.2, 'bị ngầm hại, tiểu nhân', 'kien'], 'Phi Liêm': ['-', 0.15, 'nhanh, hay bị nói xấu', 'kien'], 'Trực Phù': ['-', 0.15, 'trắc trở nhỏ', 'kien'],
+ 'Cô Thần': ['-', 0.3, 'cô đơn, ít người chia sẻ', 'co'], 'Quả Tú': ['-', 0.3, 'cô đơn, ít người chia sẻ', 'co'],
+ 'Phá Toái': ['-', 0.2, 'đổ vỡ lặt vặt', 'hao'], 'Thiên La': ['-', 0.2, 'bị ràng buộc', 'la'], 'Địa Võng': ['-', 0.2, 'bị ràng buộc', 'la'],
+ 'Thiên Thương': ['-', 0.3, 'hao tổn, buồn', 'la'], 'Thiên Sứ': ['-', 0.3, 'tai ách nhỏ', 'la'],
+};
+const CUNG_Y = {
+ 'Mệnh': 'con người, tính cách, căn bản cả đời', 'Phụ Mẫu': 'cha mẹ, bề trên, giấy tờ', 'Phúc Đức': 'phúc đức dòng họ, tinh thần, tuổi thọ', 'Điền Trạch': 'nhà cửa, đất đai, tài sản lớn',
+ 'Quan Lộc': 'công việc, sự nghiệp, chức vụ', 'Nô Bộc': 'bạn bè, cộng sự, người giúp việc, đối tác', 'Thiên Di': 'ra ngoài, đi xa, xã hội nhìn mình', 'Tật Ách': 'sức khỏe, bệnh tật, tai ách',
+ 'Tài Bạch': 'tiền bạc, cách kiếm và giữ tiền', 'Tử Tức': 'con cái', 'Phu Thê': 'vợ chồng, hôn nhân', 'Huynh Đệ': 'anh chị em',
+};
+const MUC = [[3, 'rất tốt', 'cat'], [1.5, 'tốt', 'kha'], [0, 'trung bình', 'binh'], [-1.5, 'kém', 'tro'], [-99, 'xấu, cần giữ', 'hung']];
+const muc = S => MUC.find(x => S >= x[0]);
+const SINH = { Kim: 'Thủy', Thủy: 'Mộc', Mộc: 'Hỏa', Hỏa: 'Thổ', Thổ: 'Kim' };
+const quanHe = (a, b) => a === b ? 'hòa' : SINH[a] === b ? 'sinh' : SINH[b] === a ? 'được sinh' : ({ Kim: 'Mộc', Mộc: 'Thổ', Thổ: 'Thủy', Thủy: 'Hỏa', Hỏa: 'Kim' })[a] === b ? 'khắc' : 'bị khắc';
+const tamPhuong = p => [p, (p + 4) % 12, (p + 8) % 12, (p + 6) % 12];
+
+function diemCung(r, p, sau) {
+  const cu = r.cung[p], ly = [];
+  let S = 0;
+  const chinh = cu.sao.filter(s => s.chinh);
+  let base = chinh, vcd = false;
+  if (!chinh.length) { vcd = true; base = r.cung[(p + 6) % 12].sao.filter(s => s.chinh); }
+  const w = vcd ? 0.6 : 1;
+  for (const s of base) { const d = DT_DIEM[s.dt] ?? 0; S += d * w * (base.length > 1 ? 0.75 : 1); }
+  if (vcd) { S -= 0.6; ly.push(['-', 'Cung không có chính tinh (vô chính diệu): phải mượn sao cung đối diện, sức yếu hơn', 'Toàn Thư']); }
+  const plus = [], minus = [];
+  for (const s of cu.sao) {
+    const t = PT[s.ten]; if (!t || s.chinh) continue;
+    let v = t[1];
+    if (t[0] === '-' && s.dt && s.dt !== 'H') v *= 0.45; // sát tinh đắc địa bớt hại
+    if (t[0] === '+' && (s.ten === 'Văn Xương' || s.ten === 'Văn Khúc') && s.dt === 'H') v *= 0.4;
+    S += t[0] === '+' ? v : -v;
+    (t[0] === '+' ? plus : minus).push([s.ten, t[2], v, s.dt]);
+  }
+  // tam phương tứ chính: chỉ lấy sao lớn
+  for (const q of tamPhuong(p).slice(1)) for (const s of r.cung[q].sao) {
+    const t = PT[s.ten]; if (!t || !['van', 'phu', 'quy', 'loc', 'hoa', 'sat', 'ky'].includes(t[3])) continue;
+    let v = t[1] * 0.3; if (t[0] === '-' && s.dt && s.dt !== 'H') v *= 0.45;
+    S += t[0] === '+' ? v : -v;
+  }
+  if (cu.tuan || cu.triet) {
+    const ten = [cu.tuan ? 'Tuần' : '', cu.triet ? 'Triệt' : ''].filter(Boolean).join(' và ');
+    if (vcd) { S += 0.8; ly.push(['+', `Có ${ten} án ngữ: cung trống gặp ${ten} lại thành hay, bớt trống trải`, 'Thái Thứ Lang']); }
+    else if (S > 0) { S *= 0.55; ly.push(['-', `Có ${ten} án ngữ: cái tốt bị chặn bớt, ${cu.triet ? 'nặng nhất trước khoảng 30 tuổi' : 'rõ hơn từ trung niên về sau'}`, 'Thái Thứ Lang']); }
+    else { S *= 0.55; ly.push(['+', `Có ${ten} án ngữ: cái xấu cũng bị chặn bớt`, 'Thái Thứ Lang']); }
+  }
+  return { S, chinh, vcd, base, plus, minus, ly };
+}
+const ds = a => [...new Set(a)];
+const HOA_Y = { 'Hóa Lộc': 'thêm hóa Lộc nên có lộc', 'Hóa Quyền': 'thêm hóa Quyền nên có quyền, có tiếng nói', 'Hóa Khoa': 'thêm hóa Khoa nên có tiếng tốt, gặp nạn được giải', 'Hóa Kỵ': 'nhưng hóa Kỵ nên dễ vướng mắc, hiểu lầm' };
+function loiSao(s, chuc) {
+  const d = SAO[s.ten]; if (!d) return '';
+  const sang = s.dt && 'MVĐ'.includes(s.dt), toi = s.dt === 'H';
+  const dau = `${s.ten} ${DT_CHU[s.dt] || ''}`;
+  const hoa = s.hoa ? `; ${HOA_Y[s.hoa]}` : '';
+  let y;
+  if (chuc === 'Mệnh' || chuc === 'Thân') y = `${d.tinh}; ${sang ? d.sang : toi ? d.ham : d.sang + ' (sức vừa)'}`;
+  else if (chuc === 'Quan Lộc') y = `hợp ${d.nghe}; ${sang ? 'đường công việc có sức, dễ lên' : toi ? 'công việc trắc trở, phải bền và chọn đúng nghề' : 'công việc ở mức vừa'}`;
+  else if (chuc === 'Tài Bạch') y = `${d.tien}; ${sang ? 'tiền bạc có nền' : toi ? 'tiền khó giữ, nên chi tiêu chặt' : 'tiền ở mức vừa'}`;
+  else if (chuc === 'Phu Thê') y = `${d.duyen}; ${sang ? 'hôn nhân có chỗ dựa' : toi ? 'hôn nhân phải vun đắp nhiều' : 'hôn nhân ở mức vừa'}`;
+  else if (chuc === 'Tật Ách') y = `cần giữ ${d.benh}; ${sang ? 'sức khỏe nền khá' : toi ? 'sức khỏe hay có vấn đề ở các chỗ trên' : 'sức khỏe ở mức vừa'}`;
+  else y = `người hay việc ở cung này mang nét "${d.kw}" (${d.tinh}); sao ${sang ? 'sáng nên cung này có sức, được nhờ' : toi ? 'tối nên cung này dễ trắc trở' : 'ở mức vừa'}`;
+  return `${dau}: ${y}${hoa}`;
+}
+// Cách cục cổ điển dễ nhận
+function cachCuc(r) {
+  const out = [], mp = r.menh, P = r.P, has = (p, t) => r.cung[p].sao.some(s => s.ten === t), tp = tamPhuong(mp);
+  const giap = (a, b) => (P[a] === (mp + 1) % 12 && P[b] === (mp + 11) % 12) || (P[b] === (mp + 1) % 12 && P[a] === (mp + 11) % 12);
+  const chinhMenh = r.cung[mp].sao.filter(s => s.chinh).map(s => s.ten);
+  if (chinhMenh.includes('Tử Vi') && chinhMenh.includes('Thiên Phủ')) out.push(['+', 'Tử Phủ đồng cung', 'Hai sao lớn nhất cùng ở Mệnh: người có phúc, đời ổn định, dễ giàu sang nếu thêm cát tinh.']);
+  const tpChinh = tp.flatMap(q => r.cung[q].sao.filter(s => s.chinh).map(s => s.ten));
+  if (['Thất Sát', 'Phá Quân', 'Tham Lang'].every(t => tpChinh.includes(t))) out.push(['0', 'Sát Phá Tham', 'Đời nhiều biến động, dám làm dám chịu, hợp tự lập hoặc nghề mạnh; thành bại đều lớn.']);
+  if (['Thiên Cơ', 'Thái Âm', 'Thiên Đồng', 'Thiên Lương'].filter(t => tpChinh.includes(t)).length >= 3) out.push(['+', 'Cơ Nguyệt Đồng Lương', 'Hợp làm việc ổn định, công chức, chuyên môn, tham mưu; không hợp mạo hiểm.']);
+  if (['Tử Vi', 'Thiên Phủ', 'Vũ Khúc', 'Thiên Tướng'].filter(t => tpChinh.includes(t)).length >= 3) out.push(['+', 'Tử Phủ Vũ Tướng', 'Bộ sao quyền quý, hợp quản lý, tài chính, làm lớn.']);
+  if (giap('Tả Phù', 'Hữu Bật')) out.push(['+', 'Tả Hữu giáp Mệnh', 'Hai bên Mệnh có Tả Phù, Hữu Bật: được nhiều người giúp.']);
+  if (giap('Văn Xương', 'Văn Khúc')) out.push(['+', 'Xương Khúc giáp Mệnh', 'Hai bên Mệnh có Văn Xương, Văn Khúc: thông minh, học giỏi, có danh.']);
+  if (giap('Kình Dương', 'Đà La')) out.push(['-', 'Kình Đà giáp Mệnh', 'Mệnh bị Kình Dương, Đà La kẹp hai bên: hay bị chèn ép, làm gì cũng có người cản.']);
+  if (giap('Địa Không', 'Địa Kiếp')) out.push(['-', 'Không Kiếp giáp Mệnh', 'Mệnh bị Địa Không, Địa Kiếp kẹp: dễ gặp chuyện bất ngờ, tiền khó giữ.']);
+  if (tp.includes(P['Thiên Khôi']) && tp.includes(P['Thiên Việt'])) out.push(['+', 'Khôi Việt hội Mệnh', 'Thiên Khôi, Thiên Việt cùng chiếu Mệnh: hay gặp quý nhân, thi cử, xin việc thuận.']);
+  if (tp.includes(P['Lộc Tồn']) && tp.includes(P['Thiên Mã'])) out.push(['+', 'Lộc Mã giao trì', 'Lộc Tồn và Thiên Mã cùng chiếu Mệnh: đi xa, làm ăn xa, buôn bán được lộc.']);
+  if (tp.includes(P['Lộc Tồn']) && tp.includes(r.hoa['Hóa Lộc'].cung)) out.push(['+', 'Song Lộc', 'Hai sao lộc cùng chiếu Mệnh: đường tiền bạc rộng.']);
+  if (['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa'].every(h => tp.includes(r.hoa[h].cung))) out.push(['+', 'Tam Hóa liên châu', 'Lộc, Quyền, Khoa cùng chiếu Mệnh: có tiền, có quyền, có tiếng.']);
+  if (r.hoa['Hóa Kỵ'].cung === mp) out.push(['-', 'Hóa Kỵ thủ Mệnh', 'Hay bị hiểu lầm, vướng mắc, phải cẩn trọng lời nói và giấy tờ.']);
+  if (has(mp, 'Lộc Tồn') && (has(mp, 'Địa Không') || has(mp, 'Địa Kiếp'))) out.push(['-', 'Lộc phùng Không Kiếp', 'Có lộc mà dễ mất; tiền vào phải giữ ngay.']);
+  if (P['Kình Dương'] === 6 && mp === 6) out.push(['0', 'Mã đầu đới kiếm', 'Kình Dương ở Ngọ thủ Mệnh: uy dũng, hợp võ nghiệp; cẩn thận thương tích.']);
+  if (tp.includes(P['Tham Lang']) && (P['Hỏa Tinh'] === P['Tham Lang'] || P['Linh Tinh'] === P['Tham Lang'])) out.push(['+', 'Hỏa Tham / Linh Tham', 'Tham Lang gặp Hỏa hoặc Linh: có lúc phát nhanh, phát lớn.']);
+  if (!r.cung[mp].sao.some(s => s.chinh)) out.push(['0', 'Mệnh vô chính diệu', 'Mệnh không có chính tinh: tính cách dễ chịu ảnh hưởng người khác và hoàn cảnh; gặp Tuần, Triệt hay Không Kiếp lại hay.']);
+  return out;
+}
+const TUOI = (namSinh, namXem) => namXem - namSinh + 1;
+function vanNam(r, namSinh, Y, TV) {
+  const tuoi = TUOI(namSinh, Y), cy = (Y + 6) % 10, zy = (Y + 8) % 12, luu = TV.saoLuu(cy, zy);
+  const th = r.tieuHan(tuoi), dv = r.cung.find(c => tuoi >= c.dv[0] && tuoi <= c.dv[1]);
+  const dth = diemCung(r, th), ddv = dv ? diemCung(r, dv.chi) : null;
+  const ghi = [];
+  let S = dth.S * 0.5 + (ddv ? ddv.S * 0.5 : 0);
+  const at = (t, ps) => ps.includes(luu[t]);
+  if (zy === r.z) { S -= 0.6; ghi.push(['-', 'Năm tuổi (Thái Tuế đóng Mệnh): dễ có thay đổi, thị phi; giữ mình, tránh tranh chấp']); }
+  if (luu['Thái Tuế'] === (r.menh + 6) % 12) { S -= 0.5; ghi.push(['-', 'Thái Tuế xung Mệnh: năm dễ va chạm, thay đổi chỗ làm, chỗ ở']); }
+  if (at('Tang Môn', [r.menh, th]) || at('Bạch Hổ', [r.menh, th])) { S -= 0.6; ghi.push(['-', 'Lưu Tang Môn hoặc Bạch Hổ gặp Mệnh hay hạn: đề phòng tang chế trong họ, ốm đau, va chạm']); }
+  if (at('Kình Dương', [r.menh, th, (r.menh + 7) % 12]) || at('Đà La', [r.menh, th])) { S -= 0.5; ghi.push(['-', 'Lưu Kình Dương hoặc Đà La gặp Mệnh, hạn hay Tật Ách: cẩn thận xe cộ, dao kéo, tranh chấp']); }
+  if (at('Lộc Tồn', [r.menh, th, (r.menh + 4) % 12, (r.menh + 8) % 12])) { S += 0.8; ghi.push(['+', 'Lưu Lộc Tồn vào Mệnh, hạn, Tài hoặc Quan: năm có lộc, tiền vào']); }
+  if (at('Thiên Mã', [r.menh, th])) ghi.push(['0', 'Lưu Thiên Mã gặp Mệnh hay hạn: năm nhiều đi lại, dễ đổi chỗ làm, chỗ ở']);
+  if (at('Thiên Khốc', [r.menh, th]) && at('Thiên Hư', [r.menh, th])) { S -= 0.3; ghi.push(['-', 'Lưu Khốc Hư gặp Mệnh hay hạn: năm hay buồn, lo']); }
+  // Tứ Hóa của năm: chỉ ghi phụ
+  const th4 = TV.TU_HOA[cy], posHoa = t => r.P[t];
+  if ([r.menh, th].includes(posHoa(th4[3]))) { S -= 0.4; ghi.push(['-', `Ghi chú phụ: ${th4[3]} hóa Kỵ năm nay rơi vào Mệnh hay hạn: giữ lời, chặt giấy tờ`]); }
+  if ([r.menh, th].includes(posHoa(th4[0]))) { S += 0.4; ghi.push(['+', `Ghi chú phụ: ${th4[0]} hóa Lộc năm nay rơi vào Mệnh hay hạn: có lộc`]); }
+  return { Y, tuoi, canChi: TV.CAN[cy] + ' ' + TV.CHI[zy], th, dv, S, ghi, luu, mucTh: muc(dth.S) };
+}
+function run(r, TV, namSinh, namXem) {
+  const cung = r.cung.map((c, p) => ({ ...diemCung(r, p), p }));
+  const cc = cachCuc(r);
+  const menhH = r.banMenh.hanh, cucH = r.napMenh.hanh;
+  const qh = quanHe(cucH, menhH);
+  const qhTxt = { 'sinh': 'Cục sinh Mệnh: hoàn cảnh nâng đỡ, làm ít được nhiều', 'được sinh': 'Mệnh sinh Cục: mình phải bỏ sức nuôi hoàn cảnh, vất vả mà có', 'khắc': 'Cục khắc Mệnh: hoàn cảnh hay làm khó mình, phải bền chí', 'bị khắc': 'Mệnh khắc Cục: vất vả nhưng làm chủ được hoàn cảnh', 'hòa': 'Mệnh và Cục cùng hành: thuận, dễ thích nghi' }[qh];
+  const thuanLy = (r.menh % 2 === 0) === r.duong;
+  const van = []; for (let y = namXem; y < namXem + 10; y++) van.push(vanNam(r, namSinh, y, TV));
+  return { cung, cc, qhTxt, thuanLy, van, muc, loiSao, SAO, PT, CUNG_Y, DT_CHU, tamPhuong };
+}
+return { run, muc, loiSao, SAO, PT, CUNG_Y, DT_CHU, tamPhuong, diemCung };
+})();
+
+
 </script>
 <script>
 {
@@ -883,7 +1224,7 @@ let db = null, entries = LS.get('gq-so', []);
 // ---------- điều hướng
 function tab(t) {
   $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
-  $('#v-gieo').hidden = t !== 'gieo'; $('#v-so').hidden = t !== 'so'; $('#v-hd').hidden = t !== 'hd';
+  $('#v-gieo').hidden = t !== 'gieo'; $('#v-tv').hidden = t !== 'tv'; $('#v-so').hidden = t !== 'so'; $('#v-hd').hidden = t !== 'hd';
   if (t === 'so') renderSo();
   scrollTo(0, 0);
 }
@@ -1291,6 +1632,278 @@ function renderSo() {
   $$('#soList li[data-id]').forEach(li => li.onclick = () => { const rec = entries.find(e => e.id === li.dataset.id); if (!rec) return; tab('gieo'); renderResult(rec); step(4); });
 }
 $('#soTim').oninput = renderSo;
+
+// ================= Lá số Tử Vi =================
+const ds = a => [...new Set(a)];
+const TVS = { gt: '', lich: 'duong', gioMode: 'biet', noi: 'vn', cur: null };
+const CANH = TV.CHI.map((c, i) => [i, `Giờ ${c} (${pad((i * 2 + 23) % 24)}–${pad((i * 2 + 1) % 24)}h)`]);
+const BUOI = [['dem', 'Nửa đêm, gần sáng (23–3h)', [0, 1]], ['rang', 'Rạng sáng (3–7h)', [2, 3]], ['sang', 'Buổi sáng (7–11h)', [4, 5]], ['trua', 'Trưa, đầu chiều (11–15h)', [6, 7]], ['chieu', 'Chiều (15–19h)', [8, 9]], ['toi', 'Tối (19–23h)', [10, 11]]];
+const MUC_TV = { cat: 'v-cat', kha: 'v-kha', binh: 'v-binh', tro: 'v-tro', hung: 'v-hung' };
+const MUC_MAU = { cat: '#2f6b45', kha: '#4e6b2f', binh: '#7a6a3a', tro: '#9a5a12', hung: '#8e2318' };
+const LUOI = { 5: [0, 0], 6: [0, 1], 7: [0, 2], 8: [0, 3], 4: [1, 0], 9: [1, 3], 3: [2, 0], 10: [2, 3], 2: [3, 0], 1: [3, 1], 0: [3, 2], 11: [3, 3] };
+function tvRow(sel, items, key, after) {
+  $(sel).innerHTML = items.map(([v, t]) => `<button class="chip" data-v="${v}" aria-pressed="${v === TVS[key]}">${esc(t)}</button>`).join('');
+  $$(sel + ' .chip').forEach(b => b.onclick = () => { TVS[key] = b.dataset.v; $$(sel + ' .chip').forEach(c => c.setAttribute('aria-pressed', c === b)); after && after(); });
+}
+function tvSync() {
+  $('#tvDuong').hidden = TVS.lich !== 'duong'; $('#tvAm').hidden = TVS.lich !== 'am';
+  $('#tvGioBiet').hidden = TVS.gioMode !== 'biet'; $('#tvGioCanh').hidden = TVS.gioMode !== 'canh'; $('#tvGioBuoi').hidden = TVS.gioMode !== 'khong';
+  $('#tvNgoai').hidden = TVS.noi !== 'ngoai';
+  const y = TVS.lich === 'duong' ? +(($('#tvNgay').value || '').slice(0, 4)) : +$('#tvAmY').value;
+  $('#tvMNBox').hidden = !(TVS.noi === 'vn' && y >= 1959 && y <= 1975);
+}
+tvRow('#tvGt', [['nam', 'Nam'], ['nu', 'Nữ']], 'gt');
+tvRow('#tvLich', [['duong', 'Dương lịch'], ['am', 'Âm lịch']], 'lich', tvSync);
+tvRow('#tvGioMode', [['biet', 'Biết giờ phút'], ['canh', 'Biết canh giờ'], ['khong', 'Chỉ biết khoảng, hoặc không rõ']], 'gioMode', tvSync);
+tvRow('#tvNoi', [['vn', 'Việt Nam'], ['ngoai', 'Nước ngoài']], 'noi', tvSync);
+$('#tvCanh').innerHTML = CANH.map(([i, t]) => `<option value="${i}">${t}</option>`).join('');
+$('#tvBuoi').innerHTML = BUOI.map(([v, t]) => `<option value="${v}">${t}</option>`).join('') + '<option value="khongro">Hoàn toàn không rõ</option>';
+$('#tvNgay').oninput = tvSync; $('#tvAmY').oninput = tvSync;
+$('#tvNamXem').value = vnNow().getUTCFullYear();
+tvSync();
+
+// Đọc ô nhập, trả về danh sách lá số (một hoặc vài giờ có thể)
+function tvDoc() {
+  const ten = $('#tvTen').value.trim();
+  if (!ten) throw 'Xin nhập họ tên.';
+  if (!TVS.gt) throw 'Xin chọn giới tính.';
+  const namXem = +$('#tvNamXem').value || vnNow().getUTCFullYear();
+  let gioCands = [], gioTxt = '', hh = null, mi = 0, ghiChu = [];
+  if (TVS.gioMode === 'biet') {
+    const m = /^(\d\d):(\d\d)/.exec($('#tvGio').value); if (!m) throw 'Xin nhập giờ sinh, ví dụ 10:15.';
+    hh = +m[1]; mi = +m[2];
+  } else if (TVS.gioMode === 'canh') gioCands = [+$('#tvCanh').value];
+  else { const b = BUOI.find(x => x[0] === $('#tvBuoi').value); gioCands = b ? b[2] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; }
+  let am, yD = null, moD = null, dD = null;
+  if (TVS.lich === 'duong') {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec($('#tvNgay').value); if (!m) throw 'Xin chọn ngày sinh dương lịch.';
+    [yD, moD, dD] = [+m[1], +m[2], +m[3]];
+    if (yD < 1901 || yD > 2099) throw 'Năm sinh cần trong khoảng 1901 đến 2099.';
+    if (hh !== null) {
+      let lui = 0;
+      if (TVS.noi === 'vn' && !$('#tvMNBox').hidden && $('#tvMN').checked) {
+        const jd = L.jdFromDate(dD, moD, yD);
+        if (jd >= L.jdFromDate(1, 1, 1960) && jd < L.jdFromDate(13, 6, 1975)) { lui = 1; ghiChu.push('Miền Nam từ 1960 đến 13/6/1975 dùng giờ GMT+8, đã lùi 1 giờ cho đúng giờ địa phương.'); }
+      }
+      if (TVS.noi === 'ngoai' && $('#tvDst').checked) { lui += 1; ghiChu.push('Đã lùi 1 giờ vì lúc sinh nơi đó dùng giờ mùa hè.'); }
+      if (lui) { let t = hh * 60 + mi - lui * 60; if (t < 0) { t += 1440; [dD, moD, yD] = L.jdToDate(L.jdFromDate(dD, moD, yD) - 1); } hh = Math.floor(t / 60); mi = t % 60; }
+      const t = L.thoiDiem(yD, moD, dD, hh, mi);
+      am = t.am; gioCands = [t.gio[1]];
+      if (hh >= 23) ghiChu.push('Sinh sau 23 giờ: theo lệ, giờ Tý đã sang ngày hôm sau.');
+      const ranh = (hh % 2 === 1 && mi < 10) || (hh % 2 === 0 && mi >= 50);
+      if (ranh) ghiChu.push('Giờ sinh sát ranh giới hai canh giờ. Nếu giờ ghi trên giấy khai sinh có thể lệch vài phút, nên xem thêm lá số giờ bên cạnh.');
+    } else {
+      // không rõ phút: lấy ngày âm theo ban ngày (giờ Tý muộn có thể sang ngày sau, ghi chú)
+      am = L.thoiDiem(yD, moD, dD, 12, 0).am;
+      if (gioCands.includes(0)) ghiChu.push('Nếu sinh giờ Tý sau 23 giờ đêm thì ngày âm tính sang ngày hôm sau; máy đang lấy ngày theo dương lịch đã nhập.');
+    }
+  } else {
+    const d = +$('#tvAmD').value, m = +$('#tvAmM').value, y = +$('#tvAmY').value;
+    if (!(d >= 1 && d <= 30 && m >= 1 && m <= 12 && y >= 1901 && y <= 2099)) throw 'Xin nhập đủ ngày, tháng, năm âm lịch.';
+    am = [d, m, y, $('#tvNhuan').checked ? 1 : 0];
+    if (hh !== null) gioCands = [Math.floor((hh + 1) / 2) % 12];
+    if (hh !== null && hh >= 23) ghiChu.push('Sinh sau 23 giờ: giờ Tý thuộc ngày hôm sau. Nếu ngày âm đã nhập là ngày trước đó, xin cộng thêm một ngày.');
+  }
+  let [dA, mA, yA, nhuan] = am;
+  let mAn = mA;
+  if (nhuan) { if (dA > 15) mAn = mA % 12 + 1; ghiChu.push(`Sinh tháng ${mA} nhuận: theo Thái Thứ Lang, nửa đầu tháng nhuận tính như tháng ${mA}, từ ngày 16 tính sang tháng sau. Máy tính là tháng ${mAn}.`); }
+  const c = (yA + 6) % 10, z = (yA + 8) % 12;
+  const laSo = gioCands.map(h => ({ h, r: TV.an({ c, z, m: mAn, d: dA, h, nam: TVS.gt === 'nam' }) }));
+  return { ten, gt: TVS.gt, namSinh: yA, namXem, am: [dA, mA, yA, nhuan], duong: yD ? [dD, moD, yD] : null, gio: hh !== null ? `${pad(hh)}:${pad(mi)}` : '', laSo, ghiChu, khongRo: TVS.gioMode === 'khong' && $('#tvBuoi').value === 'khongro' };
+}
+$('#tvLap').onclick = () => {
+  let inp; try { inp = tvDoc(); } catch (e) { $('#tvErr').textContent = e; return; }
+  $('#tvErr').textContent = '';
+  const ppl = LS.get('gq-laso', []).filter(p => p.ten !== inp.ten);
+  ppl.unshift({ ten: inp.ten, gt: inp.gt, lich: TVS.lich, ngay: $('#tvNgay').value, amD: $('#tvAmD').value, amM: $('#tvAmM').value, amY: $('#tvAmY').value, nhuan: $('#tvNhuan').checked, gioMode: TVS.gioMode, gio: $('#tvGio').value, canh: $('#tvCanh').value, buoi: $('#tvBuoi').value, noi: TVS.noi });
+  LS.set('gq-laso', ppl.slice(0, 12));
+  TVS.cur = inp; tvVe(0);
+};
+function tvRecent() {
+  const ppl = LS.get('gq-laso', []);
+  $('#tvRecent').innerHTML = ppl.length ? `<label>Lá số đã lập trên máy này</label><div class="chips">${ppl.map((p, i) => `<button class="chip" data-i="${i}">${esc(p.ten)}</button>`).join('')}</div>` : '';
+  $$('#tvRecent .chip').forEach(b => b.onclick = () => {
+    const p = ppl[b.dataset.i];
+    $('#tvTen').value = p.ten; $('#tvNgay').value = p.ngay || ''; $('#tvAmD').value = p.amD || ''; $('#tvAmM').value = p.amM || ''; $('#tvAmY').value = p.amY || ''; $('#tvNhuan').checked = !!p.nhuan;
+    $('#tvGio').value = p.gio || ''; $('#tvCanh').value = p.canh || 0; $('#tvBuoi').value = p.buoi || 'sang';
+    Object.assign(TVS, { gt: p.gt, lich: p.lich, gioMode: p.gioMode, noi: p.noi || 'vn' });
+    [['#tvGt', 'gt'], ['#tvLich', 'lich'], ['#tvGioMode', 'gioMode'], ['#tvNoi', 'noi']].forEach(([s, k]) => $$(s + ' .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.v === TVS[k])));
+    tvSync(); $('#tvLap').click();
+  });
+}
+tvRecent();
+
+const tvNguoi = inp => xung({ ten: inp.ten, nam: inp.namSinh, gt: inp.gt });
+const capF = s => s.charAt(0).toUpperCase() + s.slice(1);
+const saoTen = s => `${s.ten}${s.dt ? ` (${s.dt})` : ''}`;
+function tvCungLoi(r, a, p) {
+  const cu = r.cung[p], c = a.cung[p], chuc = cu.chuc, o = [];
+  if (c.vcd) o.push(['0', `Cung trống chính tinh, mượn sao ở cung đối diện (${TV.CHI[(p + 6) % 12]}): ${c.base.map(s => s.ten).join(', ') || 'cũng trống'}. Sức của cung yếu hơn bình thường, dễ chịu ảnh hưởng của hoàn cảnh.`, 'Toàn Thư']);
+  for (const s of c.base) o.push([s.hoa === 'Hóa Kỵ' ? '0' : s.dt && 'MVĐ'.includes(s.dt) ? '+' : s.dt === 'H' ? '-' : '0', TL.loiSao(s, chuc) + '.', '']);
+  if (cu.than && chuc !== 'Mệnh') o.push(['0', 'Đây cũng là cung Thân: từ trung niên về sau, việc của cung này nặng ký trong đời.', 'Toàn Thư']);
+  const nhomLoi = (arr, dau) => { const g = {}; for (const [t, y] of arr) (g[y] = g[y] || []).push(t); return Object.entries(g).map(([y, ts]) => [dau, `${ts.join(', ')}: ${y}.`, '']); };
+  o.push(...nhomLoi(c.plus.map(x => [x[0], x[1]]), '+'));
+  o.push(...nhomLoi(c.minus.map(x => [x[0] + (x[3] && x[3] !== 'H' ? ' (đắc địa, bớt hại)' : ''), x[1]]), '-'));
+  o.push(...c.ly);
+  const has = t => cu.sao.some(s => s.ten === t), any = ts => ts.filter(has);
+  const sat = any(['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Hóa Kỵ']);
+  if (chuc === 'Phu Thê') {
+    if (any(['Cô Thần', 'Quả Tú']).length) o.push(['-', 'Có sao cô đơn trong cung vợ chồng: dễ lấy muộn, hoặc sống chung mà vẫn thấy lẻ loi; cần chủ động chia sẻ.', 'Thái Thứ Lang']);
+    if (sat.length) o.push(['-', `Cung vợ chồng gặp ${sat.join(', ')}: hôn nhân dễ va chạm, trắc trở; lấy muộn và biết nhường nhịn thì bền hơn.`, 'Toàn Thư']);
+    if (any(['Đào Hoa', 'Hồng Loan', 'Thiên Diêu']).length) o.push(['0', 'Có sao đào hoa: có duyên, dễ được người để ý; giữ chừng mực để tránh rắc rối tình cảm.', '']);
+    if (cu.tuan || cu.triet) o.push(['-', 'Tuần, Triệt ở cung vợ chồng: duyên đến muộn hoặc lúc đầu trắc trở.', 'Thái Thứ Lang']);
+  }
+  if (chuc === 'Tử Tức' && (cu.tuan || cu.triet)) o.push(['-', 'Tuần, Triệt ở cung con cái: con đến muộn, hoặc ít con, hoặc con lúc nhỏ vất vả.', 'Thái Thứ Lang']);
+  if (chuc === 'Phụ Mẫu' && (any(['Tang Môn', 'Bạch Hổ', 'Thiên Khốc']).length || sat.length)) o.push(['-', 'Cung cha mẹ có sao buồn hay sát tinh: cha mẹ vất vả, nên để ý sức khỏe cha mẹ, nhất là khi vận hạn chạm vào cung này.', '']);
+  if (chuc === 'Nô Bộc' && (has('Hóa Kỵ') || sat.length >= 2)) o.push(['-', 'Cung bạn bè, cộng sự xấu: cẩn thận khi hùn vốn, cho vay, đứng ra bảo lãnh; dễ bị phụ lòng.', 'Toàn Thư']);
+  if (chuc === 'Tài Bạch' && any(['Địa Không', 'Địa Kiếp']).length) o.push(['-', 'Tiền dễ mất bất ngờ: không nên đầu cơ, cờ bạc, cho vay lớn.', 'Toàn Thư']);
+  if (chuc === 'Thiên Di') { if (sat.length) o.push(['-', 'Ra ngoài gặp sát tinh: đi lại cẩn thận xe cộ, tránh tranh cãi nơi đông người.', '']); if (has('Lộc Tồn') || has('Hóa Lộc')) o.push(['+', 'Ra ngoài có lộc: làm ăn xa, giao thiệp rộng thì được.', '']); }
+  if (chuc === 'Tật Ách') {
+    if (any(['Kình Dương', 'Đà La', 'Thiên Hình']).length) o.push(['-', 'Dễ thương tích hoặc phải mổ: cẩn thận dao kéo, máy móc, xe cộ.', 'Thái Thứ Lang']);
+    if (any(['Hỏa Tinh', 'Linh Tinh']).length) o.push(['-', 'Dễ sốt, viêm, nóng trong, bỏng.', '']);
+    if (any(['Địa Không', 'Địa Kiếp']).length) o.push(['-', 'Bệnh hay đến bất ngờ; nên khám định kỳ.', '']);
+    if (any(['Thiên Giải', 'Địa Giải', 'Giải Thần', 'Hóa Khoa', 'Thiên Y']).length) o.push(['+', 'Có sao giải: có bệnh thì gặp thầy gặp thuốc.', '']);
+  }
+  return o;
+}
+function tvTomTat(inp, r, a) {
+  const o = [], C = p => a.cung[p], cu = ch => r.cung.find(c => c.chuc === ch), mc = p => TL.muc(C(p).S);
+  const menh = r.cung[r.menh], ms = C(r.menh).base;
+  const X = tvNguoi(inp);
+  o.push(`${capF(X)} tuổi ${TV.CAN[r.c]} ${TV.CHI[r.z]}, mệnh ${r.banMenh.ten}, ${r.cucTen}. Mệnh đóng ở ${TV.CHI[r.menh]}${C(r.menh).vcd ? ' (cung trống, mượn sao đối diện)' : ''} có ${ms.map(s => `${s.ten} ${TL.DT_CHU[s.dt] || ''}`).join(', ') || 'không chính tinh'}: ${ms.map(s => TL.SAO[s.ten].tinh).join('; ')}. Cung Mệnh ở mức ${mc(r.menh)[1]}.`);
+  const tc = r.cung[r.than];
+  o.push(r.than === r.menh ? 'Mệnh và Thân cùng một cung: tính cách giữ nguyên từ trẻ đến già, đời mình phần lớn do mình tự quyết.' : `Thân cư ${tc.chuc}: từ trung niên về sau, chuyện ${TL.CUNG_Y[tc.chuc]} là trục chính của đời.`);
+  const xep = a.cung.filter(c => c.p !== r.menh).slice().sort((x, y) => y.S - x.S);
+  o.push(`Cung mạnh nhất: ${xep.slice(0, 2).map(c => `${r.cung[c.p].chuc} (${TL.CUNG_Y[r.cung[c.p].chuc]})`).join(' và ')}. Cung cần giữ nhất: ${xep.slice(-2).reverse().map(c => `${r.cung[c.p].chuc} (${TL.CUNG_Y[r.cung[c.p].chuc]})`).join(' và ')}.`);
+  const ql = cu('Quan Lộc'), tb = cu('Tài Bạch');
+  const ngheSao = ds(ms.concat(C(ql.chi).base).map(s => TL.SAO[s.ten].nghe));
+  o.push(`Công việc (mức ${mc(ql.chi)[1]}): hợp ${ngheSao.slice(0, 2).join('; hoặc ')}.`);
+  o.push(`Tiền bạc (mức ${mc(tb.chi)[1]}): ${ds(C(tb.chi).base.map(s => TL.SAO[s.ten].tien)).join('; ') || 'tiền theo sức làm'}.`);
+  const pt = cu('Phu Thê'), tt = cu('Tử Tức'), pm = cu('Phụ Mẫu');
+  o.push(`Gia đạo: vợ chồng mức ${mc(pt.chi)[1]}, con cái mức ${mc(tt.chi)[1]}, cha mẹ mức ${mc(pm.chi)[1]}.`);
+  const ta = cu('Tật Ách'), bp = ds(C(ta.chi).base.concat(ms).map(s => TL.SAO[s.ten].benh));
+  const satMenh = r.cung[r.menh].sao.filter(s => ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp', 'Thiên Hình'].includes(s.ten)).map(s => s.ten);
+  o.push(`Sức khỏe (cung Tật Ách mức ${mc(ta.chi)[1]}): nên giữ ${bp.slice(0, 3).join('; ')}${satMenh.length ? `. Mệnh có ${satMenh.join(', ')}: cẩn thận va chạm, xe cộ, dao kéo` : ''}.`);
+  const v0 = a.van[0];
+  o.push(v0.dv ? `Vận hiện tại (${v0.tuoi} tuổi âm): đại vận ${v0.dv.dv[0]}–${v0.dv.dv[1]} tuổi ở cung ${v0.dv.chuc}, mức ${TL.muc(a.cung[v0.dv.chi].S)[1]}. Năm ${v0.Y} (${v0.canChi}) tiểu hạn ở cung ${r.cung[v0.th].chuc}, nhìn chung ${TL.muc(v0.S)[1]}.` : `Chưa vào đại vận đầu (bắt đầu từ ${r.cuc} tuổi âm); lúc nhỏ xem theo cung Mệnh.`);
+  return o;
+}
+function tvLuoi(r, a, namXem) {
+  const tuoi = namXem - TVS.cur.namSinh + 1, th = r.tieuHan(tuoi);
+  const cells = r.cung.map(cu => {
+    const [row, col] = LUOI[cu.chi], m = TL.muc(a.cung[cu.chi].S);
+    const chinh = cu.sao.filter(s => s.chinh), phu = cu.sao.filter(s => !s.chinh && !s.ten.startsWith('Hóa ') && TL.PT[s.ten]);
+    const tot = phu.filter(s => TL.PT[s.ten][0] === '+'), xau = phu.filter(s => TL.PT[s.ten][0] === '-');
+    const hoa = cu.sao.filter(s => s.ten.startsWith('Hóa ')).map(s => s.ten.replace('Hóa ', ''));
+    return `<button class="tvc" style="grid-row:${row + 1};grid-column:${col + 1}" data-p="${cu.chi}">
+      <span class="tvh"><b>${esc(cu.chuc)}</b>${cu.than ? ' <i>Thân</i>' : ''}<span>${TV.CAN[cu.can]} ${TV.CHI[cu.chi]}</span></span>
+      <span class="tvm" style="background:${MUC_MAU[m[2]]}"></span>
+      ${chinh.map(s => `<span class="tvs">${esc(s.ten)}${s.dt ? ` <small>${s.dt}</small>` : ''}${s.hoa ? ` <em>${s.hoa.replace('Hóa ', '')}</em>` : ''}</span>`).join('') || '<span class="tvs tvv">(vô chính diệu)</span>'}
+      ${hoa.filter(h => !chinh.some(s => s.hoa === 'Hóa ' + h)).map(h => `<span class="tvg">Hóa ${h}</span>`).join('')}
+      <span class="tvp">${tot.map(s => esc(s.ten)).join(' · ')}</span>
+      <span class="tvx">${xau.map(s => esc(s.ten)).join(' · ')}</span>
+      <span class="tvf">${cu.dv[0]}–${cu.dv[1]} · ${esc(cu.trangSinh)}${cu.tuan ? ' · Tuần' : ''}${cu.triet ? ' · Triệt' : ''}${cu.chi === th ? ' · <b>hạn ' + namXem + '</b>' : ''}</span>
+    </button>`;
+  }).join('');
+  const inp = TVS.cur;
+  const center = `<div class="tvctr"><b>${esc(inp.ten)}</b><span>${inp.gt === 'nam' ? 'Nam' : 'Nữ'} · ${esc(r.amDuongTen)}</span>
+    ${inp.duong ? `<span>Dương lịch ${pad(inp.duong[0])}/${pad(inp.duong[1])}/${inp.duong[2]}${inp.gio ? ' ' + inp.gio : ''}</span>` : ''}
+    <span>Âm lịch ${inp.am[0]}/${inp.am[1]}${inp.am[3] ? ' nhuận' : ''} năm ${TV.CAN[r.c]} ${TV.CHI[r.z]}, giờ ${TV.CHI[r.h]}</span>
+    <span>Bản mệnh: ${esc(r.banMenh.ten)}</span><span>Cục: ${esc(r.cucTen)}</span>
+    <span>Mệnh chủ ${esc(r.menhChu)} · Thân chủ ${esc(r.thanChu)}</span>
+    <span>Tuần ${r.tuan.map(p => TV.CHI[p]).join('–')} · Triệt ${r.triet.map(p => TV.CHI[p]).join('–')}</span></div>`;
+  return `<div class="tvg4">${cells}${center}</div>`;
+}
+function tvVe(idx) {
+  const inp = TVS.cur, { r, h } = inp.laSo[idx], a = TL.run(r, TV, inp.namSinh, inp.namXem);
+  inp.idx = idx; inp.a = a; inp.r = r;
+  const tt = tvTomTat(inp, r, a), mMenh = TL.muc(a.cung[r.menh].S);
+  const out = $('#tvOut');
+  const doiGio = inp.laSo.length > 1 ? `<div class="card"><p class="hint" style="margin-top:0">${inp.khongRo ? 'Không rõ giờ sinh: Mệnh, Thân và các cung phụ thuộc vào giờ, nên dưới đây có 12 lá số. Hãy hỏi người nhà hoặc xem giấy khai sinh; cũng có thể đọc thử phần tính cách của từng giờ, giờ nào giống người thật nhất thì giữ giờ đó.' : 'Chỉ biết khoảng giờ: có vài giờ có thể. Đọc phần tính cách của từng giờ, giờ nào giống người thật nhất thì giữ giờ đó.'}</p><div class="chips">${inp.laSo.map((x, i) => `<button class="chip" data-i="${i}" aria-pressed="${i === idx}">Giờ ${TV.CHI[x.h]}</button>`).join('')}</div></div>` : '';
+  const ke = inp.laSo.length === 1 && inp.ghiChu.some(g => g.includes('ranh giới')) ? `<button class="btn ghost" id="tvKe">Xem thử lá số giờ bên cạnh</button>` : '';
+  const kq = (arr) => `<ul class="why">${arr.map(liHtml).join('')}</ul>`;
+  const cungThuTu = [0, 8, 4, 6, 10, 9, 1, 7, 3, 2, 5, 11].map(i => r.cung.find(c => c.chuc === TV.CUNG[i]));
+  const van = a.van;
+  out.innerHTML = `
+  ${doiGio}
+  <div class="verdict ${MUC_TV[mMenh[2]]}"><small>Lá số Tử Vi · ${esc(inp.ten)}</small><strong>Tóm tắt</strong>
+    <div>${tt.map(t => `<p style="margin:6px 0">${esc(t)}</p>`).join('')}</div></div>
+  ${inp.ghiChu.length ? `<div class="card"><h3 style="margin-top:0">Ghi chú về ngày giờ</h3>${kq(inp.ghiChu.map(g => ['0', g]))}${ke}</div>` : ''}
+  <div class="card"><h2>Lá số</h2><p class="hint">Chạm vào một cung để đọc lời luận. Vạch màu dưới tên cung: xanh là tốt, nâu là trung bình, đỏ là cần giữ. Chữ nhỏ cạnh sao: M miếu, V vượng, Đ đắc, B bình, H hãm.</p>${tvLuoi(r, a, inp.namXem)}</div>
+  <div class="card"><h2>Gốc lá số</h2>${kq([
+    ['0', `${r.amDuongTen}: ${r.thuan === 1 ? 'đại vận đi thuận' : 'đại vận đi nghịch'}. ${a.thuanLy ? 'Âm dương thuận lý (tuổi và cung Mệnh cùng âm hay cùng dương): làm gì cũng dễ xuôi hơn.' : 'Âm dương nghịch lý (tuổi và cung Mệnh khác âm dương): hay phải đi đường vòng, bền chí thì vẫn thành.'}`, 'Toàn Thư'],
+    ['0', `Bản mệnh ${r.banMenh.ten}, cục ${r.cucTen}. ${a.qhTxt}.`, 'Thái Thứ Lang'],
+    ...a.cc.map(c => [c[0], `${c[1]}: ${c[2]}`, 'cách cục']),
+  ])}</div>
+  <div class="card"><h2>Mười hai cung</h2>
+    ${cungThuTu.map(cu => { const c = a.cung[cu.chi], m = TL.muc(c.S); return `<details id="tvd${cu.chi}"><summary>${esc(cu.chuc)}${cu.than ? ' (Thân cư)' : ''} · ${TV.CHI[cu.chi]} <span class="badge" style="background:${MUC_MAU[m[2]]}">${m[1]}</span></summary>
+      <p class="meta">${esc(capF(TL.CUNG_Y[cu.chuc]))}. Sao trong cung: ${cu.sao.filter(s => !s.ten.startsWith('Hóa ')).map(s => esc(saoTen(s)) + (s.hoa ? ' ' + s.hoa : '')).join(', ')}.</p>${kq(tvCungLoi(r, a, cu.chi))}</details>`; }).join('')}
+  </div>
+  <div class="card"><h2>Vận hạn mười năm tới</h2>
+    <p class="hint">Đại vận là mười năm, tiểu hạn là từng năm. Máy cân cung hạn, đại vận và các sao lưu cổ điển (Thái Tuế, Tang Môn, Bạch Hổ, Lộc Tồn, Kình Dương, Đà La, Thiên Mã). Tứ Hóa của năm chỉ ghi phụ. Không dùng Tứ Hóa theo can đại vận, phi tinh, sao hạn Cửu Diệu.</p>
+    ${van.map(v => { const m = TL.muc(v.S); return `<details${v === van[0] ? ' open' : ''}><summary>${v.Y} · ${v.canChi} · ${v.tuoi} tuổi <span class="badge" style="background:${MUC_MAU[m[2]]}">${m[1]}</span></summary>
+      <p class="meta">Tiểu hạn ở cung ${esc(r.cung[v.th].chuc)} (${TV.CHI[v.th]}), mức ${TL.muc(a.cung[v.th].S)[1]}. ${v.dv ? `Đại vận ${v.dv.dv[0]}–${v.dv.dv[1]} ở cung ${esc(v.dv.chuc)}, mức ${TL.muc(a.cung[v.dv.chi].S)[1]}.` : 'Chưa vào đại vận.'}</p>
+      ${v.ghi.length ? kq(v.ghi) : '<p>Không có sao lưu lớn chạm vào Mệnh hay cung hạn.</p>'}</details>`; }).join('')}
+  </div>
+  <div class="card"><h2>Luận chi tiết</h2>
+    <p>Phần trên là máy cân theo lệ chung. Để có bài luận liền mạch, sâu hơn, đọc từng cung trong thế tương quan với nhau:</p>
+    <button class="btn" id="tvAiBtn" hidden>Nhờ Claude luận lá số này</button>
+    <button class="btn ghost" id="tvAiCopy">Chép lá số để nhờ AI luận</button>
+    <p class="hint" id="tvAiNote"></p><div class="ai" id="tvAiOut"></div>
+  </div>
+  <div class="btns"><button class="btn ghost" id="tvCp">Chép lá số</button><button class="btn ghost" id="tvMoi">Lập lá số khác</button></div>`;
+  $$('#tvOut .chips .chip').forEach(b => b.onclick = () => tvVe(+b.dataset.i));
+  $$('#tvOut .tvc').forEach(b => b.onclick = () => { const d = $('#tvd' + b.dataset.p); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const k = $('#tvKe'); if (k) k.onclick = () => { const h2 = (r.h + ((/:(\d\d)$/.exec(inp.gio) || [0, 0])[1] < 30 ? -1 : 1) + 12) % 12; inp.laSo.push({ h: h2, r: TV.an({ c: r.c, z: r.z, m: r.m, d: r.d, h: h2, nam: r.nam }) }); inp.khongRo = false; tvVe(inp.laSo.length - 1); };
+  $('#tvCp').onclick = () => navigator.clipboard.writeText(tt.join('\n') + '\n\n' + tvText(inp, r, a)).then(() => toast('Đã chép lá số.'), () => toast('Máy không cho chép.'));
+  $('#tvMoi').onclick = () => { out.innerHTML = ''; scrollTo(0, 0); $('#tvTen').focus(); };
+  $('#tvAiCopy').onclick = () => navigator.clipboard.writeText(tvPrompt(inp, r, a)).then(() => toast('Đã chép. Dán vào Claude, ChatGPT hay Gemini để được luận chi tiết.'), () => toast('Máy không cho chép.'));
+  if (sample) { $('#tvAiBtn').hidden = false; $('#tvAiCopy').hidden = true; $('#tvAiBtn').onclick = () => tvAI(inp, r, a); }
+  tvRecent();
+  out.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function tvText(inp, r, a) {
+  const o = [];
+  o.push(`Họ tên: ${inp.ten}. Giới tính: ${inp.gt === 'nam' ? 'nam' : 'nữ'}. ${inp.duong ? `Dương lịch ${pad(inp.duong[0])}/${pad(inp.duong[1])}/${inp.duong[2]}${inp.gio ? ' lúc ' + inp.gio + ' (giờ địa phương)' : ''}. ` : ''}Âm lịch ngày ${inp.am[0]} tháng ${inp.am[1]}${inp.am[3] ? ' nhuận' : ''} năm ${TV.CAN[r.c]} ${TV.CHI[r.z]} (${inp.namSinh}), giờ ${TV.CHI[r.h]}.`);
+  o.push(`${r.amDuongTen}. Bản mệnh ${r.banMenh.ten}. ${r.cucTen}. ${a.qhTxt}. ${a.thuanLy ? 'Âm dương thuận lý' : 'Âm dương nghịch lý'}. Mệnh ở ${TV.CHI[r.menh]}, Thân ở ${TV.CHI[r.than]} (Thân cư ${r.cung[r.than].chuc}). Mệnh chủ ${r.menhChu}, Thân chủ ${r.thanChu}. Tuần ${r.tuan.map(p => TV.CHI[p]).join('–')}, Triệt ${r.triet.map(p => TV.CHI[p]).join('–')}.`);
+  o.push('Tứ Hóa năm sinh: ' + Object.entries(r.hoa).map(([k, v]) => `${v.sao} ${k} (${TV.CHI[v.cung]})`).join(', ') + '.');
+  if (inp.ghiChu.length) o.push('Ghi chú ngày giờ: ' + inp.ghiChu.join(' '));
+  o.push('Mười hai cung (độ sáng M miếu, V vượng, Đ đắc, B bình, H hãm):');
+  for (const cu of r.cung.slice().sort((x, y) => ((x.chi - r.menh + 12) % 12) - ((y.chi - r.menh + 12) % 12))) {
+    const c = a.cung[cu.chi];
+    o.push(`- ${cu.chuc}${cu.than ? ' (Thân cư)' : ''} tại ${TV.CAN[cu.can]} ${TV.CHI[cu.chi]}, đại vận ${cu.dv[0]}–${cu.dv[1]}, ${cu.trangSinh}${cu.tuan ? ', Tuần' : ''}${cu.triet ? ', Triệt' : ''}: chính tinh ${cu.sao.filter(s => s.chinh).map(s => saoTen(s) + (s.hoa ? ' ' + s.hoa : '')).join(', ') || 'không (vô chính diệu)'}; phụ tinh ${cu.sao.filter(s => !s.chinh && !s.ten.startsWith('Hóa ')).map(saoTen).join(', ')}${cu.sao.filter(s => s.ten.startsWith('Hóa ') && !cu.sao.some(x => x.hoa === s.ten)).map(s => ', ' + s.ten).join('')}. Máy cân: ${TL.muc(c.S)[1]} (${c.S.toFixed(1)}).`);
+  }
+  if (a.cc.length) o.push('Cách cục máy nhận ra: ' + a.cc.map(c => c[1]).join(', ') + '.');
+  o.push(`Năm đang xem ${inp.namXem}: ` + a.van.slice(0, 3).map(v => `${v.Y} ${v.canChi}, ${v.tuoi} tuổi, tiểu hạn ${r.cung[v.th].chuc} (${TV.CHI[v.th]}), đại vận ${v.dv ? v.dv.chuc : 'chưa vào'}, sao lưu: Thái Tuế ${TV.CHI[v.luu['Thái Tuế']]}, Tang Môn ${TV.CHI[v.luu['Tang Môn']]}, Bạch Hổ ${TV.CHI[v.luu['Bạch Hổ']]}, Lộc Tồn ${TV.CHI[v.luu['Lộc Tồn']]}, Kình Dương ${TV.CHI[v.luu['Kình Dương']]}, Đà La ${TV.CHI[v.luu['Đà La']]}, Thiên Mã ${TV.CHI[v.luu['Thiên Mã']]}`).join('; ') + '.');
+  return o.join('\n');
+}
+function tvPrompt(inp, r, a) {
+  return `Bạn là thầy Tử Vi theo phái chính tông: Tử Vi Đẩu Số Toàn Thư, các phú cổ (Cốt Tủy Phú, Thái Vi Phú, Nữ Mệnh Cốt Tủy Phú) và sách Thái Thứ Lang. Luận "không đen không trắng": nói cả tốt lẫn xấu, có căn cứ.
+Hãy luận lá số dưới đây. Yêu cầu:
+- Gọi người được xem là "${tvNguoi(inp)}". Viết tiếng Việt đời thường, dễ hiểu, không hàn lâm. Gặp thuật ngữ (miếu, hãm, tam phương tứ chính, Tuần, Triệt…) thì giải thích ngay bằng một câu thường.
+- Kết luận trước. Chi tiết nhưng gọn, khoảng 900–1.400 chữ.
+- Các mục, mỗi mục mở bằng dòng "## Tên mục": Kết luận; Con người và tính cách (Mệnh, Thân, tam phương tứ chính); Công việc và tiền bạc; Gia đạo (cha mẹ, vợ chồng, con cái, anh em, nhà cửa); Sức khỏe, tai nạn, tai ách; Vận hạn (đại vận hiện tại và năm ${inp.namXem}, ${inp.namXem + 1}); Lời khuyên.
+- Xét sao theo độ sáng, theo tam phương tứ chính, theo Tuần Triệt; dẫn ý phú cổ khi có (nói rõ là ý của câu phú nào).
+- KHÔNG dùng: Khâm Thiên Tứ Hóa, phi tinh, Lai nhân cung, Tứ Hóa theo can đại vận, sao hạn Cửu Diệu. Tứ Hóa của năm xem chỉ là ghi chú phụ.
+- Phần "máy cân" chỉ là đếm sơ bộ; nếu theo sách thấy khác thì nói rõ và giải thích.
+- Không dùng bảng. Không chào hỏi.
+
+LÁ SỐ:
+${tvText(inp, r, a)}`;
+}
+let tvBusy = null;
+async function tvAI(inp, r, a) {
+  if (!sample || tvBusy) return;
+  const out = $('#tvAiOut'), btn = $('#tvAiBtn'), note = $('#tvAiNote');
+  tvBusy = new AbortController(); btn.disabled = true; note.textContent = 'Claude đang đọc lá số, mất khoảng một phút…'; out.innerHTML = '<p class="meta">Đang luận…</p>';
+  try {
+    const res = await sample(tvPrompt(inp, r, a), { modelTier: 'complex', signal: tvBusy.signal, cache: false, onText: ({ text }) => { out.innerHTML = mdLite(text); } });
+    out.innerHTML = mdLite(res.text); note.textContent = ''; btn.textContent = 'Luận lại';
+  } catch (e) {
+    note.textContent = e && e.code === 'not_granted' ? 'Chưa được phép hỏi Claude từ trang này.' : e && e.code === 'rate_limited' ? 'Claude đang bận, xin thử lại sau ít phút.' : 'Chưa luận được, xin thử lại.';
+  } finally { btn.disabled = false; tvBusy = null; }
+}
+
 // ---------- khởi động
 renderRecent(); renderBuild(); viecHint();
 (async () => {
