@@ -108,6 +108,13 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
 .log li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
 .log .q{font-weight:600;margin:2px 0}
 .ngay-ev{border-left:3px solid var(--line);padding:6px 0 6px 12px;margin:10px 0}.ngay-ev.p{border-color:var(--ok)}.ngay-ev.n{border-color:var(--red)}.ngay-ev b{display:block}.ngay-ev small{color:var(--mute);font-size:12.5px}
+.lr-dem{margin:0;color:var(--red);font-weight:600;font-size:14.5px;outline:none}.lr-hoi{font-size:20px;font-weight:600;line-height:1.4;margin:4px 0 6px}
+.lr-chon{display:grid;gap:8px;margin-top:14px}
+.lr-o{display:block;width:100%;text-align:left;min-height:52px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit;font-size:16px;cursor:pointer}
+.lr-o b{display:block;font-weight:600}.lr-o span{display:block;font-size:14px;line-height:1.45;color:var(--mute);margin-top:2px}
+.lr-o[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.lr-o[aria-pressed=true] span{color:inherit;opacity:.85}
+.lr-que{margin-top:10px;font-size:14px;color:var(--mute)}.lr-que summary{cursor:pointer;padding:6px 0}
+.lr-bo{display:block;width:100%;min-height:44px;margin-top:8px;border:0;background:none;color:var(--mute);font-family:inherit;font-size:15px;text-decoration:underline;cursor:pointer}
 .moc{border-bottom:1px dashed var(--line);padding:8px 0}.moc .chips{margin-top:6px}.moc .chip{min-height:34px;padding:5px 11px;font-size:14px}
 .badge{display:inline-block;font-size:12.5px;border-radius:6px;padding:1px 8px;color:#fff;vertical-align:1px}
 .empty{color:var(--mute);text-align:center;padding:30px 0}
@@ -269,7 +276,7 @@ ol.howto{padding-left:20px}ol.howto li{margin-bottom:10px}
       <li><b>Chọn hỏi cho ai, nhóm việc, rồi việc cụ thể.</b> Một quẻ một việc. Lựa chọn này giúp máy chọn hào đại diện (gọi là "dụng thần"): hỏi tiền thì xem hào tiền bạc, hỏi giấy tờ thì xem hào giấy tờ, hỏi cho cha mẹ thì xem hào cha mẹ.</li>
       <li><b>Viết câu hỏi, kể vài câu hoàn cảnh</b> (không bắt buộc), chọn khoảng thời gian muốn biết và điều mong biết nhất. Máy sẽ trả lời thẳng vào điều đó và chỉ đưa mốc ngày trong khoảng đã chọn.</li>
       <li><b>Gieo sáu lần.</b> Mỗi lần ba đồng xu. Ba mặt trơn là hào dương động (○), ba mặt chữ là hào âm động (×). Hào động là chỗ việc đang chuyển, sinh ra quẻ biến (kết cục).</li>
-      <li><b>Trả lời vài câu làm rõ</b> (nếu app hỏi). Một dấu hiệu trong quẻ thường có nhiều nghĩa, ví dụ hào giấy tờ có thể là hợp đồng, nhà xe hay cha mẹ. Khi hoàn cảnh chưa đủ để chọn, app hỏi thêm thường 3–4 câu (nhiều nhất 9), có sẵn lựa chọn để chạm. Không chắc thì chọn "Không rõ": app luận cả các hướng và chỉ ra dấu hiệu để biết hướng nào đúng. Quẻ đã gieo giữ nguyên, không gieo lại.</li>
+      <li><b>Trả lời vài câu hỏi thêm</b> (nếu app hỏi). Một dấu hiệu trong quẻ thường có nhiều nghĩa, nên app hỏi về chuyện thật đang diễn ra để chọn đúng nghĩa. Mỗi lần một câu, thường 1 đến 4 câu, có ví dụ cho từng lựa chọn. Chọn điều gần nhất; không chắc thì bấm "Tôi không chắc", app sẽ nói cả các khả năng và chỉ cách nhận ra. Quẻ đã gieo giữ nguyên.</li>
       <li><b>Đọc kết quả từ trên xuống:</b> kết luận, rồi lý do, rồi ngày có thể ứng, rồi lời Kinh Dịch. Bảng Lục Hào đầy đủ để ở cuối cho người xem kỹ.</li>
       <li><b>Muốn lời giải dài hơn</b> thì bấm "Chép quẻ để nhờ AI luận", rồi mở ứng dụng AI bạn dùng, dán vào ô nhập và gửi. Ngay dưới nút có lối "Hoặc lưu thành file" nếu muốn đính kèm.</li>
       <li><b>Lưu lại:</b> bấm "Xuất file Word" hoặc "Xuất file PDF" ở cuối kết quả. File theo mẫu văn bản chuẩn (bìa, đề mục đánh số, bảng, chân trang "Trang X / Y"). Cả Word lẫn PDF đều do app tự tạo ngay trên máy, giữ nguyên bảng và lá số 12 cung. Trên điện thoại, app mở bảng chia sẻ để lưu vào Tệp, Zalo hay email.</li>
@@ -1023,37 +1030,42 @@ function tacDen(QH, y, the) {
 }
 const sucTxt = (a, y) => a.luc(y) ? (y.k.coKhi ? 'rõ, có lực' : 'có nhưng không lớn') : 'nhẹ';
 const LT_HOI = {
-  'Phụ Mẫu': { hoi: 'Hào giấy tờ, nhà cửa, cha mẹ (Phụ Mẫu) đang chuyển động. Lúc này điều nào đang thật sự diễn ra?',
-    chon: [['giay-to', 'Có giấy tờ, hợp đồng, hồ sơ, tin nhắn đang chờ', 'giấy tờ, hợp đồng, hồ sơ, tin tức', /giấy|hợp đồng|hồ sơ|ký|thủ tục|văn bản|chứng từ|bằng|sổ đỏ/i],
-      ['nha-xe', 'Có việc nhà cửa, xe cộ, sửa sang', 'nhà cửa, xe cộ, sửa sang', /nhà|xe|sửa|chuyển nhà|căn hộ|đất/i],
-      ['cha-me', 'Cha mẹ, người lớn trong nhà đang có chuyện', 'cha mẹ, người lớn trong nhà', /bố|cha|mẹ|má|ba |ông|bà nội|bà ngoại|người lớn/i],
-      ['khong', 'Không có chuyện nào như vậy', 'tin tức, lời nhắn, việc vất vả lo toan']],
+  'Phụ Mẫu': { hoi: '{luc} {ai} có đang bận tâm chuyện nào dưới đây không?',
+    viSao: 'Quẻ có một dấu hiệu chung cho cả giấy tờ, nhà cửa lẫn cha mẹ. Biết đúng chuyện nào thì app mới nói trúng.',
+    chon: [['giay-to', 'Giấy tờ, hợp đồng, thủ tục', 'Đang chờ ký, chờ duyệt, nộp hồ sơ, hoặc chờ một tin nhắn, thông báo quan trọng', 'giấy tờ, hợp đồng, hồ sơ, tin tức', /giấy|hợp đồng|hồ sơ|ký|thủ tục|văn bản|chứng từ|bằng|sổ đỏ/i],
+      ['nha-xe', 'Nhà cửa, xe cộ', 'Thuê, mua, sửa nhà, chuyển chỗ ở; xe hỏng, mua bán xe', 'nhà cửa, xe cộ, sửa sang', /nhà|xe|sửa|chuyển nhà|căn hộ|đất/i],
+      ['cha-me', 'Cha mẹ, người lớn trong nhà', 'Người lớn đang mệt, cần đưa đi khám, hoặc có việc nhờ', 'cha mẹ, người lớn trong nhà', /bố|cha|mẹ|má|ba |ông|bà nội|bà ngoại|người lớn/i],
+      ['khong', 'Không có chuyện nào kể trên', '', 'tin tức, lời nhắn, việc vất vả lo toan']],
     phanBiet: 'Có giấy tờ, tin nhắn chính thức gửi đến là hướng giấy tờ; người lớn trong nhà than mệt hay gọi nhờ việc là hướng cha mẹ; phải sửa, lo nhà hay xe là hướng nhà xe' },
-  'Quan Quỷ': { hoi: 'Hào áp lực (Quan Quỷ) đang chuyển động. Nó có nhiều nghĩa; điều nào gần với chuyện đang diễn ra nhất?',
-    chon: [['viec', 'Công việc, sếp, cơ quan, đối tác lớn', 'công việc, cấp trên, cơ quan', /việc|sếp|công ty|cơ quan|dự án|khách|đối tác|nộp|phỏng vấn/i],
-      ['chong', 'Chồng, người yêu', 'chuyện với chồng, người yêu', /chồng|người yêu|anh ấy|bạn trai/i, 'nu'],
-      ['benh', 'Sức khỏe đang có vấn đề', 'sức khỏe, bệnh', /ốm|bệnh|đau|mệt|sốt|ho|viện|khám/i],
-      ['kien', 'Tranh chấp, phạt, kiện, thị phi', 'tranh chấp, thị phi, giấy phạt', /kiện|tranh chấp|phạt|công an|tòa|cãi/i],
-      ['khong', 'Không có chuyện nào như vậy', 'áp lực, lo âu trong lòng']],
+  'Quan Quỷ': { hoi: '{luc} điều gì làm {ai} thấy áp lực, lo nhất?',
+    viSao: 'Quẻ có dấu hiệu của áp lực. Áp lực ấy có thể đến từ công việc, sức khỏe hay tranh chấp, và mỗi loại phải giữ một kiểu.',
+    chon: [['viec', 'Công việc', 'Sếp giao việc gấp, khách hối, đang xin việc, làm việc với cơ quan nhà nước', 'công việc, cấp trên, cơ quan', /việc|sếp|công ty|cơ quan|dự án|khách|đối tác|nộp|phỏng vấn/i],
+      ['chong', 'Chồng, người yêu', 'Đang giận nhau, hoặc anh ấy có chuyện khiến mình lo', 'chuyện với chồng, người yêu', /chồng|người yêu|anh ấy|bạn trai/i, 'nu'],
+      ['benh', 'Sức khỏe', 'Trong người khó chịu, đang chữa bệnh, sắp đi khám', 'sức khỏe, bệnh', /ốm|bệnh|đau|mệt|sốt|ho|viện|khám/i],
+      ['kien', 'Tranh chấp, bị phạt, điều tiếng', 'Cãi vã, bị phạt, bị nói xấu, đang có đơn từ kiện cáo', 'tranh chấp, thị phi, giấy phạt', /kiện|tranh chấp|phạt|công an|tòa|cãi/i],
+      ['khong', 'Không có gì rõ rệt', 'Chỉ thấy lo trong lòng, hoặc đang yên ổn', 'áp lực, lo âu trong lòng']],
     phanBiet: 'Có việc, yêu cầu từ cấp trên hay đối tác dồn tới là hướng công việc; trong người khó chịu, mệt bất thường là hướng sức khỏe; có lời qua tiếng lại, giấy mời, giấy phạt là hướng tranh chấp' },
-  'Thê Tài': { hoi: 'Hào tiền bạc (Thê Tài) đang chuyển động. Nó ứng vào chuyện nào?',
-    chon: [['tien', 'Có khoản thu, chi, nợ đang chạy', 'tiền bạc, thu chi', /tiền|lương|nợ|thu|chi|trả|bán|mua|vay|giá/i],
-      ['vo', 'Vợ, người yêu', 'chuyện với vợ, người yêu', /vợ|người yêu|cô ấy|bạn gái/i, 'nam'],
-      ['do', 'Đồ đạc, ăn uống, mua sắm', 'đồ đạc, ăn uống, mua sắm', /đồ|ăn|uống|mua sắm|quà/i],
-      ['khong', 'Không có chuyện nào như vậy', 'tiền bạc, thu chi nhỏ']],
+  'Thê Tài': { hoi: '{luc} {ai} có đang bận tâm chuyện nào dưới đây không?',
+    viSao: { nam: 'Quẻ có một dấu hiệu chung cho cả tiền bạc, đồ đạc lẫn vợ hoặc người yêu. App cần biết nên hiểu theo hướng nào.', nu: 'Quẻ có một dấu hiệu chung cho cả tiền bạc lẫn đồ đạc, mua sắm. App cần biết nên hiểu theo hướng nào.' },
+    chon: [['tien', 'Tiền bạc', 'Chờ tiền về, phải trả nợ, đòi nợ, sắp chi một khoản', 'tiền bạc, thu chi', /tiền|lương|nợ|thu|chi|trả|bán|mua|vay|giá/i],
+      ['vo', 'Vợ, người yêu', 'Có chuyện cần nói với nhau, hoặc cô ấy đang cần mình', 'chuyện với vợ, người yêu', /vợ|người yêu|cô ấy|bạn gái/i, 'nam'],
+      ['do', 'Đồ đạc, mua sắm, ăn uống', 'Sắp mua món gì, có tiệc, có quà', 'đồ đạc, ăn uống, mua sắm', /đồ|ăn|uống|mua sắm|quà/i],
+      ['khong', 'Không có chuyện nào kể trên', '', 'tiền bạc, thu chi nhỏ']],
     phanBiet: 'Có người nhắc chuyện trả, chuyển, đòi tiền là hướng tiền; người bạn đời có chuyện riêng cần mình là hướng vợ, người yêu' },
-  'Huynh Đệ': { hoi: 'Hào người ngang hàng (Huynh Đệ) đang chuyển động. Trong việc này có ai như vậy không?',
-    chon: [['gap', 'Chỉ là gặp gỡ, làm việc với bạn bè, đồng nghiệp, anh em', 'gặp gỡ, làm việc với người ngang hàng', /bạn|đồng nghiệp|anh em|họp|gặp/i],
-      ['chia', 'Có người góp vốn, chia phần, cùng làm', 'người cùng làm, chia phần', /góp|chia|hùn|cùng làm|hợp tác/i],
-      ['canh', 'Có người cạnh tranh, giành phần', 'người cạnh tranh, giành phần', /cạnh tranh|giành|đối thủ|tranh/i],
-      ['khong', 'Không có ai như vậy', 'người ngang hàng, việc chung']],
+  'Huynh Đệ': { hoi: 'Trong chuyện này có bạn bè, đồng nghiệp hay anh em nào liên quan không?',
+    viSao: 'Quẻ cho thấy có người ngang vai với mình xen vào. Gặp gỡ bình thường thì không sao; có chia phần hay cạnh tranh thì phải giữ tiền kỹ hơn.',
+    chon: [['gap', 'Có, chỉ gặp gỡ hoặc làm việc chung', 'Hẹn cà phê, họp, nhờ nhau việc nhỏ, không dính đến tiền', 'gặp gỡ, làm việc với người ngang hàng', /bạn|đồng nghiệp|anh em|họp|gặp/i],
+      ['chia', 'Có, và có chuyện góp tiền, chia phần', 'Hùn vốn, cùng làm ăn, chia hoa hồng, chia tài sản', 'người cùng làm, chia phần', /góp|chia|hùn|cùng làm|hợp tác/i],
+      ['canh', 'Có người đang cạnh tranh với mình', 'Cùng giành một khách, một vị trí, một món hàng', 'người cạnh tranh, giành phần', /cạnh tranh|giành|đối thủ|tranh/i],
+      ['khong', 'Không có ai như vậy', '', 'người ngang hàng, việc chung']],
     phanBiet: 'Gặp gỡ êm, không ai đòi chia là hướng gặp gỡ; có người đề nghị góp, chia, hay xuất hiện người giành cùng một việc là hướng tranh phần (lúc đó mới phải giữ tiền)' },
-  'Tử Tôn': { hoi: 'Hào phúc (Tử Tôn) đang chuyển động. Nó ứng vào chuyện nào?',
-    chon: [['vui', 'Chuyện vui, nghỉ ngơi, được giải lo', 'chuyện vui, việc giải lo', /vui|nghỉ|du lịch|chơi|thư giãn/i],
-      ['con', 'Con cái, người nhỏ trong nhà có việc', 'con cái, người nhỏ trong nhà', /con|cháu|bé/i],
-      ['thuoc', 'Thuốc men, chữa bệnh, thầy thuốc', 'thuốc men, chữa trị', /thuốc|chữa|bác sĩ|điều trị/i],
-      ['khong', 'Không có chuyện nào như vậy', 'niềm vui, lúc thư thả']],
-    phanBiet: 'Mọi việc tự nhẹ đi, có tin vui là hướng phúc; con cái có việc cần mình lo là hướng con; Tử Tôn vốn là phúc thần nên trước hết nghiêng về hướng giải lo (bài học BH-17)' },
+  'Tử Tôn': { hoi: '{luc} {ai} có chuyện nào dưới đây không?',
+    viSao: 'Quẻ có một dấu hiệu nhẹ nhàng, thường là điều tốt. Nó có thể là chuyện vui, chuyện con cái, hoặc việc thuốc men.',
+    chon: [['vui', 'Chuyện vui, nghỉ ngơi', 'Sắp đi chơi, được nghỉ, vừa trút được một mối lo', 'chuyện vui, việc giải lo', /vui|nghỉ|du lịch|chơi|thư giãn/i],
+      ['con', 'Con cái, trẻ nhỏ trong nhà', 'Con thi cử, con ốm, con cần mình lo việc gì đó', 'con cái, người nhỏ trong nhà', /con |con$|cháu|bé/i],
+      ['thuoc', 'Đang chữa bệnh, uống thuốc', 'Đang theo thầy thuốc, đổi thuốc, tập phục hồi', 'thuốc men, chữa trị', /thuốc|chữa|bác sĩ|điều trị/i],
+      ['khong', 'Không có chuyện nào kể trên', '', 'niềm vui, lúc thư thả']],
+    phanBiet: 'Mọi việc tự nhẹ đi, có tin vui là hướng phúc; con cái có việc cần mình lo là hướng con. Dấu hiệu này vốn lành nên trước hết nghiêng về hướng được nhẹ lo' },
 };
 function cauHoi(L, r, a, rec) {
   const QH = L.quanHe, Z = L.zvi, viec = rec.viecKey, D = L.VIEC[viec][1], the = a.the, ung = a.ung, out = [];
@@ -1066,28 +1078,32 @@ function cauHoi(L, r, a, rec) {
     const ys = a.tac.filter(y => y.luc_than === lt && a.luc(y)).sort((p, q) => (q.dong - p.dong) || ((q.k.coKhi ? 1 : 0) - (p.k.coKhi ? 1 : 0)));
     if (!ys.length) continue;
     const y = ys[0], T = LT_HOI[lt], [dau, td] = tacDen(QH, y, the);
-    const chon = T.chon.filter(c => !c[4] || c[4] === gt);
+    const chon = T.chon.filter(c => !c[5] || c[5] === gt);
     let uu = 2 + (dau === '-' ? 1.5 : dau === '+' ? 0.5 : 0) + (y === the || y.ung ? 1 : 0) + (y.k.coKhi ? 0.5 : 0) + (y === dung ? 1 : 0);
     if (lt === 'Quan Quỷ') uu += 1; // nhiều nghĩa nhất, và chạm sức khỏe
     if (lt === 'Huynh Đệ') uu += 0.5; // L-09: hay đọc nhầm thành hao tiền
     const ten = `hào ${y.so} ${lt} ${Z(y.chi)}${y.dong ? ' động' : ' ám động'}${y === the ? ' (hào Thế)' : y.ung ? ' (hào Ứng)' : ''}`;
-    out.push({ id: 'lt-' + lt, lt, y, ten, uu, hoi: T.hoi, vi: `${ten}, ${td}, sức ${sucTxt(a, y)}`, suc: sucTxt(a, y),
-      chon: chon.map(c => [c[0], c[1]]), nghia: Object.fromEntries(chon.map(c => [c[0], c[2]])), goiY: (chon.find(c => c[3] && c[3].test(nen)) || [])[0] || '',
+    out.push({ id: 'lt-' + lt, lt, y, ten, uu, hoi: T.hoi, viSao: typeof T.viSao === 'string' ? T.viSao : T.viSao[gt], vd: Object.fromEntries(chon.map(c => [c[0], c[2]])), vi: `${ten}, ${td}, sức ${sucTxt(a, y)}`, suc: sucTxt(a, y),
+      chon: chon.map(c => [c[0], c[1]]), nghia: Object.fromEntries(chon.map(c => [c[0], c[3]])), goiY: (chon.find(c => c[4] && c[4].test(nen)) || [])[0] || '',
       dau, td, phanBiet: T.phanBiet, nguon: `${lt} động · Tăng San, chương Dụng thần (hỏi rõ việc rồi mới định nghĩa hào)` });
   }
   const ungRo = D.includes('Ứng') || ['kinh-doanh', 'hop-dong', 'kien-tung', 'vay', 'hang-hoa', 'nha-cua', 'vo', 'chong', 'ung', 'gap', 'cha-me', 'con-cai', 'anh-em'].includes(viec);
   const ungMoi = (ung.dong || ung.st.am_dong) && a.luc(ung) && !out.some(q => q.y === ung);
   if (!ungRo && ungMoi) {
     const [dau, td] = tacDen(QH, ung, the);
-    out.push({ id: 'ung', uu: 3 + (dau === '-' ? 1 : 0) + (ung.dong ? 0.5 : 0), hoi: 'Quẻ cho thấy "phía bên kia" đang có động tĩnh. Trong việc này, bên kia là ai?', vi: `hào Ứng ${ung.luc_than} ${Z(ung.chi)}${ung.dong ? ' động' : ''}, ${td}`,
-      chon: [['doi-tac', 'Đối tác, khách hàng, người làm ăn'], ['cap-tren', 'Cấp trên, cơ quan'], ['nguoi-nha', 'Người trong nhà (vợ chồng, cha mẹ, con)'], ['khong', 'Không có ai cụ thể']],
+    out.push({ id: 'ung', uu: 3 + (dau === '-' ? 1 : 0) + (ung.dong ? 0.5 : 0), hoi: 'Trong chuyện này, người ở phía bên kia là ai?',
+      viSao: 'Quẻ cho thấy có một người khác đang chủ động: sắp liên lạc, đề nghị hoặc đòi hỏi điều gì đó. App cần biết đó là ai để nói cách ứng xử.',
+      vd: { 'doi-tac': 'Người mua, người bán, chủ nhà, người cùng làm ăn', 'cap-tren': 'Sếp, công ty, cơ quan nhà nước, ngân hàng', 'nguoi-nha': 'Vợ chồng, cha mẹ, con cái, họ hàng', khong: 'Chuyện chỉ liên quan đến mình' }, vi: `hào Ứng ${ung.luc_than} ${Z(ung.chi)}${ung.dong ? ' động' : ''}, ${td}`,
+      chon: [['doi-tac', 'Khách hàng, đối tác'], ['cap-tren', 'Sếp, cơ quan'], ['nguoi-nha', 'Người trong nhà'], ['khong', 'Không có ai cụ thể']],
       nghia: { 'doi-tac': 'đối tác, khách hàng', 'cap-tren': 'cấp trên, cơ quan', 'nguoi-nha': 'người trong nhà', khong: 'hoàn cảnh bên ngoài' },
       goiY: /đối tác|khách|bên mua|bên bán/i.test(nen) ? 'doi-tac' : /sếp|công ty|cơ quan/i.test(nen) ? 'cap-tren' : /vợ|chồng|bố|mẹ|con/i.test(nen) ? 'nguoi-nha' : '',
       dau, td, phanBiet: 'Người nào chủ động liên lạc, đưa đề nghị hay đòi hỏi trong khoảng này chính là "bên kia" của quẻ', nguon: 'hào Ứng · Tăng San, chương Thế ứng' });
   }
   const xk = [dung, the].find(x => x && x.k && x.k.khongThat);
-  if (xk) out.push({ id: 'khong', uu: 4.5, hoi: 'Việc đang hỏi hiện ở giai đoạn nào?', vi: `${xk === the && xk !== dung ? 'hào Thế' : 'hào đại diện'} ${xk.luc_than} ${Z(xk.chi)} đang "trống" (tuần không)`,
-    chon: [['chua', 'Chưa bắt đầu, đang chờ hay mới tính'], ['dang', 'Đang làm dở'], ['xong', 'Đã có kết quả hoặc đã xong, hỏi để biết có giữ được không']],
+  if (xk) out.push({ id: 'khong', uu: 4.5, hoi: 'Việc đang hỏi đã làm tới đâu rồi?',
+    viSao: 'Quẻ báo việc này lúc này còn "trống". Nếu việc chưa bắt đầu thì chỉ là chưa tới lúc; nếu đã xong rồi thì lại là dấu hiệu dễ hụt. Hai nghĩa ngược nhau nên app phải hỏi.',
+    vd: { chua: 'Mới có ý định, đang chờ người ta trả lời, chưa bỏ tiền hay công', dang: 'Đã bắt tay vào, đã nộp, đã đặt cọc, nhưng chưa có kết quả', xong: 'Đã ký, đã nhận, đã chốt; hỏi để biết có giữ được không' }, vi: `${xk === the && xk !== dung ? 'hào Thế' : 'hào đại diện'} ${xk.luc_than} ${Z(xk.chi)} đang "trống" (tuần không)`,
+    chon: [['chua', 'Chưa bắt đầu'], ['dang', 'Đang làm dở'], ['xong', 'Đã xong, đã có kết quả']],
     goiY: /đã xong|đã ký|đã có|đã nhận/i.test(nen) ? 'xong' : /đang chờ|chưa|sắp|dự định|định/i.test(nen) ? 'chua' : /đang làm|đang/i.test(nen) ? 'dang' : '',
     huong: { chua: ['+', 'Việc chưa tới nên "trống" nghĩa là chưa đến lúc: qua tuần này (khoảng ngày ' + Z(xk.chi) + ' hoặc ' + Z(L.XUNG[xk.chi]) + ') mới có, không phải mất', 0.5],
       dang: ['0', 'Việc đang làm dở mà "trống": đang chững lại, có nhưng chưa trọn; đừng dồn thêm sức cho tới khi qua tuần', 0],
@@ -1095,23 +1111,31 @@ function cauHoi(L, r, a, rec) {
     phanBiet: 'Nếu việc còn ở phía trước thì đây là dấu hiệu chờ; nếu việc đã nắm trong tay thì đây là dấu hiệu hụt. Ngày ' + Z(xk.chi) + ' hoặc ' + Z(L.XUNG[xk.chi]) + ' sẽ cho thấy rõ', nguon: 'tuần không · Tăng San, chương Tuần không (事未來逢空待出旬，事已成逢空則虛)' });
   if (r.q.luc_xung || (r.qb && r.qb.luc_xung)) {
     const benh = ['suc-khoe', 'kien-tung', 'phong-kien', 'tai-nan'].includes(viec);
-    out.push({ id: 'xung', uu: benh ? 5 : 2.5, hoi: benh ? 'Chuyện này mới phát sinh hay đã kéo dài lâu?' : 'Việc này mới chớm hay đã kéo dài lâu?', vi: `quẻ ${r.q.luc_xung ? 'chủ' : 'biến'} là quẻ lục xung`,
-      chon: [['moi', 'Mới phát sinh (dưới khoảng một tháng)'], ['lau', 'Đã kéo dài lâu']],
+    out.push({ id: 'xung', uu: benh ? 5 : 2.5, hoi: 'Chuyện này có từ bao giờ?',
+      viSao: benh ? 'Quẻ này có thế "tan ra". Chuyện mới thì mau qua, chuyện đã lâu thì lại khó dứt, nên app cần biết là mới hay cũ.' : 'Quẻ này có thế "tan ra". Việc mới thì dễ đứt giữa chừng, việc đã lâu thì sắp đổi khác, nên app cần biết là mới hay cũ.',
+      vd: { moi: 'Trong khoảng một tháng trở lại đây', lau: 'Đã hơn một tháng, hoặc cứ lặp đi lặp lại' }, vi: `quẻ ${r.q.luc_xung ? 'chủ' : 'biến'} là quẻ lục xung`,
+      chon: [['moi', 'Mới gần đây'], ['lau', 'Đã lâu']],
       goiY: /lâu|nhiều năm|mấy tháng|kéo dài|mãn tính/i.test(nen) ? 'lau' : /mới|vừa|hôm qua|tuần này/i.test(nen) ? 'moi' : '',
       huong: benh ? { moi: ['+', 'Chuyện mới gặp quẻ xung thì mau tan: bệnh mới mau khỏi, rắc rối mới mau qua', 0.5], lau: ['-', 'Chuyện đã lâu gặp quẻ xung thì khó dứt, phải kiên trì và hỏi người chuyên môn', -0.5] }
         : { moi: ['-', 'Việc mới chớm gặp quẻ xung: dễ tan, khó giữ lâu; muốn bền thì phải buộc chặt bằng thỏa thuận rõ', -0.25], lau: ['0', 'Việc đã lâu gặp quẻ xung: thế cũ sắp vỡ ra để đổi khác; tốt hay xấu tùy hào đại diện mạnh hay yếu', 0] },
       phanBiet: 'Xung là tan: cái mới thì tan nhanh, cái cũ thì vỡ thế. Nhìn xem điều mình đang lo là chuyện mới hay chuyện cũ', nguon: 'lục xung · Tăng San, chương Lục xung (近病逢沖即愈，久病逢沖即死)' });
   }
-  if (r.q.loai === 'Du hồn' && viec !== 'xuat-hanh' && viec !== 'nha-cua') out.push({ id: 'du', uu: 1.5, hoi: 'Có đang tính dời chỗ, đổi việc, đi xa không?', vi: 'quẻ du hồn',
+  if (r.q.loai === 'Du hồn' && viec !== 'xuat-hanh' && viec !== 'nha-cua') out.push({ id: 'du', uu: 1.5, hoi: '{ai} có đang tính chuyển chỗ, đổi việc hay đi xa không?',
+    viSao: 'Quẻ có dấu hiệu lòng muốn đi. Có thể là sắp dời đổi thật, cũng có thể chỉ là còn phân vân.',
+    vd: { co: 'Chuyển nhà, đổi chỗ làm, đi công tác, đi du lịch xa', khong: 'Vẫn ở yên chỗ cũ, làm việc cũ' }, vi: 'quẻ du hồn',
     chon: [['co', 'Có, đang tính'], ['khong', 'Không']], goiY: /chuyển|dời|đi xa|đổi việc|nghỉ việc/i.test(nen) ? 'co' : '',
     huong: { co: ['0', 'Quẻ du hồn ứng vào chính chuyện dời đổi: lòng đã muốn đi, việc sẽ xoay quanh chuyện đổi chỗ', 0], khong: ['0', 'Quẻ du hồn ở đây là lòng chưa định: dễ đổi ý giữa chừng, nên chốt rõ trước khi làm', 0] },
     phanBiet: 'Nếu trong khoảng tới nảy ra chuyện đi, dời, đổi thì là hướng dời đổi; nếu không thì là lòng còn phân vân', nguon: 'quẻ du hồn · Tăng San, chương Du hồn quy hồn' });
   const ho = a.tac.find(y => y.luc_thu === 'Bạch Hổ' && a.luc(y)) || (a.luuY.some(l => /va chạm/.test(l[1])) ? r.hao.find(y => y.luc_thu === 'Bạch Hổ') : null);
-  if (ho && !['suc-khoe', 'tai-nan'].includes(viec)) out.push({ id: 'ho', uu: 2 + (QH(ho.hanh, the.hanh) === 'khắc' ? 1.5 : 0), hoi: 'Sắp tới có đi xa, lái xe, làm việc nặng, hay trong nhà có người đang ốm không?', vi: `Bạch Hổ ở hào ${ho.so} ${ho.luc_than}${ho.dong ? ' động' : ''}`,
-    chon: [['di', 'Có đi lại, lái xe, việc nặng'], ['om', 'Có người đang ốm'], ['khong', 'Không có']], goiY: /lái|đi xa|xe|bê|vác|chuyển hàng/i.test(nen) ? 'di' : /ốm|bệnh|viện/i.test(nen) ? 'om' : '',
+  if (ho && !['suc-khoe', 'tai-nan'].includes(viec)) out.push({ id: 'ho', uu: 2 + (QH(ho.hanh, the.hanh) === 'khắc' ? 1.5 : 0), hoi: 'Sắp tới có điều nào dưới đây không?',
+    viSao: 'Quẻ có dấu hiệu nhắc giữ an toàn. App hỏi để biết nên nhắc chuyện đi lại hay chuyện sức khỏe.',
+    vd: { di: 'Lái xe đường dài, bê vác, trèo cao, chuyển đồ', om: 'Bản thân hoặc người nhà đang bệnh, đang nằm viện', khong: 'Sinh hoạt bình thường, cả nhà khỏe' }, vi: `Bạch Hổ ở hào ${ho.so} ${ho.luc_than}${ho.dong ? ' động' : ''}`,
+    chon: [['di', 'Đi xa, lái xe hoặc làm việc nặng'], ['om', 'Có người đang ốm'], ['khong', 'Không có điều nào']], goiY: /lái|đi xa|xe|bê|vác|chuyển hàng/i.test(nen) ? 'di' : /ốm|bệnh|viện/i.test(nen) ? 'om' : '',
     huong: { di: ['-', 'Bạch Hổ ứng vào đi lại, va chạm: đi chậm, mang vác vừa sức', 0], om: ['-', `Bạch Hổ ứng vào bệnh: người đang ốm cần được chăm kỹ${ho.luc_than === 'Phụ Mẫu' ? ', nhất là người lớn tuổi' : ho.luc_than === 'Tử Tôn' ? ', nhất là trẻ nhỏ' : ''}`, 0], khong: ['0', 'Bạch Hổ ở đây chỉ là việc gấp, nóng nảy; giữ bình tĩnh là đủ', 0] },
     phanBiet: 'Bạch Hổ là sao của va chạm, bệnh và việc gấp; nghĩa nào ứng tùy mình đang làm gì. Đi lại nhiều thì giữ đi lại, nhà có người ốm thì giữ người ốm', nguon: 'Bạch Hổ · Tăng San, chương Lục thần (thần phụ, nặng nhẹ theo hào)' });
   out.sort((p, q) => q.uu - p.uu);
+  const luc = rec.loai === 'ngay' || rec.khoang === 'hom-nay' ? 'hôm nay' : 'dạo này', ai = rec.goi || 'bạn';
+  for (const q of out) { const h = q.hoi.replace('{luc}', luc).replace('{ai}', ai); q.hoi = h.charAt(0).toUpperCase() + h.slice(1); }
   return out.slice(0, MAX);
 }
 function apDung(qs, ans) {
@@ -1119,16 +1143,16 @@ function apDung(qs, ans) {
   for (const q of qs) {
     const v = ans[q.id];
     if (v === undefined) continue;
-    const ten = v === 'x' ? 'Không rõ' : (q.chon.find(c => c[0] === v) || [, v])[1];
+    const ten = v === 'x' ? 'Không chắc' : (q.chon.find(c => c[0] === v) || [, v])[1];
     hoiDap.push([q.hoi, ten]);
     if (q.lt) {
-      if (v === 'x') ly.push(['0', `Chưa rõ ${q.ten} ứng vào đâu, nên luận các hướng: ${q.chon.filter(c => c[0] !== 'khong').map(c => q.nghia[c[0]]).join('; hoặc ')}. Dù là hướng nào, việc ấy ${q.td} (sức ${q.suc}). Dấu hiệu phân biệt: ${q.phanBiet}`, q.nguon]);
-      else { nghia[q.lt] = q.nghia[v]; ly.push([q.dau, `${q.ten.charAt(0).toUpperCase() + q.ten.slice(1)} ứng vào ${q.nghia[v]}: việc ấy ${q.td} (sức ${q.suc})`, q.nguon]); }
+      if (v === 'x') ly.push(['0', `Chưa rõ là chuyện nào nên app nói cả các khả năng: ${q.chon.filter(c => c[0] !== 'khong').map(c => q.nghia[c[0]]).join('; hoặc ')}. Dù là chuyện nào thì việc ấy cũng ${q.td} (mức: ${q.suc}). Cách nhận ra: ${q.phanBiet}`, `${q.ten}; ${q.nguon}`]);
+      else { nghia[q.lt] = q.nghia[v]; ly.push([q.dau, `Dấu hiệu này ứng vào ${q.nghia[v]}: việc ấy ${q.td} (mức: ${q.suc})`, `${q.ten}; ${q.nguon}`]); }
     } else if (q.id === 'ung') {
-      if (v === 'x') ly.push(['0', `Chưa rõ "bên kia" là ai; ${q.vi}. Dấu hiệu phân biệt: ${q.phanBiet}`, q.nguon]);
+      if (v === 'x') ly.push(['0', `Chưa rõ người bên kia là ai, chỉ biết phía ấy ${q.td}. Cách nhận ra: ${q.phanBiet}`, `${q.vi}; ${q.nguon}`]);
       else { nghia['Ứng'] = q.nghia[v]; ly.push([q.dau, `"Bên kia" là ${q.nghia[v]}: phía ấy ${q.td}`, q.nguon]); }
     } else {
-      if (v === 'x') ly.push(['0', `Chưa rõ nên luận các hướng: ${q.chon.map(c => `nếu ${lc(c[1])} thì ${lc(q.huong[c[0]][1])}`).join('; ')}. Dấu hiệu phân biệt: ${q.phanBiet}`, q.nguon]);
+      if (v === 'x') ly.push(['0', `Chưa rõ nên app nói cả các khả năng: ${q.chon.map(c => `nếu ${lc(c[1])} thì ${lc(q.huong[c[0]][1])}`).join('; ')}. Cách nhận ra: ${q.phanBiet}`, q.nguon]);
       else { const h = q.huong[v]; ly.push([h[0], h[1], q.nguon]); dS += h[2]; }
     }
   }
@@ -2178,7 +2202,7 @@ function compute(rec) {
   const r = L.phanTich(rec.vals, t.dg, t.dz, t.mz, rec.viecKey);
   const hen = rec.viecKey === 'gap' || CO_HEN.test(rec.cauhoi || '');
   const a = LU.run(L, r, rec.viecKey, t, { tien: rec.mong === 'co-tien', hen });
-  const lr = LR.cauHoi(L, r, a, rec);
+  const lr = LR.cauHoi(L, r, a, { ...rec, goi: chuThe(rec) });
   if (rec.lamro) { a.lamro = LR.apDung(lr, rec.lamro); if (a.lamro.dS) { a.S += a.lamro.dS; Object.assign(a, LU.mucOf(a.S, a.maihoa, a.tran)); } }
   const n = rec.loai === 'ngay' ? QN.run(L, LU, r, a, t, rec) : null;
   return { t, r, a, n, lr, h: HEX[r.bits], hb: r.dong.length ? HEX[r.bbits] : null, ho: QD[HEX[r.bits].ho - 1] };
@@ -2238,7 +2262,7 @@ function ketLuan(rec, c) {
   const plus = reasonsTop(a, '+', 2), minus = reasonsTop(a, '-', 2);
   if (plus.length) o.push(`Điểm được: ${plus.map(lcFirst).join('; ')}.`);
   if (minus.length) o.push(`Điểm vướng: ${minus.map(lcFirst).join('; ')}.`);
-  if (a.lamro && a.lamro.ly.length) { const x = a.lamro.ly.filter(l => /^Chưa rõ/.test(l[1])).length; o.push(x ? `Có ${x} chỗ ${X} chưa rõ bối cảnh nên app luận cả các hướng, xem mục "Làm rõ theo bối cảnh".` : `Đã luận theo bối cảnh ${X} cho biết.`); }
+  if (a.lamro && a.lamro.ly.length) { const x = a.lamro.ly.filter(l => /^Chưa rõ/.test(l[1])).length; o.push(x ? `Có ${x} chỗ ${X} chưa chắc nên app nói cả các khả năng, xem mục "Làm rõ theo bối cảnh".` : `Đã luận theo bối cảnh ${X} cho biết.`); }
   if (a.haBac === 'ha') o.push('Đối chiếu Mai Hoa trái chiều nên kết luận hạ một bậc.');
   else if (a.haBac === 'nang') o.push('Đối chiếu Mai Hoa thuận nên kết luận nâng một bậc.');
   else if (a.haBac === 'tran') o.push(rec.viecKey === 'gap' ? 'Quẻ có dấu cản cuộc hẹn nên app giữ kết luận ở mức thấp hơn phần còn lại của quẻ.' : 'Riêng chuyện tiền chưa thuận nên app giữ kết luận ở mức thấp hơn phần còn lại của quẻ.');
@@ -2258,7 +2282,7 @@ function ketLuanNgay(rec, c) {
   else if (!hb) o.push(`Lời quẻ: ${lcFirst(h.k)}`);
   const xau = n.mat.filter(m => m.dau === '-').map(m => m.ten.toLowerCase());
   if (xau.length) o.push(`Để ý thêm: ${xau.join(', ')}.`);
-  if (a.lamro && a.lamro.ly.some(l => /^Chưa rõ/.test(l[1]))) o.push('Có chỗ chưa rõ bối cảnh nên app luận cả các hướng, xem mục "Làm rõ theo bối cảnh".');
+  if (a.lamro && a.lamro.ly.some(l => /^Chưa rõ/.test(l[1]))) o.push('Có chỗ chưa chắc nên app nói cả các khả năng, xem mục "Làm rõ theo bối cảnh".');
   if (a.haBac === 'ha') o.push('Đối chiếu Mai Hoa trái chiều nên app hạ một bậc.');
   return o.join(' ');
 }
@@ -2343,6 +2367,7 @@ function chartText(rec, c) {
   o.push(`Câu hỏi: ${rec.cauhoi}`);
   if (rec.ai && rec.ai !== 'toi') o.push(`Hỏi cho: ${chuThe(rec)}.`);
   if (rec.hoancanh) o.push(`Hoàn cảnh: ${rec.hoancanh}`);
+  if (rec.keThem) o.push(`Kể thêm sau khi gieo: ${rec.keThem}`);
   if (rec.viecTen) o.push(`Việc cụ thể: ${rec.viecTen}.`);
   if (rec.mong) o.push(`Điều mong muốn biết nhất: ${(MONG.find(m => m[0] === rec.mong) || ['', ''])[1]}.`);
   if (rec.khoang) o.push(`Khoảng thời gian quan tâm: ${(KHOANG.find(m => m[0] === rec.khoang) || ['', ''])[1]}.`);
@@ -2389,6 +2414,7 @@ function renderResult(rec) {
   <div class="card">
     <p class="meta">"${esc(rec.cauhoi)}"</p>
     ${rec.hoancanh ? `<p class="meta">Hoàn cảnh: ${esc(rec.hoancanh)}</p>` : ''}
+    ${rec.keThem ? `<p class="meta">Kể thêm: ${esc(rec.keThem)}</p>` : ''}
     <p class="meta">${pad(rec.tg[3])}:${pad(rec.tg[4])} ngày ${pad(rec.tg[2])}/${pad(rec.tg[1])}/${rec.tg[0]} · âm lịch ${t.am[0]}/${t.am[1]} · ${esc(t.text)}</p>
     <div class="pair">
       <div>${guaHtml(r.bits, false, rec.vals)}<h3>${esc(h.t)}</h3><p>Quẻ chủ: hiện tại</p></div>
@@ -2404,7 +2430,7 @@ function renderResult(rec) {
     ${a.toan.length ? `<h3>Cả quẻ</h3><ul class="why">${a.toan.map(liHtml).join('')}</ul>` : ''}
     ${a.maihoa ? `<h3>Đối chiếu Mai Hoa (Thể – Dụng)</h3><p class="meta">Xem thêm theo lối Mai Hoa Dịch Số để đối chiếu; phần chính vẫn là Lục Hào ở trên. Nhìn riêng theo Mai Hoa: ${MUC[a.maihoa.muc][0]}.</p><ul class="why">${a.maihoa.ly.map(liHtml).join('')}</ul>` : ''}
   </div>
-  ${a.lamro && a.lamro.ly.length ? `<div class="card"><h2>Làm rõ theo bối cảnh</h2><p class="meta">Theo điều ${esc(xung(rec))} cho biết trước khi luận. Chỗ "không rõ" thì luận cả các hướng, kèm dấu hiệu để phân biệt.</p><ul class="why">${a.lamro.ly.map(liHtml).join('')}</ul></div>` : ''}
+  ${a.lamro && a.lamro.ly.length ? `<div class="card"><h2>Làm rõ theo bối cảnh</h2><p class="meta">Theo điều ${esc(xung(rec))} cho biết trước khi luận. Chỗ nào chưa chắc thì app nói cả các khả năng, kèm cách nhận ra.</p><ul class="why">${a.lamro.ly.map(liHtml).join('')}</ul></div>` : ''}
   <div class="card"><h2>Diễn biến</h2>
     <h3>Bây giờ: ${esc(h.t)}</h3><p>${esc(h.y)}</p>
     ${r.dong.map(i => `<div class="quote"><div><b>Lời khuyên từ hào ${i + 1} động</b> (${esc(LU.VI_TRI[i].replace(/^hào \d \(|\)$/g, ''))}): ${esc(h.hp[i])}</div></div>`).join('')}
@@ -2493,7 +2519,7 @@ Hãy luận quẻ dưới đây cho người hỏi. Yêu cầu:
 - Hỏi về cuộc hẹn, buổi gặp: xét trước tiên là có gặp được không, không mặc định cuộc hẹn sẽ diễn ra.
 - Ứng bị nguyệt phá mà được ngày hợp thì nêu cả hai chiều, không kết luận là trục trặc.
 - Ngày sớm nhất chỉ là lúc việc có động tĩnh, không viết là "nhẹ hơn" hay "tốt hơn" từ ngày ấy.
-- Nếu có phần "Làm rõ bối cảnh": luận theo nghĩa người hỏi đã chọn. Câu nào họ trả lời "Không rõ" thì luận cả các hướng, nói hướng nào nghiêng hơn theo quẻ và chỉ ra dấu hiệu thực tế để họ biết hướng nào đúng.
+- Nếu có phần "Làm rõ bối cảnh": luận theo nghĩa người hỏi đã chọn. Câu nào họ trả lời "Không chắc" thì luận cả các hướng, nói hướng nào nghiêng hơn theo quẻ và chỉ ra dấu hiệu thực tế để họ biết hướng nào đúng.
 - Không dùng bảng. Không chào hỏi.${rec.loai === 'ngay' ? `
 - ĐÂY LÀ QUẺ NGÀY (người hỏi chưa có việc cụ thể, muốn xem chung cả ngày). Thay các mục trên bằng: ## Tổng quan ngày; ## Việc nổi bật và biến động (mỗi hào động là một việc: việc gì, đến từ đâu, tốt hay xấu cho mình, mạnh hay nhẹ); ## Từng mặt (tiền bạc, công việc, gia đạo gồm cha mẹ con cái vợ chồng, sức khỏe và đi lại); ## Hướng của ngày (theo quẻ biến); ## Lời khuyên; ## Mốc để tối nay chấm (3 đến 6 mốc kiểm được có hoặc không trong ngày).` : ''}
 
@@ -2527,29 +2553,44 @@ function finish() {
   step(4);
 }
 function renderLamRo(rec, qs) {
-  const ans = {}, X = xung(rec), el = $('#s4');
+  const ans = {}, X = xung(rec), Xh = X.charAt(0).toUpperCase() + X.slice(1), el = $('#s4'), dau = Math.min(qs.length, LR.GOI_Y);
+  let i = 0, tong = dau, ke = '';
   qs.forEach(q => { if (q.goiY) ans[q.id] = q.goiY; });
-  const qHtml = (q, i) => `<div class="lr-q${i >= LR.GOI_Y ? ' lr-them' : ''}"${i >= LR.GOI_Y ? ' hidden' : ''}><p><b>${i + 1}. ${esc(q.hoi)}</b></p><p class="hint">Dấu hiệu trong quẻ: ${esc(q.vi)}</p>
-    <div class="chips" data-id="${esc(q.id)}">${q.chon.concat([['x', 'Không rõ']]).map(([v, tt]) => `<button class="chip" data-v="${esc(v)}" aria-pressed="${ans[q.id] === v}">${esc(tt)}</button>`).join('')}</div></div>`;
-  const them = qs.length - LR.GOI_Y;
-  el.innerHTML = `<div class="card"><h2>Trước khi luận: làm rõ vài điều</h2>
-    <p class="guide"><b>Quẻ đã gieo xong và giữ nguyên.</b> Trong quẻ có ${qs.length > 1 ? 'vài chỗ' : 'một chỗ'} một dấu hiệu mang nhiều nghĩa, mà hoàn cảnh ${esc(X)} kể chưa đủ để chọn. ${esc(X.charAt(0).toUpperCase() + X.slice(1))} chọn điều đúng với mình để app luận sát hơn. Không chắc thì chọn "Không rõ": app sẽ luận cả các hướng và chỉ ra dấu hiệu để biết hướng nào đúng.</p>
-    ${qs.map(qHtml).join('')}
-    ${them > 0 ? `<button class="btn ghost" id="lrThem">Trả lời thêm ${them} câu để luận sát hơn (không bắt buộc)</button>` : ''}
-    <p class="hint">Câu nào đã đánh dấu sẵn là app đoán từ hoàn cảnh ${esc(X)} kể; sửa lại nếu chưa đúng. Câu bỏ trống tính là "Không rõ". Sau khi xem lời luận thì không sửa lại câu trả lời, để giữ lời luận đầu là lời chính.</p>
-    <button class="btn" id="lrXong">Xem lời luận</button></div>`;
-  $$('#s4 .lr-q .chips').forEach(row => row.querySelectorAll('.chip').forEach(b => b.onclick = () => {
-    const id = row.dataset.id; ans[id] = ans[id] === b.dataset.v ? undefined : b.dataset.v;
-    row.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', ans[id] === c.dataset.v));
-  }));
-  const nutThem = $('#lrThem');
-  if (nutThem) nutThem.onclick = () => { $$('#s4 .lr-them').forEach(d => d.hidden = false); nutThem.hidden = true; };
-  $('#lrXong').onclick = () => {
-    const xem = new Set($$('#s4 .lr-q').filter(d => !d.hidden).map(d => d.querySelector('.chips').dataset.id));
-    rec.lamro = {}; for (const q of qs) if (xem.has(q.id) || ans[q.id]) rec.lamro[q.id] = ans[q.id] || 'x';
+  const xong = () => {
+    rec.lamro = {}; qs.forEach((q, k) => { if (k < tong || ans[q.id]) rec.lamro[q.id] = ans[q.id] || 'x'; });
+    if (ke.trim()) rec.keThem = ke.trim();
     delete rec.lamroCho; const c = compute(rec); rec.muc = c.a.muc; rec.lamroHoiDap = c.a.lamro.hoiDap; rec.moc = c.n ? c.n.moc : mocViec(rec, c);
     save(rec); renderResult(rec); window.scrollTo(0, 0);
   };
+  const ve = () => {
+    const q = qs[i], cuoi = i === tong - 1, con = qs.length - tong;
+    el.innerHTML = `<div class="card"><h2>Hỏi thêm ${esc(X)} vài điều</h2>
+      ${i === 0 ? `<p class="guide">Quẻ đã gieo xong và giữ nguyên. App hỏi thêm ${dau > 1 ? `${dau} câu ngắn` : 'một câu ngắn'} về chuyện thật của ${esc(X)} để lời luận sát hơn. <b>Không có câu trả lời đúng hay sai</b>, cứ chọn điều gần nhất. Không chắc cũng không sao.</p>` : ''}
+      <p class="lr-dem" id="lrDem" tabindex="-1">Câu ${i + 1} trên ${tong}</p>
+      <p class="lr-hoi" id="lrHoi">${esc(q.hoi)}</p>
+      <p class="hint"><b>Vì sao hỏi:</b> ${esc(q.viSao)}</p>
+      ${q.goiY && ans[q.id] === q.goiY ? `<p class="hint">App chọn sẵn một câu theo điều ${esc(X)} đã kể. Chưa đúng thì chọn lại.</p>` : ''}
+      <div class="lr-chon" role="group" aria-labelledby="lrHoi">${q.chon.map(([v, tt]) => [v, tt, (q.vd || {})[v]]).concat([['x', 'Tôi không chắc', 'App sẽ nói cả các khả năng và chỉ cách nhận ra']]).map(([v, tt, vd]) => `<button class="lr-o" data-v="${esc(v)}" aria-pressed="${ans[q.id] === v}"><b>${esc(tt)}</b>${vd ? `<span>${esc(vd)}</span>` : ''}</button>`).join('')}</div>
+      <p class="hint">Có hai điều cùng đúng thì chọn điều đang bận tâm nhất.</p>
+      <details class="lr-que"><summary>Xem dấu hiệu trong quẻ</summary><p class="hint">${esc(q.vi.charAt(0).toUpperCase() + q.vi.slice(1))}.</p></details>
+      ${cuoi ? `<label for="lrKe">${esc(Xh)} muốn kể thêm gì không? <small>(không bắt buộc)</small></label><textarea id="lrKe" rows="2" placeholder="Ví dụ: đang chờ bên kia trả lời từ thứ hai">${esc(ke)}</textarea><p class="hint">App ghi lại lời kể này cùng quẻ và gửi kèm khi nhờ AI luận; phần app tự luận dựa vào các câu đã chọn.</p>` : ''}
+      <div class="${i ? 'btns' : ''}">${i ? '<button class="btn ghost" id="lrLui">Câu trước</button>' : ''}<button class="btn" id="lrTiep"></button></div>
+      ${cuoi && con > 0 ? `<button class="btn ghost" id="lrThem">Trả lời thêm ${con} câu cho sát hơn (không bắt buộc)</button>` : ''}
+      ${cuoi ? '<p class="hint">Xem lời luận rồi thì không sửa câu trả lời nữa, để giữ lời luận đầu là lời chính.</p>' : `<button class="lr-bo" id="lrBo">Bỏ qua, xem lời luận luôn</button>`}</div>`;
+    const nut = () => { $('#lrTiep').textContent = cuoi ? 'Xem lời luận' : ans[q.id] ? 'Câu tiếp theo' : 'Bỏ qua câu này'; };
+    $$('#s4 .lr-o').forEach(b => b.onclick = () => {
+      ans[q.id] = ans[q.id] === b.dataset.v ? undefined : b.dataset.v;
+      $$('#s4 .lr-o').forEach(c => c.setAttribute('aria-pressed', ans[q.id] === c.dataset.v)); nut();
+    });
+    const di = n => { i = n; ve(); window.scrollTo(0, 0); $('#lrDem').focus({ preventScroll: true }); };
+    if (cuoi) $('#lrKe').oninput = e => { ke = e.target.value; };
+    $('#lrTiep').onclick = () => cuoi ? xong() : di(i + 1);
+    if (i) $('#lrLui').onclick = () => di(i - 1);
+    if ($('#lrThem')) $('#lrThem').onclick = () => { tong = qs.length; di(i + 1); };
+    if ($('#lrBo')) $('#lrBo').onclick = xong;
+    nut();
+  };
+  ve();
 }
 function save(rec) {
   const i = entries.findIndex(e => e.id === rec.id);
@@ -2617,6 +2658,7 @@ function sachQue(v) {
   const rec = { id: v.id, ts: Number.isFinite(v.ts) ? v.ts : Date.UTC(y, m - 1, d, h - 7, mi), vals: v.vals, tg: v.tg, viecKey: v.viecKey, gt: v.gt === 'nu' ? 'nu' : 'nam', nam: /^\d{4}$/.test(v.nam) ? String(v.nam) : '',
     ai: ds(AI, v.ai) || 'toi', nhom: ds(NHOM, v.nhom) || 'khac', khoang: ds(KHOANG, v.khoang), mong: ds(MONG, v.mong), loai: v.loai === 'ngay' ? 'ngay' : '', cach: Object.hasOwn(CACH_TEN, v.cach) ? v.cach : 'xu-may' };
   for (const k of ['ten', 'cauhoi', 'viec', 'viecTen', 'hoancanh', 'suckhoe', 'ketqua']) rec[k] = chu(v[k]);
+  if (v.keThem) rec.keThem = chu(v.keThem);
   if (v.luan) rec.luan = chu(v.luan, 40000);
   if (v.lamroCho === true) rec.lamroCho = true;
   if (v.lamro && typeof v.lamro === 'object') rec.lamro = Object.fromEntries(Object.entries(v.lamro).filter(([, x]) => typeof x === 'string'));
@@ -2978,6 +3020,7 @@ function queBlocks(rec, c) {
     ['Việc', rec.viecTen || L.VIEC[rec.viecKey][0]],
     ['Câu hỏi', rec.cauhoi],
     ...(rec.hoancanh ? [['Hoàn cảnh', rec.hoancanh]] : []),
+    ...(rec.keThem ? [['Kể thêm', rec.keThem]] : []),
     ['Thời điểm hỏi', `${tg} (giờ Việt Nam); âm lịch ${t.am[0]}/${t.am[1]}/${t.am[2]}; ${t.text}`],
     ['Cách lập quẻ', `${CACH_TEN[rec.cach] || CACH_TEN['xu-may']}, số hào 1→6: ${rec.vals.join(', ')}`],
     ['Quẻ', `Chủ ${h.s}. ${h.t}; hỗ ${ho.t}${hb ? `; biến ${hb.s}. ${hb.t}` : '; quẻ tĩnh'}`],
