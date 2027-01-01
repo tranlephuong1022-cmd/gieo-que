@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lịch</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lịch">
+<meta name="theme-color" content="#0b6f6a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="phong.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1117);--ink:light-dark(#101a22,#e9eff3);--mo:light-dark(#566570,#9bacb8);--ke:light-dark(#dde4e8,#24313b);--nen:light-dark(#f1f5f7,#141d25);--bien:light-dark(#0f3a5c,#8fc4ea);--trennut:light-dark(#fff,#0b1117);
+--x:#0b6f6a;--v:#f4c02c;--d:#b4281c;--xc:light-dark(#0b6f6a,#5fc9bf);--vc:light-dark(#8a6200,#f4c02c);--dc:light-dark(#b4281c,#ff8f80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+main{max-width:720px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;min-height:44px}
+:focus-visible{outline:3px solid var(--bien);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0}ul{padding:0;list-style:none}
+h2{font-size:1.25rem;line-height:1.25;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+.p{padding:22px 18px 0}.nho{font-size:0.875rem;color:var(--mo)}
+/* tờ lịch */
+#to{padding:14px 8px 20px;color:#fff;touch-action:pan-y}
+.m2{background:var(--x)}.m1{background:var(--v)}.m0{background:var(--d)}
+#to.m1{color:#1b1500}
+#to .dau{display:flex;align-items:center;justify-content:space-between;text-align:center}
+#to .dau button{width:44px;display:grid;place-items:center}
+#to .thu{font-weight:600;font-size:1.0625rem;line-height:1.3}
+#to .so{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+#to .so b{font:400 clamp(128px,42vw,190px)/.95 "Abril Fatface","Didot",Georgia,serif;grid-column:2}
+#to .trang{justify-self:start;width:64px;height:64px;grid-column:3;grid-row:1}
+#to .am{text-align:center;font-size:1.0625rem;font-weight:600}
+#to .cc{text-align:center;font-size:0.875rem}
+#to .le{text-align:center;font-weight:700;margin-top:4px}
+#to .phan{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-top:14px}
+#to .phan h1{font-size:2rem;line-height:1.05;font-weight:700}
+#to .phan span{font-weight:600;font-size:1.125rem}
+#tuan{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:1px solid var(--ke)}
+#tuan button{padding:8px 0 10px;display:grid;justify-items:center;gap:1px;font-size:0.875rem;color:var(--mo)}
+#tuan b{font-size:1.0625rem;color:var(--ink)}#tuan i{width:22px;height:6px;border-radius:3px}
+#tuan [aria-current]{background:var(--nen)}
+.hg p{font-size:1.125rem;line-height:1.45;font-weight:500}.hg p+p{margin-top:6px}
+.hg b.h{color:var(--xc)}.hg b.g{color:var(--dc)}
+.hg .nho{margin-top:10px;font-weight:400;font-size:0.9375rem;line-height:1.5}
+.hai{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.hai li{padding:7px 0;border-top:1px solid var(--ke);font-size:0.9375rem;line-height:1.4}.hai h3{padding-bottom:6px}
+.hai div:first-child h3{color:var(--xc)}.hai div+div h3{color:var(--dc)}
+#gio{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:74px;margin-top:12px}
+#gio i{display:block;border-radius:3px 3px 0 0;background:var(--xc)}
+.gl{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;text-align:center;font-size:0.875rem;line-height:1.2;padding-top:5px}
+.gt{margin-top:10px;font-size:0.9375rem}
+dl{margin:10px 0 0}dl>div{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--ke);font-size:0.9375rem;line-height:1.45}
+dt{color:var(--mo)}dd{margin:0}
+.mat{padding:12px 0;border-top:1px solid var(--ke)}.mat:first-of-type{margin-top:10px}
+.mat header{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.mat p{font-size:0.9375rem;line-height:1.5;margin-top:3px}
+.nh{font-size:0.875rem;font-weight:700;white-space:nowrap}.n1{color:var(--xc)}.n0{color:var(--mo)}.n-1{color:var(--dc)}
+.lop{padding:12px 0;border-top:1px solid var(--ke)}.lop:first-of-type{margin-top:10px}
+.lop p{font-size:0.9375rem;line-height:1.5}
+.th{position:relative;height:8px;background:var(--nen);border-radius:4px;margin:7px 0 8px}
+.th::after{content:"";position:absolute;left:50%;top:-3px;width:2px;height:14px;background:var(--mo)}
+.th i{position:absolute;top:0;height:8px;border-radius:4px}
+.cham{background:var(--nen);margin-top:26px;padding:20px 18px 22px}
+.ba{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.ba button,.chip button{border:1.5px solid var(--ke);background:var(--bg);border-radius:10px;font-weight:600}
+.chip{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip button{padding:0 13px;font-size:0.875rem;font-weight:500}
+[aria-pressed=true]{background:var(--bien)!important;color:var(--trennut)!important;border-color:var(--bien)!important}
+textarea,input,select{width:100%;border:1.5px solid var(--ke);border-radius:10px;background:var(--bg);padding:10px 12px;font-size:1rem;min-height:46px}
+.nut{background:var(--bien);color:var(--trennut);border-radius:10px;font-weight:700;padding:0 20px;width:100%;margin-top:10px;min-height:48px}
+/* giỗ */
+.gi{padding:14px 0;border-top:1px solid var(--ke)}.gi:first-of-type{border-top:0}.gi p{font-size:0.9375rem;line-height:1.5}
+.gi header{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.gi header button{flex:none;font-weight:700;color:var(--bien);font-size:0.9375rem;text-align:right;min-height:32px}
+.nhac{display:block;width:100%;text-align:left;border:1.5px solid var(--bien);border-radius:10px;padding:12px 14px;font-size:0.9375rem;line-height:1.45;margin-top:12px}.nhac b{display:block}
+.lt u{position:absolute;top:3px;left:3px;font-size:0.875rem;font-weight:700;text-decoration:none;line-height:1}
+/* tháng */
+.dt{display:flex;align-items:center;justify-content:space-between;padding:14px 8px 8px}.dt button{width:48px;display:grid;place-items:center}
+.dt h2{font-size:1.5rem}
+.lt{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:0 8px}
+.lt span{text-align:center;font-size:0.875rem;color:var(--mo);padding:4px 0}
+.lt button{border-radius:8px;min-height:58px;display:grid;align-content:center;justify-items:center;line-height:1.15;color:#fff;position:relative}
+.lt .m1{color:#1b1500}.lt b{font-size:1.1875rem}.lt small{font-size:0.875rem}
+.lt .nay{outline:3px solid var(--ink);outline-offset:-3px}
+.lt em{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:currentColor}
+.chu{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:0.875rem;padding:12px 18px 0;color:var(--mo)}.chu i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+/* dòng ngày */
+.ds{margin-top:10px}.ds button{display:grid;grid-template-columns:52px 1fr auto;gap:12px;width:100%;text-align:left;align-items:center;padding:10px 0;border-top:1px solid var(--ke)}
+.ds .o{border-radius:8px;text-align:center;color:#fff;line-height:1.1;padding:7px 0;font-size:0.875rem}.ds .o.m1{color:#1b1500}.ds .o b{display:block;font-size:1.25rem}
+.ds strong{display:block;font-size:0.9375rem;line-height:1.35;font-weight:600}.ds span{font-size:0.875rem;color:var(--mo);line-height:1.4;display:block}
+.ds em{font-style:normal;font-weight:700;font-size:0.875rem;color:var(--xc)}
+.chon{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.chon label:first-child{grid-column:1/-1}
+label{font-size:0.875rem;color:var(--mo);display:block}label select,label input{margin-top:4px;color:var(--ink)}
+/* năm */
+#nhiet{display:grid;grid-template-columns:44px 1fr;gap:4px 8px;margin-top:14px;align-items:center;font-size:0.875rem}
+#nhiet div{display:grid;grid-template-columns:repeat(31,1fr);gap:1.5px}#nhiet i{height:19px;border-radius:2px;display:block}
+.tg{padding:16px 0;border-top:1px solid var(--ke)}.tg p{font-size:0.9375rem;line-height:1.5;margin-top:5px}
+.tg .tl{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:9px 0 4px}
+/* lá số */
+#laso{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(82px,auto));gap:3px;margin-top:12px;font-size:0.875rem;line-height:1.25}
+#laso button{background:var(--nen);border-radius:6px;padding:6px;text-align:left;display:grid;align-content:space-between;justify-items:start}
+#laso .ga{grid-area:2/2/4/4;display:grid;place-content:center;text-align:center;padding:8px;gap:3px;font-size:0.875rem}
+#laso b{font-size:0.875rem}#laso u{text-decoration:none;font-weight:700;display:block;color:var(--xc)}
+#laso .hop{box-shadow:inset 0 0 0 2px var(--bien)}#laso .dng{background:var(--bien);color:var(--trennut)}#laso .dng u{color:inherit}
+.sao{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.sao span{border:1.5px solid var(--ke);border-radius:8px;padding:2px 9px;font-size:0.875rem}.sao .t{border-color:var(--xc)}.sao .x{border-color:var(--dc)}.sao .c{background:var(--bien);color:var(--trennut);border-color:var(--bien);font-weight:600}
+#dt{margin-top:12px}#dt button{display:grid;grid-template-columns:92px 1fr 34px;gap:10px;align-items:center;width:100%;text-align:left;min-height:38px;font-size:0.875rem}
+#dt i{display:block;height:16px;border-radius:4px}#dt b{text-align:right;font-size:0.9375rem}
+.dtg{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.dtg h2,.dtg h3{min-width:0}.dtg b{flex:none;font-size:1.625rem;line-height:1;white-space:nowrap}.dtg small{font-size:0.875rem;font-weight:600}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:16px 18px 0;background:var(--nen);border-radius:12px;padding:4px}
+.seg button{min-width:0;line-height:1.2;padding:6px 2px;border-radius:9px;font-size:0.875rem;font-weight:600}
+.vb p{margin-top:10px;font-size:0.9375rem}.vb h3{margin-top:20px}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--ke);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav div{max-width:720px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav button{display:grid;justify-items:center;gap:2px;padding:9px 0 8px;font-size:0.875rem;color:var(--mo);font-weight:500}
+nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--bien);font-weight:700}
+@media(min-width:640px){.lt button{min-height:70px}}
+
+html{font-size:112.5%}html[data-co="1"]{font-size:100%}html[data-co="3"]{font-size:131.25%}
+nav button{font-size:14px;line-height:1.2;padding-inline:0}nav div{align-items:start}
+#to .ten{text-align:center;font-size:.9375rem;font-weight:600;opacity:.92;padding-bottom:2px}
+.seg{display:flex;flex-wrap:wrap}.seg button{flex:1 1 auto;padding:6px 10px;min-height:44px}
+.sk{display:block;width:100%;text-align:left;border-top:1px solid var(--ke);padding:13px 0}.sk b{display:block;font-size:1.0625rem;line-height:1.35}.sk span{display:block;color:var(--mo);font-size:.9375rem;line-height:1.45}.sk em{font-style:normal;font-weight:700;color:var(--bien)}
+.hn{background:var(--nen);padding:18px;margin-top:0}.hn .sk{border-color:var(--ke)}.hn .sk:first-of-type{border-top:0}
+.f label,.f .lb{margin-top:16px;font-size:1rem;color:var(--ink);font-weight:600;display:block}.f label>*{font-weight:400}.f .chip{margin:6px 0 0}.f .chip button{font-size:1rem;min-height:48px}
+.ba3{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px}.ba3 label{margin-top:8px;font-weight:400;font-size:.9375rem;color:var(--mo)}
+.nut.phu{background:transparent;color:var(--bien);border:1.5px solid var(--bien)}.nut.xoa{background:transparent;color:var(--dc);border:1.5px solid var(--dc)}
+.lt s{position:absolute;bottom:3px;right:4px;width:9px;height:9px;background:currentColor;clip-path:polygon(50% 0,64% 35%,100% 38%,72% 61%,82% 100%,50% 78%,18% 100%,28% 61%,0 38%,36% 35%)}
+.chon label{font-size:.9375rem}.mot{font-size:.9375rem;line-height:1.5;margin-top:8px}
+#laso b{overflow-wrap:anywhere}
+.saoic{display:inline-block;width:12px;height:12px;background:currentColor;clip-path:polygon(50% 0,64% 35%,100% 38%,72% 61%,82% 100%,50% 78%,18% 100%,28% 61%,0 38%,36% 35%)}
+#nhap{min-height:80dvh;display:grid;align-content:center;padding:24px 20px}#nhap h1{font-size:1.9rem;line-height:1.15;margin-bottom:10px}#nhap input[type=file]{margin-top:14px}
+h2+.sk,.nho+.sk{margin-top:10px}.lt u{left:2px;top:2px;font-size:11px}
+</style>
+</head>
+<body>
+<main id="man"><p class="p">Đang mở lịch…</p></main>
+<nav aria-label="Các mục"><div id="nav"></div></nav>
+<script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>
+// Máy tính lịch: âm dương lịch (Hồ Ngọc Đức, UTC+7), can chi, tiết khí, chọn ngày, chấm ngày theo một bảng dữ liệu riêng D.
+// Chuyển từ lich-phap/cong-cu/amlich.py và chonngay.py; kiem-thu.py đối chiếu lại từng ngày với bản Python.
+const MAY=(()=>{
+const CAN=['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'],CHI=['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+const HC=['Mộc','Mộc','Hỏa','Hỏa','Thổ','Thổ','Kim','Kim','Thủy','Thủy'],HZ=['Thủy','Thổ','Mộc','Mộc','Thổ','Hỏa','Hỏa','Thổ','Kim','Kim','Thổ','Thủy'];
+const TIET=['Xuân Phân','Thanh Minh','Cốc Vũ','Lập Hạ','Tiểu Mãn','Mang Chủng','Hạ Chí','Tiểu Thử','Đại Thử','Lập Thu','Xử Thử','Bạch Lộ','Thu Phân','Hàn Lộ','Sương Giáng','Lập Đông','Tiểu Tuyết','Đại Tuyết','Đông Chí','Tiểu Hàn','Đại Hàn','Lập Xuân','Vũ Thủy','Kinh Trập'];
+const NA=['Hải Trung Kim','Lư Trung Hỏa','Đại Lâm Mộc','Lộ Bàng Thổ','Kiếm Phong Kim','Sơn Đầu Hỏa','Giản Hạ Thủy','Thành Đầu Thổ','Bạch Lạp Kim','Dương Liễu Mộc','Tuyền Trung Thủy','Ốc Thượng Thổ','Tích Lịch Hỏa','Tùng Bách Mộc','Trường Lưu Thủy','Sa Trung Kim','Sơn Hạ Hỏa','Bình Địa Mộc','Bích Thượng Thổ','Kim Bạch Kim','Phú Đăng Hỏa','Thiên Hà Thủy','Đại Trạch Thổ','Thoa Xuyến Kim','Tang Đố Mộc','Đại Khê Thủy','Sa Trung Thổ','Thiên Thượng Hỏa','Thạch Lựu Mộc','Đại Hải Thủy'];
+const I=Math.floor,S=Math.sin,PI=Math.PI,R=PI/180,M=(a,n)=>((a%n)+n)%n,kep=(x,a,b)=>Math.max(a,Math.min(b,x)),TZ=7;
+const jdn=(d,m,y)=>{const a=I((14-m)/12),Y=y+4800-a,q=m+12*a-3;return d+I((153*q+2)/5)+365*Y+I(Y/4)-I(Y/100)+I(Y/400)-32045};
+const ngay=jd=>{const a=jd+32044,b=I((4*a+3)/146097),c=a-I(b*146097/4),d=I((4*c+3)/1461),e=c-I(1461*d/4),m=I((5*e+2)/153);return[e-I((153*m+2)/5)+1,m+3-12*I(m/10),b*100+d-4800+I(m/10)]};
+const nho=(f,c=new Map())=>k=>{let v=c.get(k);if(v===undefined){v=f(k);c.set(k,v)}return v};
+const soc=nho(k=>{const T=k/1236.85,T2=T*T,T3=T2*T;let J=2415020.75933+29.53058868*k+.0001178*T2-.000000155*T3+.00033*S((166.56+132.87*T-.009173*T2)*R);
+  const m=359.2242+29.10535608*k-.0000333*T2-.00000347*T3,p=306.0253+385.81691806*k+.0107306*T2+.00001236*T3,F=21.2964+390.67050646*k-.0016528*T2-.00000239*T3;
+  const C=(.1734-.000393*T)*S(m*R)+.0021*S(2*R*m)-.4068*S(p*R)+.0161*S(R*2*p)-.0004*S(R*3*p)+.0104*S(R*2*F)-.0051*S(R*(m+p))-.0074*S(R*(m-p))+.0004*S(R*(2*F+m))-.0004*S(R*(2*F-m))-.0006*S(R*(2*F+p))+.001*S(R*(2*F-p))+.0005*S(R*(2*p+m));
+  const dt=T<-11?.001+.000839*T+.0002261*T2-.00000845*T3-.000000081*T*T3:-.000278+.000265*T+.000262*T2;return I(J+C-dt+.5+TZ/24)});
+const cungMT=n=>{const T=(n-.5-TZ/24-2451545)/36525,T2=T*T,m=357.5291+35999.0503*T-.0001559*T2-.00000048*T*T2,L0=280.46645+36000.76983*T+.0003032*T2;
+  let L=(L0+(1.9146-.004817*T-.000014*T2)*S(R*m)+(.019993-.000101*T)*S(R*2*m)+.00029*S(R*3*m))*R;L-=PI*2*I(L/(PI*2));return I(L/PI*6)};
+const th11=nho(y=>{const k=I((jdn(31,12,y)-2415021)/29.530588853),n=soc(k);return cungMT(n)>=9?soc(k-1):n});
+const nhuan=nho(a=>{const k=I((a-2415021.076998695)/29.530588853+.5);let i=1,arc=cungMT(soc(k+1)),last;do{last=arc;i++;arc=cungMT(soc(k+i))}while(arc!==last&&i<14);return i-1});
+function am(d,m,y){const n=jdn(d,m,y),k=I((n-2415021.076998695)/29.530588853);let s=soc(k+1);if(s>n)s=soc(k);let a=th11(y),b=a,ly;
+  if(a>=s){ly=y;a=th11(y-1)}else{ly=y+1;b=th11(y+1)}const diff=I((s-a)/29);let leap=0,lm=diff+11;
+  if(b-a>365){const l=nhuan(a);if(diff>=l){lm=diff+10;if(diff===l)leap=1}}if(lm>12)lm-=12;if(lm>=11&&diff<4)ly--;return[n-s+1,lm,ly,leap]}
+function duong(ld,lm,ly,leap=0){const a=th11(lm<11?ly-1:ly),b=th11(lm<11?ly:ly+1),k=I(.5+(a-2415021.076998695)/29.530588853);let off=lm-11;if(off<0)off+=12;
+  if(b-a>365){const l=nhuan(a);let t=l-2;if(t<0)t+=12;if(leap&&lm!==t)return null;if(leap||off>=l)off++}else if(leap)return null;
+  const s=soc(k+off);if(ld>soc(k+off+1)-s)return null;return ngay(s+ld-1)}
+const dT=y=>{let t;if(y<1920){t=y-1900;return-2.79+1.494119*t-.0598939*t**2+.0061966*t**3-.000197*t**4}if(y<1941){t=y-1920;return 21.2+.84493*t-.0761*t**2+.0020936*t**3}if(y<1961){t=y-1950;return 29.07+.407*t-t**2/233+t**3/2547}
+  if(y<1986){t=y-1975;return 45.45+1.067*t-t**2/260-t**3/718}if(y<2005){t=y-2000;return 63.86+.3345*t-.060374*t**2+.0017275*t**3+.000651814*t**4+.00002373599*t**5}if(y<2050){t=y-2000;return 62.92+.32217*t+.005589*t**2}return-20+32*((y-1820)/100)**2-.5628*(2150-y)};
+const kd=j=>{const T=(j+dT(2000+(j-2451545)/365.25)/86400-2451545)/36525,L0=280.46646+36000.76983*T+.0003032*T*T,m=357.52911+35999.05029*T-.0001537*T*T,
+  C=(1.914602-.004817*T-.000014*T*T)*S(m*R)+(.019993-.000101*T)*S(2*m*R)+.000289*S(3*m*R);return M(L0+C-.00569-.00478*S((125.04-1934.136*T)*R),360)};
+const cuoi=nho(n=>kd(n+.5-TZ/24)); // kinh độ lúc 24 giờ
+function tietNgay(n){const a=cuoi(n-1),b=cuoi(n),q=I(b/15);if(I(a/15)===q)return null;let j=n-.5-TZ/24+M(q*15-a,360)/M(b-a,360);
+  for(let i=0;i<8;i++)j+=(M(q*15-kd(j)+180,360)-180)*365.2422/360;const s=Math.round((j+TZ/24+.5-n)*1440);return[TIET[q],`${String(I(s/60)%24).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`]}
+const cc=(c,z)=>CAN[c]+' '+CHI[z],ccNam=y=>[M(y+6,10),M(y+8,12)],ccThang=(m,y)=>[M(y*12+m+3,10),M(m+1,12)],napAm=(c,z)=>{for(let i=0;i<60;i++)if(i%10===c&&i%12===z)return NA[i>>1]};
+
+const THAN=[['Thanh Long',1],['Minh Đường',1],['Thiên Hình',0],['Chu Tước',0],['Kim Quỹ',1],['Kim Đường (Bảo Quang)',1],['Bạch Hổ',0],['Ngọc Đường',1],['Thiên Lao',0],['Huyền Vũ',0],['Tư Mệnh',1],['Câu Trần',0]];
+const hoangDao=(g,x)=>THAN[M(x-M(g-2,6)*2,12)];
+const TRUC=['Kiến','Trừ','Mãn','Bình','Định','Chấp','Phá','Nguy','Thành','Thu','Khai','Bế'];
+const TRUC_Y={Kiến:['xuất hành, gặp gỡ, cầu tài nhỏ','động thổ, đào giếng, an táng'],Trừ:['bỏ cái cũ, chữa bệnh, dọn dẹp, cúng giải','khai trương lớn, cưới hỏi, đi xa'],Mãn:['cầu tài, nhập kho, tế tự','kiện tụng, an táng'],Bình:['sửa đường, san lấp, việc thường ngày','đào đất, khai mương, việc trọng đại'],Định:['ký kết, giao dịch, cưới hỏi, mua bán','kiện tụng, xuất hành xa, chữa bệnh'],Chấp:['xây sửa, trồng trọt, lập giao ước','xuất hành, dời nhà, xuất tiền'],Phá:['phá dỡ, chữa bệnh, giải trừ','hầu hết việc lớn'],Nguy:['cúng lễ, việc nhỏ làm cẩn thận','leo cao, đi thuyền, việc lớn'],Thành:['hầu hết việc: ký kết, cưới hỏi, nhập trạch','kiện tụng, tranh chấp'],Thu:['thu hoạch, nhập kho, mua sắm tích trữ','khai trương, xuất hành, an táng'],Khai:['mở việc mới, xuất hành, cưới hỏi','an táng, động thổ'],Bế:['lấp hố, xây tường, cất giữ','xuất hành, chữa mắt, việc cần thông suốt']};
+const TU=[['Giác',1],['Cang',0],['Đê',0],['Phòng',1],['Tâm',0],['Vĩ',1],['Cơ',1],['Đẩu',1],['Ngưu',0],['Nữ',0],['Hư',0],['Nguy',0],['Thất',1],['Bích',1],['Khuê',0],['Lâu',1],['Vị',1],['Mão',0],['Tất',1],['Chủy',0],['Sâm',1],['Tỉnh',1],['Quỷ',0],['Liễu',0],['Tinh',0],['Trương',1],['Dực',0],['Chẩn',1]];
+const z=s=>s.split(' ').map(x=>CHI.indexOf(x)),T_DUC='Đinh Thân Nhâm Tân Hợi Giáp Quý Dần Bính Ất Tỵ Canh'.split(' '),T_HOP=['Nhâm','','Đinh','Bính','','Kỷ','Mậu','','Tân','Canh','','Ất'];
+const N_DUC=['Nhâm','Canh','Bính','Giáp'],N_HOP=['Đinh','Ất','Tân','Kỷ'],T_AN=new Set([0,1,2,3,4,15,16,17,18,19,45,46,47,48,49]);
+const T_XA=m=>[2,3,4].includes(m)?'Mậu Dần':[5,6,7].includes(m)?'Giáp Ngọ':[8,9,10].includes(m)?'Mậu Thân':'Giáp Tý';
+const MA=[2,11,8,5],LUC=[1,0,11,10,9,8,7,6,5,4,3,2];
+const THU_TU=z('Tuất Thìn Hợi Tỵ Tý Ngọ Sửu Mùi Dần Thân Mão Dậu'),SC_AM=z('Tỵ Tý Mùi Mão Thân Tuất Hợi Sửu Ngọ Dậu Dần Thìn'),SC_D=z('Tý Sửu Sửu Tuất Thìn Thìn Sửu Thìn Sửu Thìn Mùi Thìn');
+const TAM=[3,7,13,18,22,27],NK=[5,14,23],DC=new Set('1-13 2-11 3-9 4-7 5-5 6-3 7-8 7-29 8-27 9-25 10-23 11-21 12-19'.split(' '));
+const LUU=(y)=>{const[c,q]=ccNam(y),l=[2,3,5,6,5,6,8,9,11,0][c];return{'Thái Tuế':q,'Lộc Tồn':l,'Kình Dương':M(l+1,12),'Đà La':M(l-1,12),'Thiên Mã':MA[q%4],'Tang Môn':M(q+2,12),'Bạch Hổ':M(q+8,12),'Thiên Khốc':M(6-q,12),'Thiên Hư':M(6+q,12)}};
+const VIEC={'giay-to':['Định Thành Khai Mãn','Phá Bế Nguy'],'xuat-hanh':['Kiến Thành Khai','Phá Bế Chấp Định Thu'],'gap-go':['Kiến Định Thành Khai Mãn','Phá Bế'],'kham-benh':['Trừ Phá Thành','Định Bế Mãn'],'cung-le':['Trừ Mãn Nguy Định Thành','Phá'],'dong-tho':['Định Chấp Thành Bình','Kiến Phá Khai Nguy'],'nhap-trach':['Định Thành Khai Mãn','Phá Bế Nguy Chấp'],'cuoi-hoi':['Định Thành Khai','Phá Bế Nguy Trừ'],'mua-sam':['Thành Mãn Khai Định','Phá Bế Nguy'],'khai-truong':['Mãn Định Thành Khai','Phá Bế Nguy Thu']};
+const TEN_VIEC={'xuat-hanh':'Đi xa, về quê','gap-go':'Gặp bạn bè, họp họ','kham-benh':'Khám, chữa bệnh','cung-le':'Cúng lễ, việc tâm linh','giay-to':'Ký giấy tờ, việc nhà đất','dong-tho':'Động thổ, sửa nhà','nhap-trach':'Nhập trạch, chuyển chỗ','cuoi-hoi':'Cưới hỏi trong họ','mua-sam':'Mua đồ lớn, mua xe','khai-truong':'Mở việc mới','nghi-ngoi':'Nghỉ ngơi, dưỡng sức'},DS=Object.keys(TEN_VIEC);
+const KY_Y={'Tam Nương':'Tam Nương: dân gian kiêng khởi sự, cưới hỏi, khai trương.','Nguyệt Kỵ':'Nguyệt Kỵ (mùng 5, 14, 23): kiêng xuất hành và khởi sự.','Dương Công Kỵ Nhật':'Dương Công kỵ nhật: kiêng mọi việc lớn.','Tứ Ly':'Tứ Ly, ngày trước hai Phân hai Chí: khí đang chuyển, nên nghỉ.','Tứ Tuyệt':'Tứ Tuyệt, ngày trước bốn tiết Lập: khí mùa cũ cạn, không khởi sự.','Nguyệt Phá':'Nguyệt Phá: ngày xung với tháng, việc hẹn dễ vỡ.','Thụ Tử':'Thụ Tử: kiêng việc lớn.','Sát Chủ Dương':'Sát Chủ: kiêng xây dựng, cưới hỏi, mua xe.'};
+const HY=['Đông Bắc','Tây Bắc','Tây Nam','Nam','Đông Nam'];
+const LE_D={'1-1':'Tết Dương lịch','3-2':'Ngày thành lập Đảng','27-2':'Ngày Thầy thuốc Việt Nam','8-3':'Quốc tế Phụ nữ','30-4':'Ngày Thống nhất đất nước','1-5':'Quốc tế Lao động','1-6':'Quốc tế Thiếu nhi','28-6':'Ngày Gia đình Việt Nam','27-7':'Ngày Thương binh Liệt sĩ','2-9':'Quốc khánh','1-10':'Ngày Người cao tuổi','20-10':'Phụ nữ Việt Nam','20-11':'Nhà giáo Việt Nam','22-12':'Ngày thành lập Quân đội','25-12':'Giáng sinh'};
+const LE_A={'1-1':'Mùng 1 Tết','2-1':'Mùng 2 Tết','3-1':'Mùng 3 Tết','15-1':'Rằm tháng Giêng','3-3':'Tết Hàn thực','10-3':'Giỗ Tổ Hùng Vương','15-4':'Phật Đản','5-5':'Tết Đoan Ngọ','15-7':'Vu Lan','15-8':'Trung thu','23-12':'Cúng ông Công ông Táo'};
+
+// Phần lịch chung, không cần dữ liệu riêng
+const chung=nho(n=>{const[d,m,y]=ngay(n),A=am(d,m,y),c=M(n+9,10),q=M(n+1,12),K=cuoi(n),tm=I(M(K-315,360)/30)+1,nt=m<=2&&tm>=11?y-1:y,ct=M(nt*12+tm+3,10),zt=M(tm+1,12);
+  const sao=(m,zt)=>{const t=[],x=[],C=CAN[c],Z=CHI[q];if([C,Z].includes(T_DUC[m-1]))t.push(['Thiên Đức',2]);if([C,Z].includes(T_HOP[m-1]))t.push(['Thiên Đức Hợp',1]);if(C===N_DUC[zt%4])t.push(['Nguyệt Đức',2]);if(C===N_HOP[zt%4])t.push(['Nguyệt Đức Hợp',1]);
+    if(cc(c,q)===T_XA(zt))t.push(['Thiên Xá',2]);let g=0;while(g%10!==c||g%12!==q)g++;if(T_AN.has(g))t.push(['Thiên Ân',1]);if(q===MA[zt%4])t.push(['Dịch Mã',1]);if(q!==zt&&q%4===zt%4)t.push(['Tam Hợp',1]);if(LUC[zt]===q)t.push(['Lục Hợp',1]);
+    if(q===M(zt+6,12))x.push(['Nguyệt Phá',3]);const tc=M(5+7*(m-1),12);if(q===tc)x.push(['Thiên Cương',2]);if(q===M(tc+6,12))x.push(['Hà Khôi',2]);return[t,x]};
+  const[tot,xau]=sao(tm,zt),L=A[1];if(q===THU_TU[L-1])xau.push(['Thụ Tử',3]);if(q===SC_D[L-1])xau.push(['Sát Chủ Dương',3]);if(q===SC_AM[L-1])xau.push(['Sát Chủ Âm',1]);
+  const ky=[];if(TAM.includes(A[0]))ky.push('Tam Nương');if(NK.includes(A[0]))ky.push('Nguyệt Kỵ');if(DC.has(A[1]+'-'+A[0]))ky.push('Dương Công Kỵ Nhật');
+  const k2=cuoi(n+1);if(I(K/45)!==I(k2/45))ky.push(I(k2/45)%2?'Tứ Tuyệt':'Tứ Ly');
+  const za=ccThang(A[1],A[2])[1];return{n,d,m,y,am:A,c,q,ct,zt,hd:hoangDao(zt,q),truc:TRUC[M(q-zt,12)],tu:TU[M(n-2461385,28)],tot,xau,ky,hdA:hoangDao(za,q)[0],trucA:TRUC[M(q-za,12)],tiet:tietNgay(n),kh:TIET[I(K/15)]}});
+
+function tao(D){
+  const[ct0,zt0]=D.tuoi,iZ=x=>CHI.indexOf(x),goc=i=>D.cung[CHI[i]];
+  const luu=nho(LUU),cungThang=(m,y)=>M(ccNam(y)[1]-(D.thangSinh-1)+D.gioSinh+m-1,12);
+  const luuCung=nho(k=>{const[y,i]=k.split('-').map(Number);return Object.entries(luu(y)).filter(e=>e[1]===i).map(e=>e[0])});
+  const sucCung=(i,y)=>kep(goc(i).suc+luuCung(y+'-'+i).reduce((s,x)=>s+(D.luu[x].w||0),0),-2,2);
+  const canDiem=(c,q)=>HC[c]==='Kim'&&(q===0||q===11)?0:D.hanh[HC[c]];
+  const gio=(q)=>CHI.map((t,i)=>{let d=(hoangDao(q,i)[1]?1:0)+(D.gioHop.includes(t)?1:0);if(i===M(q+6,12)||D.gioTranh.includes(t))return 0;return d>=2?3:d===1?2:1}).join('');
+  const hopLai=(...a)=>[...new Set(a.flat())],hoa=s=>s[0].toUpperCase()+s.slice(1);
+  function viec(ma,g,bt,cn,mau,xung,nang){if(ma==='nghi-ngoi')return mau===0||xung?2:bt<0?1:0;
+    const[nen,kieng]=VIEC[ma].map(s=>s.split(' '));let n=nang;
+    if(['gap-go','kham-benh','cung-le'].includes(ma))n=nang.filter(x=>x==='Dương Công Kỵ Nhật'||x==='Thụ Tử'||(x==='Nguyệt Phá'&&ma!=='kham-benh'));
+    if(ma==='cung-le'&&g.xau.some(x=>x[0]==='Sát Chủ Âm'))return 0;if(xung||kieng.includes(g.truc)||n.length)return 0;
+    let s=(g.hd[1]?1.5:-1)+(nen.includes(g.truc)?2:0)+(g.tu[1]?.5:-.5)+bt*2.5+g.tot.reduce((a,x)=>a+x[1],0)*.5-g.xau.reduce((a,x)=>a+x[1],0)*.5;
+    if(ma==='xuat-hanh'&&D.cungTranhDi.includes(CHI[cn]))s-=1;return s>=3&&bt>=0?2:s>=1&&bt>=-.45?1:0}
+  const X=nho(n=>{const g=chung(n),[ld,lm,ly,leap]=g.am,C=D.can[CAN[g.c]],Z=D.chi[CHI[g.q]];
+    const bt=kep((canDiem(g.c,g.q)+Z.diem+(D.mua[CHI[g.zt]]||0))/4.5,-1,1),iT=cungThang(lm,ly),iN=M(iT+ld-1,12),q=goc(iN),tv=kep((sucCung(iN,ly)+.25*sucCung(iT,ly))/2.25,-1,1);
+    const xung=g.q===M(zt0+6,12)?([0,1,2,3].some(a=>(g.c===a&&ct0===a+6)||(ct0===a&&g.c===a+6))||khac(HC[g.c],HC[ct0])||khac(HC[ct0],HC[g.c])?'Thiên khắc địa xung với tuổi':'Ngày xung tuổi'):'';
+    const nang=[...g.ky,...g.xau.map(x=>x[0]).filter(x=>['Nguyệt Phá','Thụ Tử','Sát Chủ Dương'].includes(x))];
+    let dg=(g.hd[1]?2:-2)+(g.tu[1]?1:-1)+(['Định','Thành','Khai'].includes(g.truc)?2:['Phá','Bế','Nguy'].includes(g.truc)?-2:0)+g.tot.reduce((a,x)=>a+x[1],0)-g.xau.reduce((a,x)=>a+x[1],0);
+    const lp=kep((dg-2*g.ky.length)/6,-1,1);let diem=5+2.4*bt+1.4*tv+1.2*lp,mau=diem>=6?2:diem>=3.5?1:0;
+    if(mau===2&&(xung||CHI[g.q]===D.chiKy||nang.includes('Nguyệt Phá'))){mau=1;diem=Math.min(diem,5.9)}diem=Math.round(diem*10)/10;
+    const dh=[...C.dh.map(x=>[...x,`${CAN[g.c]}: ${C.than}`]),...Z.dh.map(x=>[...x,'chi '+CHI[g.q]]),...q.dh.map(x=>[...x,'cung '+q.ten]),...luuCung(ly+'-'+iN).filter(s=>D.luu[s].dh).map(s=>[...D.luu[s].dh,s+' lưu năm '+cc(...ccNam(ly))])];
+    if(nang.length)dh.push(['viec',-1,`Lịch có ngày kỵ (${nang.join(', ')}): đừng chọn làm ngày khởi sự việc lớn.`,'khởi sự việc lớn','lịch chọn ngày']);
+    else if(['Thành','Khai','Định'].includes(g.truc)&&g.hd[1]&&bt>-.3&&!xung)dh.push(['viec',1,`Hoàng Đạo gặp Trực ${g.truc}: ngày sạch, hợp làm việc đã định.`,'làm việc đã định','lịch chọn ngày']);
+    const mat={};[...dh].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).forEach(([m,w,t,,r])=>{const o=mat[m]??={w:0,t:[],r:[]};o.w+=w;o.t.push(t);o.r.push(r)});
+    const cong=dh.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),tru=dh.filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]);
+    const hop=cong[0]?.[3]||'việc quen tay, nghỉ ngơi';let giu=tru[0]?.[3]||'';if(mau===0&&tru[1]&&tru[1][3]!==giu)giu+='; '+tru[1][3];
+    const v=[bt,tv,lp].map(x=>x>=.25?1:x<=-.25?-1:0),ten=['Bát Tự','Tử Vi','lịch chọn ngày'],th=ten.filter((_,i)=>v[i]>0),ng=ten.filter((_,i)=>v[i]<0);
+    const lech=th.length&&ng.length?`${hoa(th.join(' và '))} thuận, ${ng.join(' và ')} thì không. `+(v[2]<0?'Việc thường ngày bác cứ làm; việc lớn nên chọn ngày khác.':v[0]<0&&v[2]>0?'Lịch chung đẹp nhưng không hợp riêng bác, nên làm vừa sức.':v[0]>0?'Ngày nâng đỡ bác, chỉ cần giữ đúng điều mà cung hạn nhắc.':'Bác làm chậm lại, dựa vào phần thuận.')
+      :th.length>=2?(th.length===3?'Cả ba cách tính cùng thuận':`${hoa(th.join(' và '))} cùng thuận, phần còn lại không chống`)+', nên lời báo hôm nay chắc hơn thường lệ.'
+      :ng.length>=2?(ng.length===3?'Cả ba cách tính cùng nhắc giữ':`${hoa(ng.join(' và '))} cùng nhắc giữ`)+', nên bác để ý kỹ phần cần tránh.':th.length?`${hoa(th[0])} thuận, hai phần còn lại bình thường: một ngày nhẹ nhàng.`:ng.length?`${hoa(ng[0])} nhắc giữ một chút, hai phần còn lại bình thường.`:'Không có dấu hiệu nào mạnh: một ngày bình thường, tùy cách bác dùng.';
+    let tranh=hopLai(Z.tranh,q.tranh,C.tranh);if(nang.length)tranh=hopLai(['Chọn hôm nay để khởi sự việc lớn'],tranh);
+    const hy=HY[g.c%5],ok=D.huongHop.includes(hy),s=new Date(Date.UTC(g.y,g.m-1,g.d)).toISOString().slice(0,10);
+    const le=[LE_D[g.d+'-'+g.m],!leap&&LE_A[ld+'-'+lm],D.le[ld+'-'+lm+(leap?'n':'')]].filter(Boolean),ma=chung1(n+1);if(ma[0]===1&&ma[1]===1)le.push('Giao thừa');
+    const l9=luuCung(ly+'-'+iN);
+    return{d:s,n,am:g.am,cuoi:ma[0]===1,cc:cc(g.c,g.q),ct:cc(g.ct,g.zt),cna:cc(...ccNam(ly)),na:napAm(g.c,g.q),diem,mau,lop:[bt,tv,lp],hop,giu,lech,cung:CHI[iN],cungt:CHI[iT],
+      bt:`${CAN[g.c]} là ${C.than}. ${C.y} ${Z.y}`,tv:`Hạn ngày ở cung ${q.ten} (${CHI[iN]}), chủ ${q.mat}. Sao: ${q.sao}.`+(l9.length?` Năm nay thêm ${l9.join(', ')} lưu.`:''),
+      hd:g.hd,truc:g.truc,tn:TRUC_Y[g.truc],tu:g.tu,st:g.tot.map(x=>x[0]),sx:g.xau.map(x=>x[0]),ky:nang.map(x=>KY_Y[x]),kyt:nang,xung,khac:g.hdA!==g.hd[0]||g.trucA!==g.truc?`Lịch treo tường tính theo tháng âm sẽ ghi ${g.hdA}, Trực ${g.trucA}.`:'',
+      mat,nen:hopLai(C.nen,q.nen,Z.nen).slice(0,4),tranh:tranh.slice(0,4),gio:gio(g.q),huong:ok?`${hy} (Hỷ thần, hợp cung ${D.cungPhi} của bác)`:D.huongChinh,hp:ok?'':`Hỷ thần ở ${hy}, phương này không hợp bác nên giữ hướng ${D.huongChinh}.`,ao:D.mau[HC[g.c]],le,tiet:g.tiet,kh:g.kh,
+      viec:DS.map(m=>viec(m,g,bt,iN,mau,xung,nang)).join('')}});
+  const chung1=n=>am(...ngay(n));
+  const iso=s=>{const[y,m,d]=s.split('-').map(Number);return X(jdn(d,m,y))};
+  const thangAm=(m,y,l=0)=>{const a=duong(1,m,y,l);if(!a)return null;const ds=[];let n=jdn(...a);do ds.push(X(n++));while(!ds[ds.length-1].cuoi);return ds};
+  const tb=a=>a.reduce((s,x)=>s+x.diem,0)/a.length,nghia=v=>v>=.25?'thuận':v<=-.25?'cần giữ':'bình';
+  const nam=nho(y=>{const ths=[];for(let m=1;m<=12;m++)for(const l of[0,1]){const ds=thangAm(m,y,l);if(ds)ths.push({m,y,l,ds})}const g=tb(ths.flatMap(t=>t.ds)),[c,q]=ccNam(y),tuoi=y-D.namSinh+1,th=M(D.tieuHanKhoi+tuoi-1,12),tt=luu(y)['Thái Tuế'];
+    ths.forEach(t=>{const i=cungThang(t.m,y),[tc,tz]=ccThang(t.m,y),tv=kep(sucCung(i,y)/2,-1,1),bt=kep((canDiem(tc,tz)+D.chi[CHI[tz]].diem)/4.5,-1,1);t.tb=tb(t.ds);Object.assign(t,{cung:CHI[i],tv,bt,cc:cc(tc,tz),hanh:`can ${HC[tc]}, chi ${HZ[tz]}`,diem:Math.round(kep(5+2*tv+1.6*bt+kep(t.tb-g,-1,1),0,10)*10)/10,luu:luuCung(y+'-'+i)})});
+    const bt=kep((canDiem(c,q)+D.chi[CHI[q]].diem)/4.5,-1,1),tv=kep((sucCung(th,y)+.5*sucCung(tt,y))/2.25,-1,1),diem=Math.round((5+2.4*bt+1.4*tv)*10)/10;
+    const so=M(y-2027,9),P=['Trung tâm','Tây Bắc','Tây','Đông Bắc','Nam','Bắc','Tây Nam','Đông','Đông Nam'],sao=k=>P[M(k-(9-so||9),9)],H=['Bắc','Đông Bắc','Đông Bắc','Đông','Đông Nam','Đông Nam','Nam','Tây Nam','Tây Nam','Tây','Tây Bắc','Tây Bắc'];
+    return{y,cc:cc(c,q),can:CAN[c],chi:CHI[q],tuoi,tieuHan:CHI[th],ths,bt,tv,diem,luu:luu(y),ngu:sao(5),nhi:sao(2),tuePha:H[M(q+6,12)]}});
+  return{X,iso,nam,thangAm,nghia,luuCung:(y,k)=>luuCung(y+'-'+iZ(k))}}
+const khac=(a,b)=>({Mộc:'Thổ',Thổ:'Thủy',Thủy:'Hỏa',Hỏa:'Kim',Kim:'Mộc'})[a]===b;
+return{CAN,CHI,jdn,ngay,am,duong,chung,tao,cc,ccNam,viec:DS.map(k=>[k,TEN_VIEC[k]]),tietTen:TIET}})();
+if(typeof module!=='undefined')module.exports=MAY;
+</script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],man=$('#man');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CHI=MAY.CHI,GIO=['23–1h','1–3h','3–5h','5–7h','7–9h','9–11h','11–13h','13–15h','15–17h','17–19h','19–21h','21–23h'];
+const THU=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'],T2=['CN','T2','T3','T4','T5','T6','T7'];
+const MAU=['Ngày cần giữ','Ngày vừa','Ngày thuận'];
+const MAT={suc:'Sức khỏe',duong:'Đi lại, té ngã',nha:'Vợ chồng, nhà cửa',con:'Con cháu',to:'Tổ tiên, việc họ',ban:'Bạn bè, hàng xóm',tien:'Tiền bạc',viec:'Giấy tờ, việc chung'};
+const LOAI={kyniem:'Kỷ niệm',sinhnhat:'Sinh nhật',gio:'Ngày giỗ',giadinh:'Việc nhà, việc họ',suckhoe:'Sức khỏe',khac:'Việc khác'},LAP={nam:'Hằng năm',thang:'Hằng tháng',khong:'Chỉ một lần'};
+const ic=(d,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,TRAI='M15 5l-7 7 7 7',PHAI='M9 5l7 7-7 7';
+const TAB=[['ngay','Hôm nay','M5 4h14v16H5zM5 9h14M10 13h4M12 13v4'],['thang','Lịch tháng','M4 5h16v15H4zM4 10h16M9 10v10M15 10v10M4 15h16'],['sk','Sự kiện','M12 4l2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L12 16.4 7 19.2l1.2-5.6L4 9.8l5.6-.6z'],['chon','Chọn ngày','M4 12l5 5L20 6'],['tra','Tra cứu','M10.5 4a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM15.5 15.5L20 20']];
+const DAU=1920,CUOI=2099; // giới hạn năm của lịch
+const giu={lay(k,m){try{return JSON.parse(localStorage.getItem('lichnha:'+k))??m}catch{return m}},cat(k,v){try{localStorage.setItem('lichnha:'+k,JSON.stringify(v));return true}catch{return false}}};
+let D=null,L=null,tab='ngay',chon='',thang='',muc='nam',skMuc='toi',viec='kham-benh',loc='all',khoang='',namXem=0,cungXem='',sua=null,sk=giu.lay('su-kien',[]),boGio=giu.lay('bo-gio',[]),tim={};
+if(!Array.isArray(sk))sk=[];if(!Array.isArray(boGio))boGio=[];
+const pad=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,ngIso=([d,m,y])=>`${y}-${pad(m)}-${pad(d)}`;
+const Dt=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},nay=()=>iso(new Date());
+const kep=s=>s<DAU+'-01-01'?DAU+'-01-01':s>CUOI+'-12-31'?CUOI+'-12-31':s;
+const X=s=>L.iso(s),di1=(s,k)=>{const d=Dt(s);d.setDate(d.getDate()+k);return iso(d)};
+const dai=(s,n)=>{const o=[];let k=X(s).n;for(let i=0;i<n;i++)o.push(L.X(k+i));return o};
+const dm=s=>{const[,m,d]=s.split('-');return+d+'/'+ +m},dmy=s=>dm(s)+'/'+s.slice(0,4),phay=x=>String(x).replace('.',','),thu=s=>THU[Dt(s).getDay()];
+const amT=(m,l)=>(m===1?'Giêng':m===12?'Chạp':m)+(l?' nhuận':''),amS=a=>a[0]+'/'+a[1]+(a[3]?' nhuận':''),li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+
+/* ---------- sự kiện ---------- */
+// goc.k: 'am' | 'duong'; goc.y có thể trống nếu không nhớ năm. Sự kiện theo ngày âm 30 rơi vào 29 khi tháng thiếu; tháng nhuận không lặp việc hằng năm.
+const thangCo=(m,y)=>new Date(y,m,0).getDate();
+function khop(e,x){const g=e.goc,[y,m,d]=x.d.split('-').map(Number);let nam;
+  if(g.k==='am'){const[ld,lm,ly,l]=x.am,dung=ld===g.d||(g.d===30&&ld===29&&x.cuoi);if(!dung)return null;nam=ly;
+    if(e.lap==='khong')return lm===g.m&&ly===g.y&&(!!g.n===!!l)?{n:0}:null;
+    if(e.lap==='thang'){if(g.y&&(ly<g.y||(ly===g.y&&(lm<g.m||(lm===g.m&&g.n&&!l)))))return null;return{n:0,th:1}}
+    if(lm!==g.m)return null;if(l&&!(g.n&&ly===g.y))return null;if(g.n&&ly===g.y&&!l)return null}
+  else{const dung=d===g.d||(g.d>d&&d===thangCo(m,y));if(!dung)return null;nam=y;
+    if(e.lap==='khong')return m===g.m&&y===g.y?{n:0}:null;
+    if(e.lap==='thang'){if(g.y&&(y<g.y||(y===g.y&&m<g.m)))return null;return{n:0,th:1}}
+    if(m!==g.m)return null}
+  if(g.y&&nam<g.y)return null;return{n:g.y?nam-g.y:null}}
+const skNgay=x=>sk.map(e=>[e,khop(e,x)]).filter(r=>r[1]);
+const gocChu=g=>g.k==='am'?`${g.d} tháng ${amT(g.m,g.n)} âm${g.y?' năm '+MAY.cc(...MAY.ccNam(g.y))+' '+g.y:''}`:`${g.d}/${g.m}${g.y?'/'+g.y:''} dương`;
+const lan=(e,r)=>r.th?'lặp hằng tháng':!r.n?'':e.loai==='sinhnhat'?(e.goc.k==='am'?`tròn ${r.n} năm, ${r.n+1} tuổi âm`:`tròn ${r.n} tuổi`):e.loai==='gio'?`giỗ thứ ${r.n}`:`đã ${r.n} năm`;
+const theSk=([e,r],them='')=>`<button class="sk" data-sk="${esc(e.id)}"><b>${esc(e.ten)}</b><span>${[them,LOAI[e.loai]||'Việc khác',lan(e,r),e.lap==='khong'?'':'gốc '+gocChu(e.goc)].filter(Boolean).map(esc).join(', ')}</span>${e.ghi?`<span style="color:var(--ink)">${esc(e.ghi)}</span>`:''}</button>`;
+// giỗ trong họ
+const gioNgay=x=>!D.gio||x.am[3]?[]:D.gio.ds.filter(g=>!boGio.includes(g.k)&&g.t===x.am[1]&&(g.n===x.am[0]||(g.n===30&&x.am[0]===29&&x.cuoi)));
+const conHoi=g=>g.doi&&!boGio.includes(g.doi)&&!boGio.includes(g.k);
+const theGio=(g,x,nut)=>`<div class="gi"><header><h3>${esc(g.ten)}</h3>${nut?`<button data-d="${x.d}">${T2[Dt(x.d).getDay()]} ${dmy(x.d)}</button>`:''}</header><p>${g.n}/${g.t} âm${g.bac?', '+esc(g.bac.toLowerCase()):''}${g.nam?`. Mất năm ${g.nam}, giỗ thứ ${x.am[2]-g.nam}`:''}</p>${g.vai?`<p>${esc(g.vai)}</p>`:''}${g.noi?`<p class="nho">An táng: ${esc(g.noi)}</p>`:''}${conHoi(g)?`<p style="color:var(--dc);font-weight:600">Hai tờ ghi hai ngày khác nhau. ${esc(g.luu)}</p><button class="nut phu" data-dung="${esc(g.k)}">Ngày ${g.n}/${g.t} âm này mới đúng</button>`:g.luu&&!g.doi?`<p class="nho">${esc(g.luu)}</p>`:''}</div>`;
+const coViec=x=>skNgay(x).length||gioNgay(x).length;
+
+function trang(ld){const p=((ld-1)/29.53)*2*Math.PI,k=Math.cos(p),tr=ld<=15,rx=Math.abs(k)*30;
+  return `<svg class="trang" viewBox="0 0 64 64" role="img" aria-label="Trăng ngày ${ld} âm"><circle cx="32" cy="32" r="30" fill="#0a1a2b"/><path d="M32 2A30 30 0 0 ${tr?1:0} 32 62A${rx.toFixed(1)} 30 0 0 ${(k>0)===tr?0:1} 32 2" fill="#f6f1dc"/></svg>`}
+const dong=(x,f={})=>`<button data-d="${x.d}"><i class="o m${x.mau}" style="font-style:normal"><b>${+x.d.slice(8)}</b>th ${+x.d.slice(5,7)}</i><div><strong>${thu(x.d)}, ${amS(x.am)} âm, ${esc(x.cc)}${f.nam?', '+x.d.slice(0,4):''}</strong><span>${esc(f.ghi||'Hợp '+x.hop)}</span></div><em>${esc(f.nh||phay(x.diem))}</em></button>`;
+
+/* ---------- Hôm nay ---------- */
+function vNgay(){
+  const x=X(chon),d=Dt(x.d),w=(d.getDay()+6)%7,co=Object.keys(MAT).filter(k=>x.mat[k]),kh=Object.keys(MAT).filter(k=>!x.mat[k]),s=skNgay(x),g=gioNgay(x);
+  const tuan=dai(di1(x.d,-w),7).map(y=>`<button data-d="${y.d}" ${y.d===x.d?'aria-current="date"':''} aria-label="${thu(y.d)} ${dm(y.d)}">${T2[Dt(y.d).getDay()]}<b>${+y.d.slice(8)}</b><i class="m${y.mau}"></i></button>`).join('');
+  const gl=(v,a,b)=>[...x.gio].map((q,k)=>q===v&&k>=a&&k<=b?`${CHI[k]} (${GIO[k]})`:'').filter(Boolean),dep=gl('3',2,11),kha=gl('2',3,9),tr=gl('0',2,11);
+  const lop=(t,v,c)=>{const m=v>=.25?'xc':v<=-.25?'dc':'vc';return `<div class="lop"><h3>${t}: ${L.nghia(v)}</h3><div class="th"><i style="background:var(--${m});width:${Math.max(3,Math.abs(v)*50)}%;${v<0?'right:50%':'left:50%'}"></i></div><p>${esc(c)}</p></div>`};
+  const sap=dai(di1(x.d,1),7).flatMap((z,k)=>[...skNgay(z).map(r=>[z,k+1,r[0].ten,'sự kiện']),...gioNgay(z).map(q=>[z,k+1,'Giỗ '+q.ten,conHoi(q)?'ngày cần hỏi lại':''])]);
+  const sapN=[...new Set(sap.map(r=>r[0].d))];
+  man.innerHTML=`<section id="to" class="m${x.mau}"><p class="ten">${esc(D.ten)}</p><div class="dau"><button id="truoc" aria-label="Ngày trước">${ic(TRAI)}</button><div class="thu">${thu(x.d)}<br>Tháng ${d.getMonth()+1} năm ${d.getFullYear()}</div><button id="sau" aria-label="Ngày sau">${ic(PHAI)}</button></div>
+<div class="so"><b>${d.getDate()}</b>${trang(x.am[0])}</div><p class="am">${x.am[0]} tháng ${amT(x.am[1],x.am[3])} âm, ngày ${esc(x.cc)}</p><p class="cc">Tháng ${esc(x.ct)}, năm ${esc(x.cna)}, ${esc(x.na)}</p>
+${x.le.length||x.tiet?`<p class="le">${esc([...x.le,x.tiet?`Tiết ${x.tiet[0]}, từ ${x.tiet[1]}`:''].filter(Boolean).join('. '))}</p>`:''}<div class="phan"><h1>${MAU[x.mau]}</h1><span>${phay(x.diem)}/10</span></div></section>
+<div id="tuan">${tuan}</div>${x.d!==nay()?`<div class="p" style="padding-top:12px"><button class="nut" style="margin:0" data-d="${nay()}">Về hôm nay</button></div>`:''}
+<section class="p"><h2>${s.length?'Ngày đáng nhớ':'Sự kiện đáng nhớ'}</h2>${s.map(r=>theSk(r)).join('')||'<p class="nho" style="margin-top:4px">Chưa có gì ghi cho ngày này. Bác ghi một lần, năm sau đến ngày app tự nhắc lại.</p>'}<button class="nut phu" id="them">Ghi sự kiện cho ngày này</button></section>
+${g.length?`<section class="p"><h2>Ngày giỗ trong họ</h2>${g.map(q=>theGio(q,x)).join('')}<p class="nho">Nhà nào cúng tiên thường thì cúng từ hôm trước, ${dm(di1(x.d,-1))}.</p></section>`:''}
+${sapN.length?`<div class="p" style="padding-top:12px">${sapN.slice(0,4).map(z=>{const a=sap.filter(r=>r[0].d===z);return `<button class="nhac" data-d="${z}"><b>${a[0][1]===1?'Ngày kế tiếp':`Còn ${a[0][1]} ngày`}: ${thu(z)} ${dm(z)}, ${amS(a[0][0].am)} âm</b>${a.map(r=>esc(r[2])+(r[3]==='ngày cần hỏi lại'?', ngày cần hỏi lại':'')).join('; ')}</button>`}).join('')}</div>`:''}
+<section class="p hg"><p><b class="h">Hợp:</b> ${esc(x.hop)}.</p>${x.giu?`<p><b class="g">Giữ:</b> ${esc(x.giu)}.</p>`:''}<p class="nho">${esc(x.lech)}</p>${x.xung?`<p class="nho"><b class="g">${esc(x.xung)}.</b> Bác không chọn ngày này cho việc lớn của riêng mình.</p>`:''}</section>
+<section class="p hai"><div><h3>Nên</h3><ul>${li(x.nen)}</ul></div><div><h3>Tránh</h3><ul>${li(x.tranh.length?x.tranh:['Không có điều riêng phải tránh'])}</ul></div></section>
+<section class="p"><h2>Từng mặt trong ngày</h2>${co.sort((a,b)=>Math.abs(x.mat[b].w)-Math.abs(x.mat[a].w)).map(k=>{const m=x.mat[k],c=m.w>=.5?1:m.w<=-.5?-1:0;return `<div class="mat"><header><h3>${MAT[k]}</h3><span class="nh n${c}">${c>0?'Thuận':c<0?'Giữ':'Để ý'}</span></header>${m.t.map(t=>`<p>${esc(t)}</p>`).join('')}<p class="nho">Căn cứ: ${esc([...new Set(m.r)].join('; '))}</p></div>`}).join('')}${kh.length?`<div class="mat"><p class="nho">Không có dấu hiệu riêng: ${kh.map(k=>MAT[k].toLowerCase()).join('; ')}.</p></div>`:''}</section>
+<section class="p"><h2>Giờ để chọn việc</h2><p class="gt"><b>Giờ đẹp:</b> ${dep.join(', ')||(kha.length?'không có giờ nổi bật, dùng giờ khá: '+kha.join(', '):'không có giờ nổi bật')}.</p><p class="gt"><b>Tránh:</b> ${tr.join(', ')||'không có'}.</p><p class="gt nho">Giờ này để chọn lúc bắt đầu việc, không phải lời báo lúc nào có chuyện.</p>
+<dl><div><dt>Hướng</dt><dd>${esc(x.huong)}${x.hp?`<br><span class="nho">${esc(x.hp)}</span>`:''}</dd></div><div><dt>Màu</dt><dd>${esc(x.ao[0])}<br><span class="nho">${esc(x.ao[1])}</span></dd></div><div><dt>Dưỡng sinh</dt><dd>Tiết ${esc(x.kh)}. ${esc(D.tietY[x.kh])}</dd></div></dl></section>
+<section class="p"><h2>Ba cách tính nói gì</h2>${lop('Bát Tự',x.lop[0],x.bt)}${lop('Tử Vi',x.lop[1],x.tv)}${lop('Lịch chọn ngày',x.lop[2],`${x.hd[1]?'Hoàng Đạo':'Hắc Đạo'} ${x.hd[0]}, Trực ${x.truc}, sao ${x.tu[0]} (${x.tu[1]?'tốt':'xấu'}). Trực ${x.truc} hợp ${x.tn[0]}; kiêng ${x.tn[1]}.`)}
+<dl>${x.st.length?`<div><dt>Sao tốt</dt><dd>${esc(x.st.join(', '))}</dd></div>`:''}${x.sx.length?`<div><dt>Sao xấu</dt><dd>${esc(x.sx.join(', '))}</dd></div>`:''}${x.ky.length?`<div><dt>Ngày kỵ</dt><dd>${x.ky.map(esc).join('<br>')}</dd></div>`:''}${x.khac?`<div><dt>Lịch khác</dt><dd>${esc(x.khac)}</dd></div>`:''}</dl><p class="nho" style="margin-top:12px">${esc(D.luuY)}</p></section>`;
+  $('#truoc').onclick=()=>di(di1(x.d,-1));$('#sau').onclick=()=>di(di1(x.d,1));$('#them').onclick=()=>moForm(null,x.d);
+  let x0=null,y0=0;const t=$('#to');t.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  t.addEventListener('touchend',e=>{if(x0===null)return;const a=e.changedTouches[0],dx=a.clientX-x0;if(Math.abs(dx)>55&&Math.abs(dx)>1.5*Math.abs(a.clientY-y0))di(di1(x.d,dx<0?1:-1));x0=null});
+}
+
+/* ---------- Lịch tháng ---------- */
+function vThang(){
+  const[y,m]=thang.split('-').map(Number),ds=dai(thang+'-01',thangCo(m,y)),lech=(new Date(y,m-1,1).getDay()+6)%7,ev=ds.filter(x=>skNgay(x).length),gs=ds.filter(x=>gioNgay(x).length);
+  const iv=k=>MAY.viec.findIndex(v=>v[0]===k),ngay=k=>ds.filter(x=>x.viec[iv(k)]==='2').map(x=>+x.d.slice(8)).join(', ')||'không có ngày thật đẹp';
+  const doi=k=>{const d=new Date(y,m-1+k,1);if(d.getFullYear()<DAU||d.getFullYear()>CUOI)return;thang=iso(d).slice(0,7);ve()};
+  const nams=Array.from({length:CUOI-DAU+1},(_,i)=>DAU+i);
+  man.innerHTML=`<div class="dt"><button id="tt" aria-label="Tháng trước">${ic(TRAI)}</button><h2>Tháng ${m} năm ${y}</h2><button id="ts" aria-label="Tháng sau">${ic(PHAI)}</button></div>
+<div class="lt">${['T2','T3','T4','T5','T6','T7','CN'].map(t=>`<span>${t}</span>`).join('')}${'<div></div>'.repeat(lech)}${ds.map(x=>`<button class="m${x.mau}${x.d===nay()?' nay':''}" data-d="${x.d}" aria-label="Ngày ${dm(x.d)}, ${MAU[x.mau]}, ${phay(x.diem)} điểm${gioNgay(x).length?', có giỗ':''}${skNgay(x).length?', có sự kiện':''}"><b>${+x.d.slice(8)}</b><small>${x.am[0]===1||x===ds[0]?x.am[0]+'/'+x.am[1]:x.am[0]}</small>${gioNgay(x).length?'<u>G</u>':''}${x.le.length||x.tiet?'<em></em>':''}${skNgay(x).length?'<s></s>':''}</button>`).join('')}</div>
+<div class="chu"><span><i class="m2"></i>Thuận</span><span><i class="m1"></i>Vừa</span><span><i class="m0"></i>Cần giữ</span><span><span class="saoic"></span> Sự kiện của bác</span><span><b>G</b>: ngày giỗ</span><span>Chấm tròn: lễ, tiết khí</span></div>
+<div class="p ba3" style="grid-template-columns:1fr 1fr"><label>Tháng<select id="ct">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===m?'selected':''}>Tháng ${i+1}</option>`).join('')}</select></label><label>Năm<select id="cn">${nams.map(n=>`<option ${n===y?'selected':''}>${n}</option>`).join('')}</select></label></div>
+<section class="p"><h2>Sự kiện đáng nhớ trong tháng</h2>${ev.flatMap(x=>skNgay(x).map(r=>theSk(r,`${T2[Dt(x.d).getDay()]} ${dm(x.d)}`))).join('')||'<p class="nho" style="margin-top:4px">Tháng này chưa có. Bác chạm vào một ngày để ghi.</p>'}</section>
+${gs.length?`<section class="p"><h2>Ngày giỗ trong họ</h2><dl>${gs.map(x=>`<div><dt>${dm(x.d)}<br><span class="nho">${x.am[0]}/${x.am[1]} âm</span></dt><dd>${gioNgay(x).map(g=>esc(g.ten)+(g.vai?`<span class="nho"> (${esc(g.vai.split(',')[0].toLowerCase())})</span>`:'')+(conHoi(g)?' <span class="nho">ngày cần hỏi lại</span>':'')).join('<br>')}</dd></div>`).join('')}</dl></section>`:''}
+<section class="p"><h2>Ngày đẹp cho việc</h2><dl><div><dt>Khám bệnh</dt><dd>${ngay('kham-benh')}</dd></div><div><dt>Đi xa</dt><dd>${ngay('xuat-hanh')}</dd></div><div><dt>Cúng lễ</dt><dd>${ngay('cung-le')}</dd></div><div><dt>Giấy tờ</dt><dd>${ngay('giay-to')}</dd></div><div><dt>Cần giữ sức</dt><dd>${ds.filter(x=>x.mau===0).map(x=>+x.d.slice(8)).join(', ')||'không có'}</dd></div><div><dt>Xung tuổi</dt><dd>${ds.filter(x=>x.xung).map(x=>+x.d.slice(8)).join(', ')||'không có'}</dd></div></dl></section>
+<section class="p"><h2>Lễ và tiết khí</h2><dl>${ds.filter(x=>x.le.length||x.tiet||x.am[0]===1||x.am[0]===15).map(x=>`<div><dt>${dm(x.d)}</dt><dd>${esc([...x.le,x.am[0]===1&&x.am[1]!==1?'Mùng 1 tháng '+amT(x.am[1],x.am[3]):'',x.am[0]===15&&!x.le.length?'Rằm tháng '+amT(x.am[1],x.am[3]):'',x.tiet?'Tiết '+x.tiet[0]:''].filter(Boolean).join(', '))}</dd></div>`).join('')}</dl></section>`;
+  $('#tt').onclick=()=>doi(-1);$('#ts').onclick=()=>doi(1);$('#ct').onchange=$('#cn').onchange=()=>{thang=$('#cn').value+'-'+pad($('#ct').value);ve(1)};
+}
+
+/* ---------- Sự kiện ---------- */
+function vSk(){
+  if(sua)return vForm();
+  const seg=[['toi','Sắp tới'],['so','Sổ đã ghi'],...(D.gio?[['gio','Ngày giỗ']]:[])];let t='';
+  if(skMuc==='toi'){const ds=dai(nay(),366).filter(coViec);
+    t=`<section class="p"><h2>Một năm tới</h2><p class="nho" style="margin-top:4px">Sự kiện bác ghi${D.gio?' và ngày giỗ trong họ':''}, xếp từ hôm nay trở đi.</p>${ds.map(x=>{const k=x.n-X(nay()).n,n=`${thu(x.d)} ${dmy(x.d)}, ${amS(x.am)} âm. ${k===0?'Hôm nay':k===1?'Ngày mai':'Còn '+k+' ngày'}`;
+      return skNgay(x).map(r=>theSk(r,n)).join('')+gioNgay(x).map(g=>`<button class="sk" data-d="${x.d}"><b>Giỗ ${esc(g.ten)}</b><span>${esc([n,g.vai,conHoi(g)?'ngày cần hỏi lại':''].filter(Boolean).join(', '))}</span></button>`).join('')}).join('')||'<p class="mot">Chưa có gì. Bác bấm nút trên để ghi sự kiện đầu tiên.</p>'}</section>`}
+  if(skMuc==='so'){const a=[...sk].sort((p,q)=>p.goc.m-q.goc.m||p.goc.d-q.goc.d);
+    t=`<section class="p"><h2>${a.length?`${a.length} sự kiện đã ghi`:'Sổ còn trống'}</h2>${a.map(e=>theSk([e,{n:0}],LAP[e.lap]+(e.lap==='khong'?', '+gocChu(e.goc):''))).join('')}</section>
+<section class="p"><h2>Giữ bản sao</h2><p class="mot">Sổ chỉ nằm trong máy này. Nếu xóa app hoặc đổi điện thoại thì phải có bản sao mới lấy lại được, nên lâu lâu bác gửi một bản cho con cháu giữ.</p>${a.length?'<button class="nut" id="sl">Gửi bản sao</button>':''}<button class="nut phu" id="kp">Lấy lại từ bản sao</button><div id="okp" hidden><label style="margin-top:12px">Chọn tệp bản sao<input type="file" id="tep"></label><label style="margin-top:12px">Hoặc dán nội dung bản sao<textarea id="dan" rows="3"></textarea></label><button class="nut" id="nhan">Nhận vào sổ</button></div><p class="mot" id="tb" role="status"></p></section>`}
+  if(skMuc==='gio'){const ds=dai(nay(),384).flatMap(x=>gioNgay(x).map(g=>[g,x])),da=new Set(),a=ds.filter(([g])=>!da.has(g.k)&&da.add(g.k)),ln=[...new Set(a.map(([,x])=>x.am[1]+'-'+x.am[2]))];
+    t=`<section class="p"><h2>${esc(D.gio.tieuDe)}</h2><p class="nho" style="margin-top:4px">Chép từ các tờ bác lập, theo ngày âm. App tự đổi sang ngày dương cho từng năm.</p></section>${ln.map(k=>{const b=a.filter(([,x])=>x.am[1]+'-'+x.am[2]===k),x=b[0][1];return `<section class="p"><h2>Tháng ${amT(x.am[1])} ${esc(x.cna)}</h2>${b.map(([g,z])=>theGio(g,z,1)).join('')}</section>`}).join('')}
+<section class="p"><h2>Chưa có ngày kỵ</h2><p class="nho" style="margin-top:4px">Nếu bác nhớ ra ngày, bác bấm Ghi sự kiện mới và chọn loại Ngày giỗ.</p><dl>${D.gio.chua.map(c=>`<div><dt>${esc(c[0])}</dt><dd>${esc(c[1])}</dd></div>`).join('')}</dl>${boGio.length?'<button class="nut phu" id="lai">Chọn lại các ngày giỗ ghi khác nhau</button>':''}</section>`}
+  man.innerHTML=`<section class="p"><h2 style="font-size:1.5rem">Sự kiện đáng nhớ</h2><button class="nut" id="moi">Ghi sự kiện mới</button></section><div class="seg">${seg.map(s=>`<button data-sm="${s[0]}" aria-pressed="${skMuc===s[0]}">${s[1]}</button>`).join('')}</div>${t}`;
+  $('#moi').onclick=()=>moForm(null,nay());$$('[data-sm]').forEach(b=>b.onclick=()=>{skMuc=b.dataset.sm;ve()});
+  if($('#lai'))$('#lai').onclick=()=>{boGio=[];giu.cat('bo-gio',boGio);ve(1)};
+  if($('#sl'))$('#sl').onclick=async()=>{const v=JSON.stringify({loai:'so-su-kien',luc:new Date().toISOString(),sk,boGio}),ten=`so-su-kien-${nay()}.json`,tb=$('#tb');
+    try{const f=new File([v],ten,{type:'application/json'});if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});giu.cat('sao-luu',new Date().toISOString());tb.textContent='Đã mở bảng gửi. Bác kiểm tra con cháu đã nhận được tệp chưa.';return}}catch(e){if(e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(v);tb.textContent='Đã chép nội dung bản sao. Bác dán vào tin nhắn gửi con cháu giữ.';giu.cat('sao-luu',new Date().toISOString())}catch{$('#okp').hidden=false;$('#dan').value=v;$('#dan').select();tb.textContent='Máy không cho chép tự động. Bác chép đoạn chữ trong ô trên.'}};
+  if($('#kp'))$('#kp').onclick=()=>{$('#okp').hidden=!$('#okp').hidden};
+  if($('#nhan'))$('#nhan').onclick=async()=>{const tb=$('#tb');let o;try{const f=$('#tep').files[0];o=JSON.parse(f?await f.text():$('#dan').value);if(o.loai!=='so-su-kien'||!Array.isArray(o.sk))throw 0}catch{tb.textContent='Đây chưa phải bản sao sổ sự kiện. Bác chọn lại tệp, hoặc dán đủ cả đoạn.';return}
+    const cu=sk,cuG=boGio;let n=0;const m=new Map(sk.map(e=>[e.id,e]));for(const z of o.sk){const e=sach(z);if(!e)continue;const c=m.get(e.id);if(!c||c.luc<e.luc){m.set(e.id,e);n++}}sk=[...m.values()];
+    if(!boGio.length&&Array.isArray(o.boGio))boGio=o.boGio.filter(k=>D.gio?.ds.some(g=>g.k===k&&g.doi));
+    if(!giu.cat('su-kien',sk)){sk=cu;boGio=cuG;tb.textContent='Máy không lưu được. Bác thử lại sau.';return}giu.cat('bo-gio',boGio);ve(1);$('#tb').textContent=n?`Đã nhận ${n} sự kiện vào sổ.`:'Sổ đang có đủ rồi, không có gì mới hơn.'};
+}
+function sach(z){const g=z?.goc,so=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!g||typeof z.id!=='string'||!String(z.ten||'').trim()||!['am','duong'].includes(g.k)||!so(g.d,1,31)||!so(g.m,1,12)||(g.y!=null&&!so(g.y,1800,2200)))return null;
+  return{id:z.id.slice(0,60),ten:String(z.ten).trim().slice(0,200),loai:LOAI[z.loai]?z.loai:'khac',lap:LAP[z.lap]?z.lap:'nam',ghi:String(z.ghi||'').slice(0,4000),goc:{k:g.k,d:g.d,m:g.m,y:g.y??null,n:g.n?1:0},luc:String(z.luc||'')}}
+function moForm(id,ngay){const e=id&&sk.find(z=>z.id===id),[y,m,d]=(ngay||nay()).split('-').map(Number);
+  sua=e?{...structuredClone(e),cu:1}:{id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),ten:'',loai:'kyniem',lap:'nam',ghi:'',goc:{k:'duong',d,m,y,n:0}};sua.ve=tab;sua.chon=chon;tab='sk';ve()}
+function vForm(){const e=sua,g=e.goc,chip=(o,v,k)=>`<div class="chip" data-nhom="${k}">${Object.entries(o).map(([a,b])=>`<button data-v="${a}" aria-pressed="${a===v}">${b}</button>`).join('')}</div>`;
+  man.innerHTML=`<section class="p f"><h2 style="font-size:1.5rem">${e.cu?'Sửa sự kiện':'Ghi sự kiện đáng nhớ'}</h2><label>Chuyện gì?<input id="ften" value="${esc(e.ten)}" maxlength="200" placeholder="Ví dụ: Kỷ niệm ngày cưới" autocomplete="off" style="margin-top:6px"></label>
+<span class="lb">Loại</span>${chip(LOAI,e.loai,'loai')}<span class="lb">Bác nhớ theo ngày nào?</span>${chip({duong:'Ngày dương',am:'Ngày âm'},g.k,'k')}
+<div class="ba3"><label>Ngày<select id="fd">${Array.from({length:g.k==='am'?30:31},(_,i)=>`<option ${i+1===g.d?'selected':''}>${i+1}</option>`).join('')}</select></label><label>Tháng<select id="fm">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===g.m?'selected':''}>${g.k==='am'?amT(i+1):i+1}</option>`).join('')}</select></label><label>Năm<input id="fy" type="text" inputmode="numeric" maxlength="4" value="${g.y??''}" placeholder="Bỏ trống"></label></div>
+<p class="mot" id="doi" role="status"></p><span class="lb">Nhắc lại</span>${chip(LAP,e.lap,'lap')}<label>Ghi thêm<textarea id="fg" rows="4" maxlength="4000" placeholder="Ai có mặt, ở đâu, điều muốn nhớ" style="margin-top:6px">${esc(e.ghi)}</textarea></label>
+<button class="nut" id="luu">Lưu lại</button><button class="nut phu" id="huy">Quay về, không lưu</button>${e.cu?'<button class="nut xoa" id="xoa">Xóa sự kiện này</button>':''}<p class="mot" id="tb" role="status"></p></section>`;
+  const doc=()=>{e.ten=$('#ften').value;e.ghi=$('#fg').value;g.d=+$('#fd').value;g.m=+$('#fm').value;const y=$('#fy').value.trim();const q=y===''?null:/^\d{4}$/.test(y)?+y:NaN;if(q!==g.y)g.n=0;g.y=q};
+  // {loi} hoặc {chu, duong}
+  const xet=()=>{if(Number.isNaN(g.y)||(g.y!=null&&(g.y<DAU-100||g.y>CUOI)))return{loi:'Năm cần đủ bốn chữ số, ví dụ 1980. Không nhớ thì bác bỏ trống.'};
+    if(g.k==='duong'){if(g.d>thangCo(g.m,g.y??2024))return{loi:`Tháng ${g.m}${g.y?'/'+g.y:''} không có ngày ${g.d}.`};if(g.y==null)return e.lap==='khong'?{loi:'Việc chỉ một lần thì cần có năm.'}:{chu:'Không ghi năm thì app vẫn nhắc đúng ngày, chỉ không đếm được số năm.'};
+      if(g.y<DAU)return{chu:''};const a=MAY.am(g.d,g.m,g.y);return{chu:`Tức ngày ${a[0]} tháng ${amT(a[1],a[3])} âm, năm ${MAY.cc(...MAY.ccNam(a[2]))}.`}}
+    if(g.y==null)return e.lap==='khong'?{loi:'Việc chỉ một lần thì cần có năm.'}:{chu:'App tự đổi ngày âm này sang ngày dương cho từng năm.'};if(g.y<DAU)return{chu:''};
+    const a=MAY.duong(g.d,g.m,g.y,g.n);return a?{chu:`Tức ngày ${a[0]}/${a[1]}/${a[2]} dương.`}:{loi:`Tháng ${amT(g.m,g.n)} âm năm ${g.y} không có ngày ${g.d}.`}};
+  const hien=()=>{const r=xet();$('#doi').textContent=r.loi||r.chu;$('#doi').style.color=r.loi?'var(--dc)':''};hien();
+  $$('#ften,#fg,#fd,#fm,#fy').forEach(i=>i.oninput=i.onchange=()=>{doc();hien()});
+  $$('[data-nhom]').forEach(n=>n.onclick=b=>{const v=b.target.dataset.v;if(!v)return;doc();const k=n.dataset.nhom;
+    if(k==='k'){if(v===g.k)return;if(g.y&&g.y>=DAU){const a=v==='am'?MAY.am(g.d,g.m,g.y):MAY.duong(g.d,g.m,g.y,g.n);if(a){g.d=a[0];g.m=a[1];g.y=a[2];g.n=v==='am'?a[3]:0}}if(v==='am'&&g.d>30)g.d=30;g.k=v;e.dk=1}
+    else{e[k]=v;if(k==='loai'&&v==='gio'&&g.k==='duong'&&!e.dk&&!e.cu){if(g.y&&g.y>=DAU){const a=MAY.am(g.d,g.m,g.y);Object.assign(g,{k:'am',d:a[0],m:a[1],y:a[2],n:a[3]})}}}
+    ve(1)});
+  const ra=s=>{const v=sua;sua=null;tab=v.ve;chon=v.chon;ve();if(s&&tab==='sk')scrollTo(0,0)};
+  $('#huy').onclick=()=>ra();
+  $('#luu').onclick=()=>{doc();const tb=$('#tb');if(!e.ten.trim()){tb.textContent='Bác ghi vài chữ ở ô Chuyện gì trước đã.';$('#ften').focus();return}const r=xet();if(r.loi){tb.textContent=r.loi;return}
+    const moi=sach({...e,luc:new Date().toISOString()}),ds=[...sk.filter(z=>z.id!==e.id),moi];if(!giu.cat('su-kien',ds)){tb.textContent='Máy không lưu được. Bác thử lại sau ít phút.';return}sk=ds;navigator.storage?.persist?.().catch(()=>{});ra(1)};
+  if($('#xoa'))$('#xoa').onclick=b=>{const n=b.target;if(!n.dataset.hoi){n.dataset.hoi=1;n.textContent='Bấm lần nữa để xóa hẳn';return}const ds=sk.filter(z=>z.id!==e.id);if(giu.cat('su-kien',ds)){sk=ds;ra(1)}else $('#tb').textContent='Máy không lưu được. Bác thử lại sau ít phút.'};
+}
+
+/* ---------- Chọn ngày ---------- */
+function vChon(){
+  const k=MAY.viec.findIndex(v=>v[0]===viec),tu=nay(),nghi=viec==='nghi-ngoi';let ds=dai(tu,366).filter(x=>(!khoang||x.d.startsWith(khoang))&&x.viec[k]!=='0');const cn=x=>[0,6].includes(Dt(x.d).getDay());
+  if(loc==='cuoi')ds=ds.filter(cn);if(loc==='lam')ds=ds.filter(x=>!cn(x));const dep=ds.filter(x=>x.viec[k]==='2'),duoc=ds.filter(x=>x.viec[k]==='1');
+  const ghi=x=>({nam:x.d.slice(0,4)!==tu.slice(0,4),ghi:nghi?`Giữ ${x.giu||'sức'}`:`${x.hd[1]?'Hoàng Đạo':'Hắc Đạo'}, Trực ${x.truc}. Giờ ${[...x.gio].map((v,i)=>v==='3'&&i>2&&i<11?CHI[i]+' '+GIO[i]:'').filter(Boolean).slice(0,3).join(', ')||'khá trong ngày'}`,nh:x.viec[k]==='2'?(nghi?'Nên nghỉ':'Đẹp'):'Được'});
+  const d0=Dt(tu),ths=Array.from({length:12},(_,i)=>iso(new Date(d0.getFullYear(),d0.getMonth()+i,1)).slice(0,7));
+  man.innerHTML=`<section class="p"><h2 style="font-size:1.5rem">Chọn ngày theo việc</h2><div class="chon"><label>Việc cần làm<select id="fv">${MAY.viec.map(v=>`<option value="${v[0]}" ${v[0]===viec?'selected':''}>${esc(v[1])}</option>`).join('')}</select></label><label>Khoảng<select id="fk"><option value="">Một năm tới</option>${ths.map(t=>`<option value="${t}" ${t===khoang?'selected':''}>Tháng ${+t.slice(5)}/${t.slice(0,4)}</option>`).join('')}</select></label><label>Thứ<select id="fl">${[['all','Mọi ngày'],['lam','Thứ 2 đến 6'],['cuoi','Cuối tuần']].map(o=>`<option value="${o[0]}" ${o[0]===loc?'selected':''}>${o[1]}</option>`).join('')}</select></label></div></section>
+<section class="p"><h2>${dep.length?`${dep.length} ngày ${nghi?'nên nghỉ':'đẹp'}`:'Không có ngày thật đẹp'}</h2><div class="ds">${dep.slice(0,40).map(x=>dong(x,ghi(x))).join('')||'<p class="nho">Bác nới khoảng thời gian, hoặc dùng các ngày được bên dưới.</p>'}</div></section>
+${duoc.length?`<section class="p"><h2>${duoc.length} ngày được</h2><div class="ds">${duoc.slice(0,30).map(x=>dong(x,ghi(x))).join('')}</div></section>`:''}<section class="p"><p class="nho">Đã loại sẵn ngày xung tuổi và ngày Trực kiêng việc đó. Việc lớn loại thêm Tam Nương, Nguyệt Kỵ, Nguyệt Phá, Sát Chủ. Khi cần khám bệnh gấp thì bác đi ngay, không đợi ngày.</p></section>`;
+  $('#fv').onchange=e=>{viec=e.target.value;ve()};$('#fk').onchange=e=>{khoang=e.target.value;ve()};$('#fl').onchange=e=>{loc=e.target.value;ve()};
+}
+
+/* ---------- Tra cứu ---------- */
+const O={'Tỵ':[1,1],'Ngọ':[1,2],'Mùi':[1,3],'Thân':[1,4],'Thìn':[2,1],'Dậu':[2,4],'Mão':[3,1],'Tuất':[3,4],'Dần':[4,1],'Sửu':[4,2],'Tý':[4,3],'Hợi':[4,4]};
+function tNam(){const n=L.nam(namXem),mt=v=>v>=6?2:v>=4?1:0,cau=['Năm nên giữ: chậm mà chắc, sức khỏe đặt trước','Năm vừa: có thuận có giữ','Năm thuận: được nâng đỡ'][mt(n.diem)],x0=X(nay()),q=D.cung[n.tieuHan],van=a=>a.find(v=>namXem>=v[0]&&namXem<=v[1]);
+  const tv=van(D.vanTV),bt=D.vanBT.find(v=>namXem>=v[0]&&namXem<v[1]),xep=[...n.ths].sort((a,b)=>b.diem-a.diem),tenT=t=>'Tháng '+amT(t.m,t.l),nhom={};Object.entries(n.luu).forEach(([s,i])=>(nhom[CHI[i]]??=[]).push(s));
+  return `<div class="dt" style="padding-bottom:0"><button data-nam="-1" aria-label="Năm trước">${ic(TRAI)}</button><h2>${namXem} ${esc(n.cc)}</h2><button data-nam="1" aria-label="Năm sau">${ic(PHAI)}</button></div>
+<section class="p" style="padding-top:10px"><div class="dtg"><h2 style="font-size:1.5rem">${cau}</h2><b style="color:var(--${['dc','vc','xc'][mt(n.diem)]})">${phay(n.diem)}<small>/10</small></b></div><p style="margin-top:10px">${esc(D.namCan[n.can])} ${esc(D.namChi[n.chi])}</p><p class="nho" style="margin-top:8px">Năm âm từ ${dmy(n.ths[0].ds[0].d)}. Bác ${n.tuoi} tuổi âm.</p></section>
+<section class="p"><h2>Điểm từng tháng âm</h2><div id="dt">${n.ths.map((t,i)=>`<button data-g="${i}"><span>${amT(t.m,t.l).toString().replace(/^\d/,z=>'Tháng '+z)}</span><i class="m${mt(t.diem)}" style="width:${t.diem*10}%"></i><b>${phay(t.diem)}</b></button>`).join('')}</div><p class="nho" style="margin-top:8px">Thuận nhất: ${xep.slice(0,3).map(t=>amT(t.m,t.l)).join(', ')}. Cần giữ nhất: ${xep.slice(-3).reverse().map(t=>amT(t.m,t.l)).join(', ')}. Chạm để đọc tháng đó.</p></section>
+<section class="p"><h2>Điều chính trong năm</h2><dl><div><dt>Hạn năm</dt><dd>Tiểu hạn vào cung ${esc(q.ten)}: ${esc(q.tom)}<br><span class="nho">Nên: ${esc(q.nen.join('; '))}. Giữ: ${esc(q.giu)}.</span></dd></div>
+${Object.entries(nhom).sort((a,b)=>b[1].length-a[1].length).map(([c,s])=>`<div><dt>Cung ${esc(D.cung[c].ten)}</dt><dd>${esc(s.join(', '))} lưu: ${esc(s.map(z=>D.luu[z].y).join('; '))}.</dd></div>`).join('')}
+<div><dt>Phong thủy</dt><dd>${n.ngu==='Trung tâm'?'Ngũ Hoàng ở giữa nhà':`Ngũ Hoàng ở phía ${n.ngu}`}, ${n.nhi==='Trung tâm'?'Nhị Hắc ở giữa nhà':`Nhị Hắc ở phía ${n.nhi}`}, Tuế Phá ở phía ${n.tuePha}: các chỗ ấy để yên, tránh khoan đục, động thổ.</dd></div>
+${tv?`<div><dt>Đại vận Tử Vi</dt><dd>${tv[0]} đến ${tv[1]}, cung ${esc(D.cung[tv[2]].ten)}. ${esc(tv[3])}</dd></div>`:''}${bt?`<div><dt>Đại vận Bát Tự</dt><dd>${esc(bt[2])}, khoảng tháng 9/${bt[0]} đến tháng 9/${bt[1]}. ${esc(bt[3])}</dd></div>`:''}</dl></section>
+<section class="p"><h2>Từng tháng âm</h2>${n.ths.map((t,i)=>{const c=t.ds,s=[2,1,0].map(m=>c.filter(x=>x.mau===m).length),h=c.includes(x0);return `<div class="tg" id="g${i}"><div class="dtg"><h3>${tenT(t)}${h?' (đang ở tháng này)':''}</h3><b style="color:var(--${['dc','vc','xc'][mt(t.diem)]})">${phay(t.diem)}<small>/10</small></b></div><p class="nho">${dmy(c[0].d)} đến ${dmy(c[c.length-1].d)}. ${s[0]} ngày thuận, ${s[1]} vừa, ${s[2]} cần giữ.</p><div class="tl">${s.map((v,k)=>`<i class="m${2-k}" style="width:${v/c.length*100}%"></i>`).join('')}</div><p>Hạn tháng vào cung ${esc(D.cung[t.cung].ten)}. ${esc(D.cung[t.cung].thang)}</p>${t.luu.length?`<p>${esc(t.luu.join(', '))} lưu cùng cung: ${esc(t.luu.map(z=>D.luu[z].y).join('; '))}.</p>`:''}<p>${esc(D.mua_am[t.m])}</p><p class="nho">Vì sao ra điểm này: Tử Vi ${L.nghia(t.tv)}; Bát Tự ${L.nghia(t.bt)} (tháng ${esc(t.cc)}, ${esc(t.hanh)}). Ngày đẹp nhất: ${[...c].filter(x=>x.mau===2).sort((a,b)=>b.diem-a.diem).slice(0,4).sort((a,b)=>a.n-b.n).map(x=>dm(x.d)).join(', ')||'không có ngày xanh'}.</p></div>`}).join('')}</section>`}
+function tLaso(){const x=X(tim.ngay||nay()),c=cungXem||'Sửu',q=D.cung[c],i=CHI.indexOf(c),doi=CHI[(i+6)%12],tam=[CHI[(i+4)%12],CHI[(i+8)%12]],ten=k=>`${D.cung[k].ten} (${k}): ${D.cung[k].chinh.join(', ')||'không có chính tinh'}`,suc=q.suc>=1?['Mạnh','xc']:q.suc>-1?['Trung bình','vc']:['Cần chăm','dc'],lu=L.luuCung(x.am[2],c),ng=dai(nay(),120).filter(z=>z.cung===c),ch=(a,l)=>a.map(z=>`<span class="${l}">${esc(z)}</span>`).join(''),th=[0,1].flatMap(k=>L.nam(x.am[2]+k).ths).filter(t=>t.cung===c&&t.ds[t.ds.length-1].d>=nay()).slice(0,2);
+  return `<section class="p"><h2>Lá số của bác</h2><p class="nho" style="margin-top:4px">Sinh ${esc(D.sinh.gio)}, ${esc(D.sinh.am)}, tức ${esc(D.sinh.duong)} dương. Chạm vào một cung để đọc.</p><div id="laso">${CHI.map(k=>`<button data-c="${k}" class="${k===c?'dng':k===doi||tam.includes(k)?'hop':''}" style="grid-area:${O[k].join('/')}" aria-pressed="${k===c}"><b>${esc(D.cung[k].ten)}</b><span>${k}${k===x.cung?' <u>hạn ngày</u>':''}${k===x.cungt?' <u>hạn tháng</u>':''}</span></button>`).join('')}<div class="ga"><strong>${esc(D.tuoiTen)}</strong><span>${esc(D.tuTru)}</span><span>${esc(D.menh)}</span><span>${esc(D.hopKy)}</span></div></div></section>
+<section class="p"><div class="dtg"><h2>Cung ${esc(q.ten)}</h2><span class="nh" style="color:var(--${suc[1]})">${suc[0]}</span></div><p class="nho">Chủ ${esc(q.mat)}</p><p style="font-weight:600;font-size:1.0625rem;line-height:1.45;margin-top:8px">${esc(q.tom)}</p><p style="margin-top:8px">${esc(q.luan)}</p>
+<dl><div><dt>Điểm mạnh</dt><dd>${esc(q.manh)}</dd></div><div><dt>Cần giữ</dt><dd>${esc(q.giu)}</dd></div>${lu.length?`<div><dt>Năm ${esc(x.cna)}</dt><dd>${esc(lu.join(', '))} lưu: ${esc(lu.map(z=>D.luu[z].y).join('; '))}.</dd></div>`:''}<div><dt>Hạn tháng</dt><dd>${th.map(t=>`Tháng ${amT(t.m,t.l)} ${esc(t.ds[0].cna)}, ${dmy(t.ds[0].d)} đến ${dmy(t.ds[t.ds.length-1].d)}`).join('<br>')}</dd></div><div><dt>Hạn ngày</dt><dd>Sắp tới: ${ng.slice(0,5).map(z=>dm(z.d)).join(', ')}</dd></div>${q.nen.length?`<div><dt>Ngày ấy nên</dt><dd>${esc(q.nen.join('; '))}</dd></div>`:''}${q.tranh.length?`<div><dt>Ngày ấy tránh</dt><dd>${esc(q.tranh.join('; '))}</dd></div>`:''}</dl></section>
+<section class="p"><h2>Sao trong cung</h2><h3 style="margin-top:12px">Chính tinh</h3><div class="sao">${ch(q.chinh,'c')||'<p class="nho">Không có chính tinh, đọc theo cung đối.</p>'}</div><h3 style="margin-top:12px">Sao đỡ</h3><div class="sao">${ch(q.cat,'t')}</div>${q.hung.length?`<h3 style="margin-top:12px">Sao cần để ý</h3><div class="sao">${ch(q.hung,'x')}</div>`:''}<p class="nho" style="margin-top:10px">M là miếu, V vượng, Đ đắc, B bình, H hãm: từ mạnh đến yếu.</p>
+<dl><div><dt>Can chi cung</dt><dd>${esc(q.cc)}, hành ${esc(q.hanh)}</dd></div><div><dt>Tràng sinh</dt><dd>${esc(q.ts)}</dd></div>${q.tt?`<div><dt>${esc(q.tt)}</dt><dd>${q.tt==='Tuần'?'Có Tuần: tốt xấu của cung đều giảm một phần, việc đến chậm.':'Có Triệt: trắc trở lúc trẻ, về sau đã nhẹ nhiều.'}</dd></div>`:''}<div><dt>Đại vận</dt><dd>${esc(q.dv)} tuổi âm</dd></div><div><dt>Cung đối</dt><dd>${esc(ten(doi))}</dd></div><div><dt>Tam hợp</dt><dd>${tam.map(k=>esc(ten(k))).join('<br>')}</dd></div></dl></section>`}
+function vTra(){
+  const seg=[['nam','Vận năm'],['tim','Tìm ngày'],['laso','Lá số'],['cai','Cài đặt'],['cach','Cách tính']];let t='';
+  if(muc==='nam')t=tNam();if(muc==='laso')t=tLaso();
+  if(muc==='tim'){tim={td:nay(),a:X(nay()).am,cc:'',...tim};
+    t=`<section class="p"><h2>Đổi ngày dương sang âm</h2><label style="margin-top:10px">Ngày dương<input type="date" id="td" min="${DAU}-01-01" max="${CUOI}-12-31" value="${tim.td}"></label><div class="ds" id="kd"></div></section>
+<section class="p"><h2>Đổi ngày âm sang dương</h2><div class="ba3"><label>Ngày<select id="ta">${Array.from({length:30},(_,i)=>`<option ${i+1===tim.a[0]?'selected':''}>${i+1}</option>`).join('')}</select></label><label>Tháng<select id="tm">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${i+1===tim.a[1]?'selected':''}>${amT(i+1)}</option>`).join('')}</select></label><label>Năm<input id="ty" inputmode="numeric" maxlength="4" value="${tim.a[2]}"></label></div><div class="ds" id="ka"></div></section>
+<section class="p"><h2>Tìm theo chữ</h2><label style="margin-top:10px">Ví dụ: Nhâm Tý, Rằm, Vu Lan, Lập Xuân, giỗ, tên người, tên sự kiện<input id="tc" value="${esc(tim.cc)}" autocomplete="off"></label><div class="ds" id="kc"></div></section>`}
+  if(muc==='cai'){const co=giu.lay('co',2);t=`<section class="p"><h2>Cỡ chữ</h2><div class="ba" id="co">${[[1,'Nhỏ'],[2,'Vừa'],[3,'To']].map(c=>`<button data-co="${c[0]}" aria-pressed="${co===c[0]}">${c[1]}</button>`).join('')}</div></section>
+<section class="p"><h2>Tệp lịch</h2><p class="mot">Khi con cháu gửi tệp lịch mới, bác chọn ở đây. Sổ sự kiện vẫn giữ nguyên.</p><label style="margin-top:12px">Chọn tệp lịch<input type="file" id="tepl"></label><p class="mot" id="tbl" role="status"></p></section>
+<section class="p"><h2>Sổ sự kiện</h2><p class="mot">Đang có ${sk.length} sự kiện, lưu trong máy này.</p><button class="nut phu" id="gs">Gửi hoặc lấy lại bản sao</button></section>`}
+  if(muc==='cach')t=`<section class="p vb"><h2>Lịch này tính thế nào</h2><p>Mỗi ngày cộng ba cách tính rồi đổi ra thang 10. Từ 6 trở lên là xanh, từ 3,5 đến dưới 6 là vàng, dưới 3,5 là đỏ. Ngày xung tuổi, ngày ${esc(D.chiKy)} và ngày Nguyệt Phá không bao giờ được lên xanh.</p>
+<h3>Bát Tự, nặng nhất</h3><p>So can chi của ngày với tứ trụ ${esc(D.tuTru)}. ${esc(D.hopKy)}</p><h3>Tử Vi</h3><p>Hạn tháng: từ cung Thái Tuế đếm ngược đến tháng sinh, đếm xuôi đến giờ sinh là tháng Giêng. Hạn ngày: từ cung tháng kể mùng 1, đi thuận mỗi ngày một cung. Đọc sao gốc và các sao lưu của năm. Tháng nhuận dùng chung cung với tháng chính.</p>
+<h3>Lịch chọn ngày</h3><p>Hoàng Đạo, 12 Trực theo tháng tiết khí, 28 Tú, sao tốt xấu, Tam Nương, Nguyệt Kỵ, Dương Công kỵ, Sát Chủ, Thụ Tử, Tứ Ly, Tứ Tuyệt.</p><h3>Ngày âm của sự kiện</h3><p>Việc ghi ngày 30 âm thì năm nào tháng ấy chỉ có 29 ngày sẽ nhắc vào ngày 29. Năm có tháng nhuận thì nhắc ở tháng chính, không nhắc lại ở tháng nhuận.</p>
+<h3>Điều cần biết</h3><p>Âm lịch, can chi và tiết khí tính theo giờ Việt Nam. Cách cộng điểm và ngưỡng màu là quy ước của người làm lịch, không có trong sách cổ. ${esc(D.luuY)}</p></section>`;
+  man.innerHTML=`<div class="seg">${seg.map(s=>`<button data-m="${s[0]}" aria-pressed="${muc===s[0]}">${s[1]}</button>`).join('')}</div>${t}`;
+  $$('[data-m]').forEach(b=>b.onclick=()=>{muc=b.dataset.m;ve()});$$('[data-c]').forEach(b=>b.onclick=()=>{cungXem=b.dataset.c;ve(1)});
+  $$('[data-nam]').forEach(b=>b.onclick=()=>{namXem=Math.max(DAU+1,Math.min(CUOI-1,namXem+ +b.dataset.nam));ve()});
+  $$('[data-g]').forEach(b=>b.onclick=()=>$('#g'+b.dataset.g).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+  if(muc==='cai'){$('#co').onclick=e=>{const c=+e.target.dataset.co;if(c){giu.cat('co',c);document.documentElement.dataset.co=c;ve(1)}};$('#gs').onclick=()=>{tab='sk';skMuc='so';ve()};$('#tepl').onchange=async e=>{const r=await docTep(e.target.files[0]);$('#tbl').textContent=r?'Đã nhận tệp lịch mới.':'Tệp này không phải tệp lịch. Bác chọn lại giúp.';if(r)document.title=D.ten}}
+  if(muc==='tim'){const k0=s=>`<p class="nho">${s}</p>`;
+    const f1=()=>{const v=$('#td').value;if(v)tim.td=v;$('#kd').innerHTML=v&&v===kep(v)?dong(X(v),{nam:1}):k0('Bác chọn một ngày từ năm 1920 đến 2099.')};
+    const f2=()=>{const y=+$('#ty').value,d=+$('#ta').value,m=+$('#tm').value;if(!(y>=DAU&&y<CUOI)){$('#ka').innerHTML=k0('Bác ghi năm đủ bốn chữ số.');return}tim.a=[d,m,y];const r=[0,1].map(l=>MAY.duong(d,m,y,l)).filter(Boolean);$('#ka').innerHTML=r.length?r.map(a=>dong(X(ngIso(a)),{nam:1})).join(''):k0(`Tháng ${amT(m)} năm ${y} không có ngày ${d}.`)};
+    const f3=()=>{tim.cc=$('#tc').value;const k=tim.cc.trim().toLowerCase();if(!k){$('#kc').innerHTML='';return}const r=dai(nay(),740).filter(x=>x.cc.toLowerCase()===k||x.cc.toLowerCase().split(' ').includes(k)||(k==='rằm'&&x.am[0]===15)||(k==='giỗ'&&gioNgay(x).length)||gioNgay(x).some(g=>g.ten.toLowerCase().includes(k))||skNgay(x).some(([e])=>e.ten.toLowerCase().includes(k))||[...x.le,...x.kyt,...x.st,...x.sx,x.tiet?x.tiet[0]:'',x.hd[0]].some(s=>s&&s.toLowerCase().includes(k)));
+      $('#kc').innerHTML=r.length?r.slice(0,24).map(x=>dong(x,{nam:1,ghi:[...skNgay(x).map(([e])=>e.ten),...gioNgay(x).map(g=>'Giỗ '+g.ten),...x.le,x.tiet?'Tiết '+x.tiet[0]:'',...x.kyt].filter(Boolean).join(', ')||'Hợp '+x.hop})).join(''):k0('Không thấy trong hai năm tới. Bác gõ có dấu, ví dụ Nhâm Tý.')};
+    $('#td').oninput=f1;$$('#ta,#tm,#ty').forEach(i=>i.oninput=i.onchange=f2);$('#tc').oninput=f3;f1();f2();f3()}
+}
+
+/* ---------- khung ---------- */
+const V={ngay:vNgay,thang:vThang,sk:vSk,chon:vChon,tra:vTra};
+function ve(g){$('#nav').innerHTML=TAB.map(t=>`<button data-t="${t[0]}" ${tab===t[0]?'aria-current="page"':''}>${ic(t[2],'')}${t[1]}</button>`).join('');V[tab]();if(!g)scrollTo(0,0)}
+function di(d){sua=null;chon=kep(d);thang=chon.slice(0,7);tab='ngay';ve()}
+$('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||!L)return;sua=null;tab=b.dataset.t;if(tab==='ngay')chon=nay();if(tab==='thang')thang=(chon||nay()).slice(0,7);ve()};
+man.addEventListener('click',e=>{const s=e.target.closest('[data-sk]');if(s)return moForm(s.dataset.sk);const g=e.target.closest('[data-dung]');if(g){const q=D.gio.ds.find(z=>z.k===g.dataset.dung);if(q){boGio=[...boGio,q.doi];giu.cat('bo-gio',boGio);ve(1)}return}const b=e.target.closest('[data-d]');if(b)di(b.dataset.d)});
+addEventListener('keydown',e=>{if(tab!=='ngay'||!L||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')di(di1(chon,1));if(e.key==='ArrowLeft')di(di1(chon,-1))});
+let homQua=nay();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&L&&nay()!==homQua){const o=chon===homQua;homQua=nay();if(!sua&&tab==='ngay'&&o)di(homQua);else if(!sua)ve(1)}});
+function nap(d){if(!d||d.ban!==1||!d.cung||!d.can||!d.chi||!Array.isArray(d.tuoi))return false;try{const l=MAY.tao(d);l.iso(nay());l.nam(Dt(nay()).getFullYear());D=d;L=l;return true}catch{return false}}
+async function docTep(f){if(!f)return false;try{const d=JSON.parse(await f.text());if(!nap(d))return false;giu.cat('du-lieu',d);return true}catch{return false}}
+function hoiTep(){document.querySelector('nav').hidden=true;const ngoai=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone;
+  man.innerHTML=`<section id="nhap"><h1>Mở lịch lần đầu</h1>${ngoai?'<p>Bước 1: bấm nút Chia sẻ của Safari, chọn <b>Thêm vào Màn hình chính</b>.</p><p style="margin-top:10px">Bước 2: mở lịch từ biểu tượng mới trên màn hình, rồi chọn tệp lịch ở đó.</p>':'<p>Chọn tệp lịch đã nhận được. Chỉ làm một lần, từ lần sau app tự mở.</p><label style="margin-top:16px">Tệp lịch<input type="file" id="tep0"></label>'}<p class="mot" id="tb0" role="status"></p></section>`;
+  if($('#tep0'))$('#tep0').onchange=async e=>{$('#tb0').textContent='Đang mở…';if(await docTep(e.target.files[0]))batDau();else $('#tb0').textContent='Tệp này không phải tệp lịch. Bác chọn lại giúp.'}}
+function batDau(d0){document.querySelector('nav').hidden=false;document.title=D.ten;chon=nay();thang=chon.slice(0,7);namXem=X(chon).am[2];if(X(chon).am[1]>=11)namXem++;if(d0?.tab){({tab,chon,thang,muc,skMuc,viec,khoang,loc,namXem,sua}=d0)}ve()}
+async function mo(d0){document.documentElement.dataset.co=giu.lay('co',2);let d=null;if(window.LICH_TEP)try{const r=await fetch(window.LICH_TEP);d=await r.json()}catch{}
+  if(!nap(d)&&!nap(giu.lay('du-lieu',null))){if(window.LICH_TEP)man.innerHTML='<p class="p">Chưa tải được lịch. Bác kiểm tra mạng rồi mở lại.</p>';else hoiTep();return}batDau(d0)}
+const h=window.claude?.hot;h?.snapshot?.(()=>{if(sua&&$('#ften')){sua.ten=$('#ften').value;sua.ghi=$('#fg').value}return{tab,chon,thang,muc,skMuc,viec,khoang,loc,namXem,sua}});h?.ready?h.ready(d=>mo(d)):mo(h?.data);
+}
+</script>
+</body>
+</html>
