@@ -4,3 +4,7 @@
 
 - Chạy hoàn toàn trên trình duyệt, không cần tài khoản. Sổ quẻ lưu trên chính máy người dùng.
 - Mở: https://tranlephuong1022-cmd.github.io/gieo-que/
+
+## Lịch
+
+App lịch vạn niên trống trong thư mục `lich/`. Người dùng tự nạp tệp lịch riêng của mình, sổ sự kiện chỉ lưu trên máy.
